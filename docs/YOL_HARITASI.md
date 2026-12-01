@@ -16,8 +16,8 @@
 |---|---|---|---|---|---|---|
 | A1 | 🟢 | ✅ bitti (1 Ara 2026) | Hal fiyatları paneli: ürün/tarih seçimi, grafik, yıl karşılaştırma, iki ürün kıyası. Kapsam: **2006–bugün** (eldeki tüm yıllar) | — | zor | İzmir BB Açık Veri Portalı, "Sebze ve Meyve Hal Fiyatları" (yıllık CSV + güncel API). Ayrıntı: `veri/kaynak_arastirmasi.md` §1 |
 | A2 | 🟢 | ⏸ ertelendi (1 Ara 2026, proje sahibi kararı) | Enflasyondan arındırılmış (reel) fiyat seçeneği | A1 | orta | TCMB EVDS (TÜFE; ücretsiz anahtar → `.env`). Araştırma: kaynak gösterilerek yayımlanabilir, ticari kullanım yazılı izne tabi; EVDS 3 API biçimi ve TÜFE baz yılı/seri kodu doğrulanmadı. Alternatif: TÜİK aylık TÜFE'yi elle CSV'ye yazmak (koşulları kontrol edilmedi) |
-| A3 | 🟡 *(eskiden 🟢)* | ⬜ | Diğer illerin hal fiyatları (yalnız açık veri) | A1 | orta (il başına) | Şu an doğrulanmış başka il **yok**. Adaylar: İBB, Şeffaf Ankara, Konya (hepsi doğrulanmadı) |
-| A4 | 🟡 | ⬜ | Devlet alım ve borsa fiyatları (TMO, fındık, çay, pamuk…) | — | — | TMO/Bakanlık duyuruları (CSV/API yok), ticaret borsası bültenleri (PDF) |
+| A3 | 🟡 *(eskiden 🟢)* | 📄 rapor (1 Ara 2026): `docs/arastirma/A3_diger_iller_hal.md` — Konya, Bursa, Gaziantep, İBB, Çanakkale'de veri seti var; öneri: 🟢'ye çevrilebilir (Bursa → Konya) | Diğer illerin hal fiyatları (yalnız açık veri) | A1 | orta (il başına) | Şu an doğrulanmış başka il **yok**. Adaylar: İBB, Şeffaf Ankara, Konya (hepsi doğrulanmadı) |
+| A4 | 🟡 | 📄 rapor (1 Ara 2026): `docs/arastirma/A4_devlet_alim_borsa.md` — öneri: devlet alım fiyatları elle, kaynaklı tablo → 🟢; borsa fiyatları 🟡 (izin gerekir) | Devlet alım ve borsa fiyatları (TMO, fındık, çay, pamuk…) | — | — | TMO/Bakanlık duyuruları (CSV/API yok), ticaret borsası bültenleri (PDF) |
 | A5 | 🟡 | ⬜ | HKS fiyat verisine yasal otomatik erişim | — | — | Ticaret Bakanlığı HKS, e-Devlet sorgusu, Bakanlık istatistik sayfası |
 | A6 | 🔵 | ⬜ | Fiyat alarmı | Üyelik (D1), A1 | orta | A1 verisi |
 
@@ -26,7 +26,7 @@
 | Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Veri kaynağı |
 |---|---|---|---|---|---|---|
 | B1 | 🟢 | ✅ bitti (1 Ara 2026; il seçimi B2'ye ertelendi) | Maliyet–kâr hesaplayıcı | A1 (satış fiyatı), B2 (gerçek maliyetler) | orta | `veri/maliyetler.csv`, `veri/urunler.csv` (çoğu ÖRNEK VERİ); TMO 2026; TEPGE (proje sahibi bildirdi) |
-| B2 | 🟡 | ⬜ | Maliyet ve verim veri kaynakları | — | — | Ziraat odaları/TZOB, TÜİK bitkisel üretim, Bakanlık, TEPGE |
+| B2 | 🟡 | 📄 rapor (1 Ara 2026): `docs/arastirma/B2_maliyet_verim.md` — öneri: verim ve destek 🟢'ye çevrilebilir, maliyet 🟡 kalsın | Maliyet ve verim veri kaynakları | — | — | Ziraat odaları/TZOB, TÜİK bitkisel üretim, Bakanlık, TEPGE |
 | B3 | 🟢 | ✅ bitti (1 Ara 2026) — içerik bekleniyor | Ekim–hasat takvimi (içerik proje sahibinden) | — | kolay | `veri/takvim.csv` (7 coğrafi bölge, ay bazında; şimdilik 8 ÖRNEK satır) |
 | B4 | 🟢 | ✅ bitti (1 Ara 2026) | Hava durumu + don / aşırı sıcak uyarısı (il/ilçe, 7–16 gün) | — | orta | Open-Meteo (CC BY 4.0; ücretsiz sürüm yalnız ticari olmayan kullanım). Konumlar: GeoNames TR (CC BY 4.0, elle indirildi). MGM: açık API yok, ücretli |
 
@@ -125,4 +125,8 @@ C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
 
 **Durum (1 Ara 2026):** Onaylanan 🟢 listesi tamamlandı (A1, B1, B4, B3, C1). A2 ertelendi.
 **Proje sahibinden içerik bekleyenler:** takvim satırları (`veri/takvim.csv`), rehber metinleri (`veri/rehber/`), hesaplayıcı ÖRNEK değerleri, TEPGE bağlantısı, 9 ürün adı düzeltmesi.
-**Sıradaki:** proje sahibi seçecek — 🟡 araştırmalar (GÖREV 3), A2'ye dönüş ya da içerik/iyileştirmeler.
+**Onaylanan toplu sıra ("hepsini yap", 1 Ara 2026):**
+1. ✅ İyileştirmeler: 9 ad düzeltmesi, günlük otomatik hal güncellemesi (Görev Zamanlayıcı 11:00).
+2. 🔨 A2 reel fiyat (TÜİK genel TÜFE): hesap + panel düğmesi hazır, **kaydedilmedi**; proje sahibinin TÜFE Excel'ini `veri/ham/`'a koyması bekleniyor → sonra okuyucu (`cekiciler/tufe.py`) yazılacak.
+3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4 → **sıradaki D2**, sonra C4 → C2 → C3 → D4 → D6 → D8 → D9 → E2 → E1 → A5.
+**Bekleyen kararlar:** B1'de TMO desteğini dekar başına taşımak (B2 raporu); A3'te Konya'nın ortalama fiyatı (hesapla / yalnız aralık).

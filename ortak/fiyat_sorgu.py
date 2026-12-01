@@ -5,6 +5,7 @@ Ekrandan bağımsızdır; bir SQLite bağlantısı alır, pandas tablosu ya da s
 
 import sqlite3
 from datetime import timedelta
+from pathlib import Path
 
 import pandas as pd
 
@@ -126,6 +127,46 @@ def donem_ortalamasi(baglanti: sqlite3.Connection, kaynak: str, urun: str, birim
     if not satir or not satir[3]:
         return None
     return {"ortalama": float(satir[0]), "ilk": satir[1], "son": satir[2], "gun_sayisi": int(satir[3])}
+
+
+TUFE_DOSYASI = Path(__file__).resolve().parent.parent / "veri" / "tufe.csv"
+AY_TAM = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+          "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+
+def tufe_oku(dosya: Path | None = None) -> pd.DataFrame | None:
+    """Aylık genel TÜFE (yil, ay, endeks). Dosya yoksa None."""
+    yol = dosya or TUFE_DOSYASI
+    if not yol.exists():
+        return None
+    return pd.read_csv(yol, encoding="utf-8")
+
+
+def reel_cevir(seri: pd.DataFrame, tufe: pd.DataFrame) -> tuple[pd.DataFrame, str]:
+    """Fiyatları en son TÜFE ayının fiyat düzeyine çevirir: fiyat × (son endeks ÷ o ayın endeksi).
+
+    Son TÜFE ayından sonraki günler son endeksle, ilk TÜFE ayından önceki günler hesaplanamaz (atılır).
+    Dönüş: (çevrilmiş seri, '... fiyatlarıyla' etiketi için 'Ekim 2026').
+    """
+    tufe = tufe.sort_values(by=["yil", "ay"])
+    son = tufe.iloc[-1]
+    hedef_endeks = float(son["endeks"])
+    endeksler = {(int(y), int(a)): float(e) for y, a, e in zip(tufe["yil"], tufe["ay"], tufe["endeks"])}
+    son_anahtar = (int(son["yil"]), int(son["ay"]))
+
+    def carpan(tarih) -> float | None:
+        anahtar = (tarih.year, tarih.month)
+        if anahtar > son_anahtar:
+            return 1.0  # son endeksten sonrası: zaten bugünün fiyat düzeyine en yakın
+        endeks = endeksler.get(anahtar)
+        return hedef_endeks / endeks if endeks else None
+
+    carpanlar = pd.Series([carpan(t) for t in seri["tarih"]], index=seri.index, dtype="float64")
+    sonuc = seri.loc[carpanlar.notna()].copy()
+    for sutun in ("en_dusuk", "en_yuksek", "ortalama"):
+        if sutun in sonuc.columns:
+            sonuc[sutun] = sonuc[sutun] * carpanlar[carpanlar.notna()]
+    return pd.DataFrame(sonuc), f"{AY_TAM[son_anahtar[1] - 1]} {son_anahtar[0]}"
 
 
 def kaynak_bilgisi(baglanti: sqlite3.Connection, kaynak: str) -> dict:

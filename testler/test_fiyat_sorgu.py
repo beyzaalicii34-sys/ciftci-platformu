@@ -6,8 +6,8 @@ import pandas as pd
 import pytest
 
 from ortak.fiyat_sorgu import (
-    aylik_ortalama, donem_ortalamasi, fiyat_serisi, hal_turleri, son_bulten, son_fiyat, son_gunler, topla,
-    urun_secenekleri,
+    aylik_ortalama, donem_ortalamasi, fiyat_serisi, hal_turleri, reel_cevir, son_bulten, son_fiyat, son_gunler,
+    topla, tufe_oku, urun_secenekleri,
 )
 from ortak.veritabani import FIYAT_SUTUNLARI, baglan, fiyatlari_yaz, kaynak_yaz
 
@@ -86,6 +86,24 @@ def test_donem_ortalamasi(tmp_path):
     # 699 günlük seride son 31 günün ortası: 20 + 0,01 × (698 − 15)
     assert sonuc["ortalama"] == pytest.approx(20 + 0.01 * (698 - 15))
     assert donem_ortalamasi(b, KAYNAK, "Olmayan Ürün") is None
+
+
+def test_reel_cevir():
+    tufe = pd.DataFrame({"yil": [2025, 2025, 2026], "ay": [1, 2, 1], "endeks": [100.0, 110.0, 200.0]})
+    seri = pd.DataFrame({
+        "tarih": pd.to_datetime(["2024-12-15", "2025-01-10", "2025-02-10", "2026-01-05", "2026-03-01"]),
+        "en_dusuk": [1.0, 5.0, 5.0, 5.0, 5.0], "en_yuksek": [2.0, 15.0, 15.0, 15.0, 15.0],
+        "ortalama": [1.5, 10.0, 11.0, 10.0, 10.0],
+    })
+    reel, etiket = reel_cevir(seri, tufe)
+    assert etiket == "Ocak 2026"
+    assert len(reel) == 4                                       # 2024-12: TÜFE yok → atılır
+    assert reel["ortalama"].tolist() == pytest.approx([20.0, 20.0, 10.0, 10.0])  # 10×200/100, 11×200/110, son ay ×1, sonrası ×1
+    assert reel["en_dusuk"].iloc[0] == pytest.approx(10.0)
+
+
+def test_tufe_dosyasi_yoksa_none(tmp_path):
+    assert tufe_oku(tmp_path / "yok.csv") is None
 
 
 def test_son_gunler(tmp_path):

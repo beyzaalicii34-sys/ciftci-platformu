@@ -6,7 +6,7 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from ortak import veritabani
+from ortak import fiyat_sorgu, veritabani
 from testler.test_fiyat_sorgu import sahte_vt
 
 SAYFA = str(Path(__file__).resolve().parent.parent / "sayfalar" / "hal_fiyatlari.py")
@@ -54,6 +54,26 @@ def test_iki_urun_kiyasi(sahte_veritabani):
     sayfa = sayfayi_ac()
     sayfa.selectbox(key="ikinci_urun").select_index(0).run()
     assert not sayfa.exception
+
+
+def test_tufe_yoksa_reel_dugmesi_yok(sahte_veritabani, tmp_path, monkeypatch):
+    monkeypatch.setattr(fiyat_sorgu, "TUFE_DOSYASI", tmp_path / "yok.csv")
+    sayfa = sayfayi_ac()
+    assert not sayfa.exception
+    assert len(sayfa.toggle) == 0
+
+
+def test_reel_dugmesi(sahte_veritabani, tmp_path, monkeypatch):
+    tufe = tmp_path / "tufe.csv"
+    satirlar = ["yil,ay,endeks"] + [f"{y},{a},{100 + (y - 2025) * 12 + a}" for y in (2025, 2026) for a in range(1, 13)
+                                    if (y, a) <= (2026, 10)]
+    tufe.write_text("\n".join(satirlar) + "\n", encoding="utf-8")
+    monkeypatch.setattr(fiyat_sorgu, "TUFE_DOSYASI", tufe)
+    sayfa = sayfayi_ac()
+    sayfa.toggle(key="reel").set_value(True).run()
+    assert not sayfa.exception
+    assert any("Ekim 2026 fiyat düzeyine" in c.value for c in sayfa.caption)
+    assert "TÜİK" in sayfa.caption[-1].value
 
 
 def test_kaynak_ve_lisans_atfi(sahte_veritabani):

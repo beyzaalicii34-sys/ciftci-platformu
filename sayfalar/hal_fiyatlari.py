@@ -12,7 +12,8 @@ import streamlit as st
 
 from ortak import veritabani
 from ortak.fiyat_sorgu import (
-    aylik_ortalama, fiyat_serisi, kaynak_bilgisi, son_bulten, son_fiyat, son_gunler, topla, urun_secenekleri,
+    aylik_ortalama, fiyat_serisi, kaynak_bilgisi, reel_cevir, son_bulten, son_fiyat, son_gunler, topla, tufe_oku,
+    urun_secenekleri,
 )
 from ortak.tasarim import SERI_RENKLERI, grafik_duzeni, tarih_metni, tl, ust_bant
 
@@ -56,7 +57,7 @@ def veri_var_mi() -> bool:
 
 # --- Grafikler ---
 
-def gecmis_grafigi(seri: pd.DataFrame, birim: str) -> go.Figure:
+def gecmis_grafigi(seri: pd.DataFrame, y_baslik: str) -> go.Figure:
     """Ortalama fiyat çizgisi; arkasında açık renkli en düşük–en yüksek bandı."""
     sekil = go.Figure()
     sekil.add_trace(go.Scatter(x=seri["tarih"], y=seri["en_yuksek"], mode="lines", line=dict(width=0),
@@ -69,7 +70,7 @@ def gecmis_grafigi(seri: pd.DataFrame, birim: str) -> go.Figure:
         customdata=seri[["en_dusuk", "en_yuksek"]],
         hovertemplate="Ortalama %{y:,.2f} TL<br>Aralık %{customdata[0]:,.2f}–%{customdata[1]:,.2f} TL<extra></extra>",
     ))
-    return grafik_duzeni(sekil, f"TL / {birim}")
+    return grafik_duzeni(sekil, y_baslik)
 
 
 def cizgiler_grafigi(cizgiler: list[tuple[str, pd.DataFrame, str, str]], y_baslik: str) -> go.Figure:
@@ -122,25 +123,46 @@ if son:
         if son["tarih"] < pd.Timestamp.today().date() - timedelta(days=60):
             st.caption("⚠️ Bu ürün son iki ayda halde işlem görmemiş; gösterilen fiyat eski.")
 
+# Reel fiyat: TÜFE dosyası varsa "bugünün parasıyla" seçeneği
+tufe = tufe_oku()
+reel = tufe is not None and st.toggle("Bugünün parasıyla göster (enflasyondan arındırılmış)", key="reel")
+y_baslik = f"TL / {birim}"
+
+
+def grafik_serisi(s: pd.DataFrame) -> pd.DataFrame:
+    """Grafikler için seri: reel seçiliyse TÜFE ile bugünün fiyat düzeyine çevrilir."""
+    return reel_cevir(s, tufe)[0] if reel and tufe is not None else s
+
+
+if reel and tufe is not None:
+    ay_etiketi = reel_cevir(seri.head(1), tufe)[1]
+    y_baslik = f"TL / {birim} ({ay_etiketi} fiyatlarıyla)"
+    st.caption(f"Grafiklerdeki fiyatlar genel TÜFE ile {ay_etiketi} fiyat düzeyine çevrildi. "
+               "Ürünün kendi fiyat değişimi genel enflasyondan farklı olabilir. Son TÜFE ayından sonraki "
+               "günler son endeksle gösterilir.")
+
 gecmis, yillar_sekmesi, kiyas = st.tabs(["Fiyat geçmişi", "Yıl karşılaştırma", "İki ürün"])
 
 with gecmis:
     aralik = st.segmented_control("Aralık", list(ARALIKLAR), default="1 yıl", key="aralik") or "1 yıl"
     gun_sayisi, siklik = ARALIKLAR[aralik]
-    secili = topla(son_gunler(seri, gun_sayisi), siklik)
-    st.plotly_chart(gecmis_grafigi(secili, birim), width="stretch", config={"displayModeBar": False})
+    secili = topla(son_gunler(grafik_serisi(seri), gun_sayisi), siklik)
+    st.plotly_chart(gecmis_grafigi(secili, y_baslik), width="stretch", config={"displayModeBar": False})
     aciklama = {None: "günlük", "W": "haftalık ortalama", "MS": "aylık ortalama"}[siklik]
     st.caption(f"Çizgi: ortalama fiyat ({aciklama}). Açık yeşil alan: en düşük–en yüksek fiyat aralığı.")
 
 with yillar_sekmesi:
     mevcut_yillar = sorted(seri["tarih"].dt.year.unique().tolist(), reverse=True)
     yillar = st.multiselect("Yıllar (en fazla 3)", mevcut_yillar, default=mevcut_yillar[:3], max_selections=3)
-    st.caption("⚠️ Fiyatlar nominal TL'dir. Enflasyon yüzünden farklı yılların fiyatları doğrudan karşılaştırılamaz.")
+    if not reel:
+        st.caption("⚠️ Fiyatlar nominal TL'dir. Enflasyon yüzünden farklı yılların fiyatları doğrudan "
+                   "karşılaştırılamaz" + (" — yukarıdaki 'Bugünün parasıyla göster' seçeneğini açın." if tufe is not None
+                                         else "."))
     if yillar:
-        aylik = aylik_ortalama(seri, yillar)
+        aylik = aylik_ortalama(grafik_serisi(seri), yillar)
         cizgiler = [(str(y), pd.DataFrame(aylik.loc[aylik["yil"] == y]), "ay_adi", "ortalama")
                     for y in sorted(yillar, reverse=True)]
-        sekil = cizgiler_grafigi(cizgiler, f"TL / {birim}")
+        sekil = cizgiler_grafigi(cizgiler, y_baslik)
         sekil.update_xaxes(categoryorder="array", categoryarray=["Oca", "Şub", "Mar", "Nis", "May", "Haz",
                                                                  "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"])
         st.plotly_chart(sekil, width="stretch", config={"displayModeBar": False})
@@ -155,10 +177,10 @@ with kiyas:
     else:
         seri2 = seriyi_getir(urun2, birim2)
         cizgiler = [
-            (urun, topla(son_gunler(seri, 365), "W"), "tarih", "ortalama"),
-            (urun2, topla(son_gunler(seri2, 365), "W"), "tarih", "ortalama"),
+            (urun, topla(son_gunler(grafik_serisi(seri), 365), "W"), "tarih", "ortalama"),
+            (urun2, topla(son_gunler(grafik_serisi(seri2), 365), "W"), "tarih", "ortalama"),
         ]
-        st.plotly_chart(cizgiler_grafigi(cizgiler, f"TL / {birim}"), width="stretch",
+        st.plotly_chart(cizgiler_grafigi(cizgiler, y_baslik), width="stretch",
                         config={"displayModeBar": False})
         st.caption("Son bir yıl, haftalık ortalama fiyat.")
 
@@ -189,5 +211,7 @@ if kaynak:
         "CC BY 4.0 kapsamında lisanslanan kamu sektörü bilgilerini içerir.  \n"
         f"**Kapsam:** {kaynak['kapsam']} · **Verinin son günü:** {kaynak['kaynak_guncelleme']} · "
         f"**Son indirme:** {str(kaynak['son_cekilme']).replace('T', ' ')}  \n"
-        "TL değerler nominaldir (enflasyon hesaba katılmamıştır)."
+        + ("**Enflasyon:** genel TÜFE — Kaynak: [TÜİK](https://veriportali.tuik.gov.tr/)  \n" if tufe is not None else "")
+        + ("Grafikler bugünün fiyat düzeyindedir (genel TÜFE ile arındırıldı); son fiyat kartı ve bülten nominaldir."
+           if reel else "TL değerler nominaldir (enflasyon hesaba katılmamıştır).")
     )
