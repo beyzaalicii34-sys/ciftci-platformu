@@ -15,6 +15,7 @@ from urllib.parse import urlparse
 import pandas as pd
 import requests
 
+from ortak.ag import windows_sertifikalarini_kullan
 from ortak.urun_adlari import (
     birim_standart, birlestirme_adaylari, bosluk_temizle, eslestirmeleri_oku, standart_adlar,
     tur_standart, turkce_baslik,
@@ -262,8 +263,7 @@ def ana(argumanlar: list[str] | None = None) -> None:
     secenek.add_argument("--ozet", action="store_true", help="sonunda özet yazdır")
     a = secenek.parse_args(argumanlar)
 
-    import truststore  # Python'un Windows'un güvenilir sertifika listesini kullanması için
-    truststore.inject_into_ssl()
+    windows_sertifikalarini_kullan()
 
     baglanti = baglan()
     if a.yillar:

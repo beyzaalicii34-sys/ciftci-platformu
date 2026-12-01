@@ -1,4 +1,4 @@
-"""Ana sayfa: üst blokta hesaplayıcıya büyük düğme, altında bölüm listesi (hal fiyatları, hesaplayıcı)."""
+"""Ana sayfa: üst blokta hesaplayıcıya büyük düğme, altında bölüm listesi (hesaplayıcı, hal fiyatları, hava)."""
 
 import streamlit as st
 
@@ -19,3 +19,6 @@ with st.container(border=True):
 with st.container(border=True):
     st.page_link("sayfalar/hal_fiyatlari.py", label="Hal fiyatları  ›", width="stretch")
     st.caption("İzmir hali günlük fiyatları, 2006'dan bugüne grafik ve karşılaştırma")
+with st.container(border=True):
+    st.page_link("sayfalar/hava.py", label="Hava durumu  ›", width="stretch")
+    st.caption("İl/ilçe tahmini, don ve aşırı sıcak uyarısı")

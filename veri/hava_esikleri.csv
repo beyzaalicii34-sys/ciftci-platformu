@@ -1,0 +1,6 @@
+uyari,olcut,alt_sinir,ust_sinir,simge,aciklama
+Kuvvetli don,en_dusuk,,-2,🥶,Gece en düşük −2 °C ve altı
+Hafif don,en_dusuk,-2,0,🥶,Gece en düşük −2 °C'nin üstü ile 0 °C arası (0 dahil)
+Don riski,en_dusuk,0,2,❄️,Gece en düşük 0 °C'nin üstü ile +2 °C arası (kırağı olabilir)
+Sıcak,en_yuksek,35,40,🌡️,Gündüz en yüksek 35 °C ve üstü (40'ın altı)
+Aşırı sıcak,en_yuksek,40,,🔥,Gündüz en yüksek 40 °C ve üstü

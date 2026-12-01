@@ -28,7 +28,12 @@
 | B1 | 🟢 | ✅ bitti (1 Ara 2026; il seçimi B2'ye ertelendi) | Maliyet–kâr hesaplayıcı | A1 (satış fiyatı), B2 (gerçek maliyetler) | orta | `veri/maliyetler.csv`, `veri/urunler.csv` (çoğu ÖRNEK VERİ); TMO 2026; TEPGE (proje sahibi bildirdi) |
 | B2 | 🟡 | ⬜ | Maliyet ve verim veri kaynakları | — | — | Ziraat odaları/TZOB, TÜİK bitkisel üretim, Bakanlık, TEPGE |
 | B3 | 🟢 | ⬜ | Ekim–hasat takvimi (içerik proje sahibinden) | — | kolay | Proje sahibinin yazdığı CSV |
-| B4 | 🟢 | ⬜ | Hava durumu + don / aşırı sıcak uyarısı (il/ilçe, 7–16 gün) | — | orta | Open-Meteo (lisans kontrolü ilk iş), MGM'nin açık API'si var mı bakılacak |
+| B4 | 🟢 | ✅ bitti (1 Ara 2026) | Hava durumu + don / aşırı sıcak uyarısı (il/ilçe, 7–16 gün) | — | orta | Open-Meteo (CC BY 4.0; ücretsiz sürüm yalnız ticari olmayan kullanım). Konumlar: GeoNames TR (CC BY 4.0, elle indirildi). MGM: açık API yok, ücretli |
+
+**B4 notları:**
+- ⚠️ Sitede **reklam ya da ücretli üyelik** olursa Open-Meteo ücretli planına geçmek gerekir (şartlar: "abonelik ya da reklam olan siteler ticari sayılır").
+- Uyarı eşikleri `veri/hava_esikleri.csv`'de; proje sahibi değiştirebilir. Ürüne göre eşik (ör. çiçeklenme) sonraki bir iyileştirme olabilir.
+- `veri/konumlar.csv` GeoNames'ten üretildi: 81 il, 974 ilçe (resmî sayı 973 olarak biliniyor — doğrulanmadı). Güncellemek için TR.zip elle indirilir, `python -m cekiciler.konumlar` çalıştırılır.
 
 **B1'de yapılanlar:** 6 ürün, dekar (= dönüm) bazlı, düzenlenebilir masraf kalemleri, buğday/arpada sulu–kuru seçimi, destek kg başına ve dekar başına ayrı, iki başabaş fiyatı (destek dahil eline geçen / destek hariç piyasa), başabaş verimi, "Ya şöyle olursa?" senaryoları (fiyat/verim −%20, ikisi birden, masraf +%20), Domates/Biber için İzmir hal fiyatından al (son 30 gün ortalaması), masraf grafiği, ÖRNEK VERİ işaretleri, kaynaklar, testler.
 **B1'den açık kalanlar:**
@@ -118,4 +123,4 @@ C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
 - Panel gerçek telefonda denenmedi.
 - Yeni yıl dosyası yayınlanınca `veri/izmir_adresler.csv`'ye satır eklenmeli.
 
-**Sıradaki:** B4 Hava durumu ve don / aşırı sıcak uyarısı — önce lisans (Open-Meteo, MGM), sonra plan.
+**Sıradaki:** A2 Reel (enflasyondan arındırılmış) fiyat — önce TCMB EVDS kullanım koşulları ve API anahtarı, sonra plan.
