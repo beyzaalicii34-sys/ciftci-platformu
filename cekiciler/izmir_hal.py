@@ -69,13 +69,23 @@ def dosya_indir(adres: str, hedef: Path, yenile: bool = False) -> bool:
     return True
 
 
-def api_gunu_indir(gun: date, yenile: bool = False) -> Path:
-    """Güncel API'den bir günü indirir. Veri olmayan günler (204) boş liste olarak saklanır."""
+YENIDEN_SOR_GUN = 3  # bu kadar yakın günlerde "veri yok" cevabı saklanmaz; bülten sonradan yayımlanabilir
+
+
+def bos_gun_saklanir_mi(gun: date, bugun: date) -> bool:
+    """Veri olmayan gün önbelleğe yazılsın mı? Eski günler (pazar, bayram) evet; son günler hayır."""
+    return gun < bugun - timedelta(days=YENIDEN_SOR_GUN)
+
+
+def api_gunu_indir(gun: date, yenile: bool = False) -> Path | None:
+    """Güncel API'den bir günü indirir. Veri olmayan gün: eskiyse boş olarak saklanır, yakınsa None döner."""
     hedef = HAM_KLASOR / "api" / f"{gun.isoformat()}.json"
     if hedef.exists() and not yenile:
         return hedef
     cevap = _kibar_get(API_ADRESI.format(tarih=gun.isoformat()))
     if cevap.status_code == 204 or not cevap.content.strip():
+        if not bos_gun_saklanir_mi(gun, date.today()):
+            return None  # bir sonraki çalıştırmada yeniden sorulur
         icerik = json.dumps({"BultenTarihi": None, "HalFiyatListesi": []})
     else:
         cevap.raise_for_status()
@@ -210,14 +220,19 @@ def yillari_yukle(baglanti, yillar: list[int], yenile: bool = False) -> None:
 
 def gunluk_yukle(baglanti, baslangic: date, bitis: date, yenile: bool = False) -> None:
     """Yıllık dosyası olmayan günleri güncel API'den gün gün çeker."""
-    gun, toplam = baslangic, 0
+    gun, toplam, bekleyen = baslangic, 0, []
     while gun <= bitis:
-        temiz = temizle(api_oku(api_gunu_indir(gun, yenile)))
-        if len(temiz):
-            fiyatlari_yaz(baglanti, temiz)
-            toplam += len(temiz)
+        yol = api_gunu_indir(gun, yenile)
+        if yol is None:
+            bekleyen.append(gun.isoformat())
+        else:
+            temiz = temizle(api_oku(yol))
+            if len(temiz):
+                fiyatlari_yaz(baglanti, temiz)
+                toplam += len(temiz)
         gun += timedelta(days=1)
-    print(f"Günlük API {baslangic}…{bitis}: {toplam} satır")
+    print(f"Günlük API {baslangic}…{bitis}: {toplam} satır"
+          + (f" · henüz bülteni olmayan, sonra yeniden sorulacak: {', '.join(bekleyen)}" if bekleyen else ""))
 
 
 def ozet(baglanti) -> None:

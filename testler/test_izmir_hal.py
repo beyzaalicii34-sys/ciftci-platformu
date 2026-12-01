@@ -1,10 +1,13 @@
 """cekiciler/izmir_hal.py testleri — internete bağlanmaz; gerçek dosyalardan alınmış küçük örneklerle çalışır."""
 
 import json
+from datetime import date
 
 import pandas as pd
 
-from cekiciler.izmir_hal import _yillari_coz, adresleri_oku, api_oku, bulten_oku, duz_csv_oku, temizle
+from cekiciler.izmir_hal import (
+    _yillari_coz, adresleri_oku, api_oku, bos_gun_saklanir_mi, bulten_oku, duz_csv_oku, temizle,
+)
 from ortak.veritabani import baglan, fiyatlari_yaz
 
 DUZ_CSV = (
@@ -88,6 +91,13 @@ def test_adres_listesi_tam():
     assert list(adresler["yil"]) == list(range(2006, 2026))
     assert set(adresler["bicim"]) == {"duz_csv", "bulten"}
     assert not adresler["adres"].str.contains("/api/").any()  # robots.txt: /api/ yasak
+
+
+def test_yakin_bos_gun_saklanmaz_eski_bos_gun_saklanir():
+    bugun = date(2026, 12, 1)
+    assert not bos_gun_saklanir_mi(date(2026, 12, 1), bugun)    # bugün: bülten sonra çıkabilir
+    assert not bos_gun_saklanir_mi(date(2026, 11, 28), bugun)   # 3 gün önce: hâlâ yeniden sorulur
+    assert bos_gun_saklanir_mi(date(2026, 11, 27), bugun)       # daha eski: pazar/bayram, saklanır
 
 
 def test_yillari_coz():
