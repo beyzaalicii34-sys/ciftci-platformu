@@ -12,5 +12,6 @@ sayfalar = [
     st.Page("sayfalar/hal_fiyatlari.py", title="Hal fiyatları"),
     st.Page("sayfalar/hesaplayici.py", title="Hesaplayıcı"),
     st.Page("sayfalar/hava.py", title="Hava"),
+    st.Page("sayfalar/takvim.py", title="Takvim"),
 ]
 st.navigation(sayfalar, position="top").run()  # menü üstte sekme olarak (telefonda kolay)

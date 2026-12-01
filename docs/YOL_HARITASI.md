@@ -15,7 +15,7 @@
 | Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Veri kaynağı |
 |---|---|---|---|---|---|---|
 | A1 | 🟢 | ✅ bitti (1 Ara 2026) | Hal fiyatları paneli: ürün/tarih seçimi, grafik, yıl karşılaştırma, iki ürün kıyası. Kapsam: **2006–bugün** (eldeki tüm yıllar) | — | zor | İzmir BB Açık Veri Portalı, "Sebze ve Meyve Hal Fiyatları" (yıllık CSV + güncel API). Ayrıntı: `veri/kaynak_arastirmasi.md` §1 |
-| A2 | 🟢 | ⬜ | Enflasyondan arındırılmış (reel) fiyat seçeneği | A1 | orta | TCMB EVDS (TÜFE serisi; ücretsiz API anahtarı → `.env`) |
+| A2 | 🟢 | ⏸ ertelendi (1 Ara 2026, proje sahibi kararı) | Enflasyondan arındırılmış (reel) fiyat seçeneği | A1 | orta | TCMB EVDS (TÜFE; ücretsiz anahtar → `.env`). Araştırma: kaynak gösterilerek yayımlanabilir, ticari kullanım yazılı izne tabi; EVDS 3 API biçimi ve TÜFE baz yılı/seri kodu doğrulanmadı. Alternatif: TÜİK aylık TÜFE'yi elle CSV'ye yazmak (koşulları kontrol edilmedi) |
 | A3 | 🟡 *(eskiden 🟢)* | ⬜ | Diğer illerin hal fiyatları (yalnız açık veri) | A1 | orta (il başına) | Şu an doğrulanmış başka il **yok**. Adaylar: İBB, Şeffaf Ankara, Konya (hepsi doğrulanmadı) |
 | A4 | 🟡 | ⬜ | Devlet alım ve borsa fiyatları (TMO, fındık, çay, pamuk…) | — | — | TMO/Bakanlık duyuruları (CSV/API yok), ticaret borsası bültenleri (PDF) |
 | A5 | 🟡 | ⬜ | HKS fiyat verisine yasal otomatik erişim | — | — | Ticaret Bakanlığı HKS, e-Devlet sorgusu, Bakanlık istatistik sayfası |
@@ -27,7 +27,7 @@
 |---|---|---|---|---|---|---|
 | B1 | 🟢 | ✅ bitti (1 Ara 2026; il seçimi B2'ye ertelendi) | Maliyet–kâr hesaplayıcı | A1 (satış fiyatı), B2 (gerçek maliyetler) | orta | `veri/maliyetler.csv`, `veri/urunler.csv` (çoğu ÖRNEK VERİ); TMO 2026; TEPGE (proje sahibi bildirdi) |
 | B2 | 🟡 | ⬜ | Maliyet ve verim veri kaynakları | — | — | Ziraat odaları/TZOB, TÜİK bitkisel üretim, Bakanlık, TEPGE |
-| B3 | 🟢 | ⬜ | Ekim–hasat takvimi (içerik proje sahibinden) | — | kolay | Proje sahibinin yazdığı CSV |
+| B3 | 🟢 | ✅ bitti (1 Ara 2026) — içerik bekleniyor | Ekim–hasat takvimi (içerik proje sahibinden) | — | kolay | `veri/takvim.csv` (7 coğrafi bölge, ay bazında; şimdilik 8 ÖRNEK satır) |
 | B4 | 🟢 | ✅ bitti (1 Ara 2026) | Hava durumu + don / aşırı sıcak uyarısı (il/ilçe, 7–16 gün) | — | orta | Open-Meteo (CC BY 4.0; ücretsiz sürüm yalnız ticari olmayan kullanım). Konumlar: GeoNames TR (CC BY 4.0, elle indirildi). MGM: açık API yok, ücretli |
 
 **B4 notları:**
@@ -123,4 +123,4 @@ C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
 - Panel gerçek telefonda denenmedi.
 - Yeni yıl dosyası yayınlanınca `veri/izmir_adresler.csv`'ye satır eklenmeli.
 
-**Sıradaki:** A2 Reel (enflasyondan arındırılmış) fiyat — önce TCMB EVDS kullanım koşulları ve API anahtarı, sonra plan.
+**Sıradaki:** C1 Hastalık-zararlı rehberi (fotoğrafsız; içerik proje sahibinden) — plan. A2 ertelendi.

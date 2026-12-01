@@ -22,3 +22,6 @@ with st.container(border=True):
 with st.container(border=True):
     st.page_link("sayfalar/hava.py", label="Hava durumu  ›", width="stretch")
     st.caption("İl/ilçe tahmini, don ve aşırı sıcak uyarısı")
+with st.container(border=True):
+    st.page_link("sayfalar/takvim.py", label="Ekim–hasat takvimi  ›", width="stretch")
+    st.caption("Bölgene göre bu ay ne ekilir, ne hasat edilir")
