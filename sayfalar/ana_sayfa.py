@@ -25,3 +25,6 @@ with st.container(border=True):
 with st.container(border=True):
     st.page_link("sayfalar/takvim.py", label="Ekim–hasat takvimi  ›", width="stretch")
     st.caption("Bölgene göre bu ay ne ekilir, ne hasat edilir")
+with st.container(border=True):
+    st.page_link("sayfalar/rehber.py", label="Hastalık ve zararlı rehberi  ›", width="stretch")
+    st.caption("Belirtiler, kültürel ve biyolojik önlemler, ne zaman uzmana gidilmeli")

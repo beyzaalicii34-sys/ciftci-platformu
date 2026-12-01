@@ -45,7 +45,7 @@
 
 | Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Veri kaynağı |
 |---|---|---|---|---|---|---|
-| C1 | 🟢 | ⬜ | Hastalık-zararlı rehberi (fotoğrafsız; ilaç adı/dozu yok) | — | kolay | Proje sahibinin yazdığı içerik (Markdown/CSV şablonu) |
+| C1 | 🟢 | ✅ bitti (1 Ara 2026) — içerik bekleniyor | Hastalık-zararlı rehberi (fotoğrafsız; ilaç adı/dozu yok) | — | kolay | `veri/rehber/*.md` (ürün başına dosya; şablon `_sablon.md`). Doz denetimi: doz gibi ifadeler sayfada uyarı + test hatası |
 | C2 | 🟡 | ⬜ | Fotoğraftan hastalık teşhisi | (C1 iyi bir temel) | — | Hazır API'ler, PlantVillage vb. veri setleri, genel görsel yapay zekâ |
 | C3 | 🟡 | ⬜ | Fotoğraftan bitki türü tanıma | — | — | Pl@ntNet API vb. |
 | C4 | 🟡 | ⬜ | Ruhsatlı bitki koruma ürünü sorgulama | — | — | Bakanlık ruhsatlı ürün veritabanı (BKÜ) — açıklığı doğrulanmadı |
@@ -123,4 +123,6 @@ C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
 - Panel gerçek telefonda denenmedi.
 - Yeni yıl dosyası yayınlanınca `veri/izmir_adresler.csv`'ye satır eklenmeli.
 
-**Sıradaki:** C1 Hastalık-zararlı rehberi (fotoğrafsız; içerik proje sahibinden) — plan. A2 ertelendi.
+**Durum (1 Ara 2026):** Onaylanan 🟢 listesi tamamlandı (A1, B1, B4, B3, C1). A2 ertelendi.
+**Proje sahibinden içerik bekleyenler:** takvim satırları (`veri/takvim.csv`), rehber metinleri (`veri/rehber/`), hesaplayıcı ÖRNEK değerleri, TEPGE bağlantısı, 9 ürün adı düzeltmesi.
+**Sıradaki:** proje sahibi seçecek — 🟡 araştırmalar (GÖREV 3), A2'ye dönüş ya da içerik/iyileştirmeler.
