@@ -31,7 +31,19 @@ def test_destekli_fiyat_satis_fiyatindan_yuksek_ve_kaynakli():
             assert isinstance(satir["destek_kaynagi"], str), satir["urun"]
 
 
-def test_urune_gore_suzme():
+def test_urune_ve_sulamaya_gore_suzme():
     bugday = maliyetleri_oku("Buğday")
-    assert len(bugday) == 10
-    assert set(bugday["urun"]) == {"Buğday"}
+    assert len(bugday) == 20  # kuru + sulu
+    kuru = maliyetleri_oku("Buğday", "kuru")
+    assert len(kuru) == 10 and set(kuru["sulama"]) == {"kuru"}
+
+
+def test_her_urun_sulama_ciftinin_masrafi_var():
+    """urunler.csv'deki her (ürün, sulama) için maliyetler.csv'de 10 kalem bulunmalı."""
+    for satir in urunleri_oku().to_dict("records"):
+        assert len(maliyetleri_oku(satir["urun"], satir["sulama"])) == 10, (satir["urun"], satir["sulama"])
+
+
+def test_sulama_degerleri_gecerli():
+    assert set(urunleri_oku()["sulama"]) <= {"kuru", "sulu"}
+    assert set(maliyetleri_oku()["sulama"]) <= {"kuru", "sulu"}

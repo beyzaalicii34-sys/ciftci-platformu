@@ -6,7 +6,8 @@ import pandas as pd
 import pytest
 
 from ortak.fiyat_sorgu import (
-    aylik_ortalama, fiyat_serisi, son_bulten, son_fiyat, son_gunler, topla, urun_secenekleri,
+    aylik_ortalama, donem_ortalamasi, fiyat_serisi, hal_turleri, son_bulten, son_fiyat, son_gunler, topla,
+    urun_secenekleri,
 )
 from ortak.veritabani import FIYAT_SUTUNLARI, baglan, fiyatlari_yaz, kaynak_yaz
 
@@ -68,6 +69,23 @@ def test_son_bulten(tmp_path):
     gun, tablo = son_bulten(sahte_vt(tmp_path / "vt.db"), KAYNAK)
     assert gun == "2026-11-30"
     assert len(tablo) == 2
+
+
+def test_hal_turleri(tmp_path):
+    b = sahte_vt(tmp_path / "vt.db")
+    assert hal_turleri(b, KAYNAK, "Domates") == ["Domates Salkım"]
+    assert hal_turleri(b, KAYNAK, "Biber") == ["Biber Sivri"]
+    assert hal_turleri(b, KAYNAK, "Dom") == []  # kelimenin yarısı eşleşmez
+
+
+def test_donem_ortalamasi(tmp_path):
+    b = sahte_vt(tmp_path / "vt.db")
+    sonuc = donem_ortalamasi(b, KAYNAK, "Domates Salkım", "kg", gun=30)
+    assert sonuc is not None
+    assert sonuc["son"] == "2026-11-30" and sonuc["gun_sayisi"] == 31
+    # 699 günlük seride son 31 günün ortası: 20 + 0,01 × (698 − 15)
+    assert sonuc["ortalama"] == pytest.approx(20 + 0.01 * (698 - 15))
+    assert donem_ortalamasi(b, KAYNAK, "Olmayan Ürün") is None
 
 
 def test_son_gunler(tmp_path):

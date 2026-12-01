@@ -25,20 +25,16 @@
 
 | Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Veri kaynağı |
 |---|---|---|---|---|---|---|
-| B1 | 🟢 | 🔨 kısmen | Maliyet–kâr hesaplayıcı | A1 (satış fiyatı), B2 (gerçek maliyetler) | orta | `veri/maliyetler.csv`, `veri/urunler.csv` (çoğu ÖRNEK VERİ); TMO 2026; TEPGE (proje sahibi bildirdi) |
+| B1 | 🟢 | ✅ bitti (1 Ara 2026; il seçimi B2'ye ertelendi) | Maliyet–kâr hesaplayıcı | A1 (satış fiyatı), B2 (gerçek maliyetler) | orta | `veri/maliyetler.csv`, `veri/urunler.csv` (çoğu ÖRNEK VERİ); TMO 2026; TEPGE (proje sahibi bildirdi) |
 | B2 | 🟡 | ⬜ | Maliyet ve verim veri kaynakları | — | — | Ziraat odaları/TZOB, TÜİK bitkisel üretim, Bakanlık, TEPGE |
 | B3 | 🟢 | ⬜ | Ekim–hasat takvimi (içerik proje sahibinden) | — | kolay | Proje sahibinin yazdığı CSV |
 | B4 | 🟢 | ⬜ | Hava durumu + don / aşırı sıcak uyarısı (il/ilçe, 7–16 gün) | — | orta | Open-Meteo (lisans kontrolü ilk iş), MGM'nin açık API'si var mı bakılacak |
 
-**B1'de yapılmış olanlar:** 6 ürün, dekar bazlı, düzenlenebilir masraf kalemleri, verim/fiyat, TMO desteği ayrı satır, başabaş fiyatı/verimi, masraf grafiği, ÖRNEK VERİ işaretleri, kaynaklar, telefon düzeni, testler.
-**B1'in eksikleri:**
-- İl seçimi
-- Sulu / kuru seçimi (şu an buğday-arpa kuru varsayımı, diğerleri belirsiz)
-- Satış fiyatının A1'den (hal fiyatı) gelmesi → A1 bitince
-- Senaryo analizi ("fiyat/verim %20 düşerse")
-- "Dönüm" ifadesi: hesaplar dekar ile (1 dönüm = 1 dekar); ekranda "dekar (dönüm)" yazılabilir
-- Açık sorular: TMO desteği kg başına mı dekar başına mı; başabaş fiyatı destek dahil mi
-- ÖRNEK VERİ değerlerinin proje sahibince kontrolü; TEPGE rapor bağlantısı
+**B1'de yapılanlar:** 6 ürün, dekar (= dönüm) bazlı, düzenlenebilir masraf kalemleri, buğday/arpada sulu–kuru seçimi, destek kg başına ve dekar başına ayrı, iki başabaş fiyatı (destek dahil eline geçen / destek hariç piyasa), başabaş verimi, "Ya şöyle olursa?" senaryoları (fiyat/verim −%20, ikisi birden, masraf +%20), Domates/Biber için İzmir hal fiyatından al (son 30 gün ortalaması), masraf grafiği, ÖRNEK VERİ işaretleri, kaynaklar, testler.
+**B1'den açık kalanlar:**
+- İl seçimi → B2 il bazlı maliyet/verim verisi bulunca (proje sahibi kararı: ertelendi)
+- ÖRNEK VERİ değerlerinin proje sahibince kontrolü (özellikle sulu buğday 550 / sulu arpa 500 kg/da, sulama 800 TL/da); TEPGE rapor bağlantısı
+- TMO desteğinin ne kadarının kg, ne kadarının dekar başına ödendiği doğrulanmadı
 
 ## C. Bitki sağlığı
 
@@ -122,4 +118,4 @@ C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
 - Panel gerçek telefonda denenmedi.
 - Yeni yıl dosyası yayınlanınca `veri/izmir_adresler.csv`'ye satır eklenmeli.
 
-**Sıradaki:** B1 Maliyet–kâr hesaplayıcının eksikleri — plan.
+**Sıradaki:** B4 Hava durumu ve don / aşırı sıcak uyarısı — önce lisans (Open-Meteo, MGM), sonra plan.

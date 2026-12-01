@@ -1,17 +1,24 @@
-"""Maliyet–kâr hesaplayıcı: ürün, alan, masraf, verim ve fiyattan kâr ve başabaş noktasını hesaplar.
+"""Maliyet–kâr hesaplayıcı: ürün, alan, sulu/kuru, masraf, verim, fiyat ve desteklerden kâr, başabaş ve senaryolar.
 
-Düzen: 1 · Ürün ve tarla → 2 · Masraflar → 3 · Verim ve fiyat → Sonuç kartı → not ve kaynaklar.
+Düzen: 1 · Ürün ve tarla → 2 · Masraflar → 3 · Verim, fiyat ve destek → Sonuç → Ya şöyle olursa? → not ve kaynaklar.
 """
+
+from contextlib import closing
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from ortak.hesaplama import basabas_fiyati, basabas_verimi, gelir, kar, toplam_maliyet
-from ortak.tasarim import ANA_YESIL, ozet_satirlari, tl, ust_bant
+from ortak import veritabani
+from ortak.fiyat_sorgu import donem_ortalamasi, hal_turleri
+from ortak.hesaplama import (
+    basabas_fiyati, basabas_piyasa_fiyati, basabas_verimi, gelir, kar, senaryolar, toplam_maliyet,
+)
+from ortak.tasarim import ANA_YESIL, isaretli_tl, ozet_satirlari, tl, ust_bant
 from ortak.veri_okuma import ORNEK_VERI, maliyetleri_oku, urunleri_oku
 
 ORNEK_ETIKETI = " · ÖRNEK"
+HAL_KAYNAGI = "izmir_bb"
 
 
 def dolu_mu(deger) -> bool:
@@ -49,6 +56,26 @@ def maliyet_grafigi(kalemler: pd.DataFrame):
     return sekil
 
 
+@st.cache_data(ttl=600, show_spinner=False)
+def hal_secenekleri(ad_basi: str) -> dict[str, dict]:
+    """Hal verisi varsa: {hal ürünü: son 30 gün ortalaması bilgisi}. Veri yoksa boş sözlük."""
+    try:
+        with closing(veritabani.oku_baglan()) as b:
+            sonuc = {}
+            for tur in hal_turleri(b, HAL_KAYNAGI, ad_basi):
+                bilgi = donem_ortalamasi(b, HAL_KAYNAGI, tur, "kg", gun=30)
+                if bilgi:
+                    sonuc[tur] = bilgi
+            return sonuc
+    except FileNotFoundError:
+        return {}
+
+
+def fiyati_ayarla(anahtar: str, deger: float) -> None:
+    """'Bu fiyatı kullan' düğmesi: fiyat kutusunu hal fiyatıyla doldurur."""
+    st.session_state[anahtar] = round(deger, 2)
+
+
 # --- Veriler ---
 urunler = urunleri_oku()
 
@@ -57,11 +84,19 @@ ust_bant("Maliyet–kâr hesaplayıcı", "Dekar başına masraf, verim ve fiyatl
 # --- 1 · Ürün ve tarla ---
 with st.container(border=True):
     st.markdown("**1 · Ürün ve tarla**")
-    urun = st.selectbox("Ürün", urunler["urun"])
-    alan = st.number_input("Alan (dekar)", min_value=0.0, value=10.0, step=1.0)
+    urun = str(st.selectbox("Ürün", list(dict.fromkeys(urunler["urun"]))))
+    secenekler = [str(s) for s in urunler.loc[urunler["urun"].eq(urun), "sulama"]]
+    if len(secenekler) > 1:
+        secim = st.segmented_control("Arazi", ["Kuru", "Sulu"], default="Kuru", key=f"sulama_{urun}")
+        sulama = (secim or "Kuru").lower()
+    else:
+        sulama = secenekler[0]
+        st.caption(f"Bu ürün {sulama} tarım olarak hesaplanır.")
+    alan = st.number_input("Alan (dekar = dönüm)", min_value=0.0, value=10.0, step=1.0)
 
-urun_bilgisi = next(satir for satir in urunler.to_dict("records") if satir["urun"] == urun)
-maliyet_tablosu = maliyetleri_oku(urun)
+urun_bilgisi = next(s for s in urunler.to_dict("records") if s["urun"] == urun and s["sulama"] == sulama)
+anahtar = f"{urun}_{sulama}"  # kutular ürün ve sulama değişince kendi varsayılanlarıyla yeniden dolsun
+maliyet_tablosu = maliyetleri_oku(urun, sulama)
 maliyet_kaynaklari = maliyet_tablosu["kaynak"].unique().tolist()
 maliyet_ornek = ORNEK_VERI in maliyet_kaynaklari
 verim_ornek = urun_bilgisi["verim_kaynagi"] == ORNEK_VERI
@@ -74,7 +109,7 @@ with st.container(border=True):
     with st.expander(etiket("Kalem kalem düzenle", maliyet_ornek)):
         kalemler = pd.DataFrame(st.data_editor(
             maliyet_tablosu[["kalem", "tutar_tl_dekar"]],
-            key=f"maliyet_{urun}",  # ürün değişince tablo o ürünün değerleriyle yeniden dolsun
+            key=f"maliyet_{anahtar}",
             hide_index=True,
             disabled=["kalem"],
             width="stretch",
@@ -87,59 +122,108 @@ with st.container(border=True):
     maliyet_dekar = float(kalemler["tutar_tl_dekar"].to_numpy().sum())
     toplam_yeri.markdown(f"Toplam: **{tl(maliyet_dekar)} / dekar**")
 
-# --- 3 · Verim ve fiyat ---
+# --- 3 · Verim, fiyat ve destek ---
 with st.container(border=True):
-    st.markdown("**3 · Verim ve fiyat**")
+    st.markdown("**3 · Verim, fiyat ve destek**")
     sol, sag = st.columns(2)
     verim = sol.number_input(
         etiket("Verim (kg/da)", verim_ornek), min_value=0.0, step=10.0,
-        value=float(urun_bilgisi["verim_kg_dekar"]), key=f"verim_{urun}",
+        value=float(urun_bilgisi["verim_kg_dekar"]), key=f"verim_{anahtar}",
     )
+    fiyat_anahtari = f"fiyat_{anahtar}"
     fiyat = sag.number_input(
         etiket("Fiyat (TL/kg)", fiyat_ornek), min_value=0.0, step=0.5,
-        value=float(urun_bilgisi["satis_fiyati_tl_kg"]), key=f"fiyat_{urun}",
+        value=float(urun_bilgisi["satis_fiyati_tl_kg"]), key=fiyat_anahtari,
     )
-    # TMO desteği: yalnızca destekli fiyatı açıklanmış ürünlerde.
-    destek = 0.0
-    if dolu_mu(urun_bilgisi["destekli_fiyat_tl_kg"]):
-        alim = float(urun_bilgisi["satis_fiyati_tl_kg"])
+
+    # Hal fiyatından al: yalnız halde işlem gören ürünlerde ve hal verisi indirilmişse.
+    hal_urunu = str(urun_bilgisi["hal_urunu"]) if dolu_mu(urun_bilgisi["hal_urunu"]) else ""
+    hal = hal_secenekleri(hal_urunu) if hal_urunu else {}
+    if hal:
+        with st.expander("Hal fiyatından al (İzmir)"):
+            tur = st.selectbox("Halde hangi tür?", list(hal), key=f"hal_turu_{anahtar}")
+            bilgi = hal[tur]
+            st.markdown(f"Son 30 gün ortalaması: **{tl(bilgi['ortalama'], 2)} / kg**")
+            st.caption(f"{bilgi['ilk']} – {bilgi['son']}, {bilgi['gun_sayisi']} bülten günü")
+            st.button("Bu fiyatı kullan", on_click=fiyati_ayarla, args=(fiyat_anahtari, bilgi["ortalama"]),
+                      key=f"hal_kullan_{anahtar}", width="stretch")
+            st.caption("Hal fiyatı toptan fiyattır; komisyon, nakliye ve fire sonrası eline geçen daha düşük olabilir.")
+
+    # Destekler: kg başına (TMO farkı) ve dekar başına (çiftçinin bildiği tutar), ayrı ayrı.
+    tmo_var = dolu_mu(urun_bilgisi["destekli_fiyat_tl_kg"])
+    alim = float(urun_bilgisi["satis_fiyati_tl_kg"])
+    varsayilan_kg = round(float(urun_bilgisi["destekli_fiyat_tl_kg"]) - alim, 3) if tmo_var else 0.0
+    sol, sag = st.columns(2)
+    destek_kg = sol.number_input(
+        "Destek (TL/kg)", min_value=0.0, step=0.1, format="%.3f", value=varsayilan_kg, key=f"destek_kg_{anahtar}",
+        help="Kilo başına ödenen destek (ör. fark ödemesi).",
+    )
+    destek_da = sag.number_input(
+        "Destek (TL/dekar)", min_value=0.0, step=10.0, value=0.0, key=f"destek_da_{anahtar}",
+        help="Dekar başına ödenen destek (ör. mazot, gübre). Bildiğiniz tutarı yazın.",
+    )
+    if tmo_var:
         destekli = float(urun_bilgisi["destekli_fiyat_tl_kg"])
-        destek = st.number_input(
-            "TMO desteği (TL/kg)", min_value=0.0, step=0.1, format="%.3f",
-            value=round(destekli - alim, 3), key=f"destek_{urun}",
-            help="Desteklerle eline geçen fiyat ile TMO alım fiyatı arasındaki fark.",
-        )
-        st.caption(f"TMO 2026: alım {tl(alim * 1000)}/ton, desteklerle {tl(destekli * 1000)}/ton.")
+        st.caption(f"TMO 2026: alım {tl(alim * 1000)}/ton, desteklerle {tl(destekli * 1000)}/ton. "
+                   "Aradaki fark kilo başına destek olarak girildi; bir kısmı dekar başına ödeniyor olabilir "
+                   "(doğrulanmadı).")
 
 # --- Hesaplar ---
 gider = toplam_maliyet(maliyet_dekar, alan)
 satis_geliri = gelir(verim, fiyat, alan)
-destek_geliri = gelir(verim, destek, alan)
-toplam_gelir = satis_geliri + destek_geliri
+kg_destek_geliri = gelir(verim, destek_kg, alan)
+da_destek_geliri = destek_da * alan
+toplam_gelir = satis_geliri + kg_destek_geliri + da_destek_geliri
 sonuc = kar(toplam_gelir, gider)
-bf = basabas_fiyati(maliyet_dekar, verim)
-bv = basabas_verimi(maliyet_dekar, fiyat + destek)
+eline_gecmeli = basabas_fiyati(maliyet_dekar, verim)
+piyasa_en_az = basabas_piyasa_fiyati(maliyet_dekar, verim, destek_kg, destek_da)
+bv = basabas_verimi(maliyet_dekar, fiyat, destek_kg, destek_da)
+destek_var = destek_kg > 0 or destek_da > 0
 
 # --- Sonuç ---
 st.caption("Sonuç")
 with st.container(border=True):
-    st.caption(f"{alan:g} dekar {urun.lower()} için")
+    st.caption(f"{alan:g} dekar {sulama} {urun.lower()} için")
     if sonuc < 0:
         st.markdown(f"## :red[{tl(-sonuc)} zarar]")
     else:
         st.markdown(f"## :green[{tl(sonuc)} kâr]")
 
     satirlar = [("Toplam gelir", tl(toplam_gelir), False)]
-    if destek > 0:
-        satirlar += [("Satış geliri", tl(satis_geliri), True), ("TMO destek geliri", tl(destek_geliri), True)]
+    if destek_var:
+        satirlar.append(("Satış geliri", tl(satis_geliri), True))
+        if destek_kg > 0:
+            satirlar.append(("Destek (kg başına)", tl(kg_destek_geliri), True))
+        if destek_da > 0:
+            satirlar.append(("Destek (dekar başına)", tl(da_destek_geliri), True))
     satirlar.append(("Toplam masraf", tl(gider), False))
     ozet_satirlari(satirlar)
 
+    def fiyat_metni(deger: float | None) -> str:
+        return f"{tl(deger, 2)}/kg" if deger is not None else "Hesaplanamaz"
+
     sol, sag = st.columns(2)
-    sol.metric("Başabaş fiyatı", f"{tl(bf, 2)}/kg" if bf is not None else "Hesaplanamaz",
-               help="Zarar etmemek için kilo başına elinize (destek dahil) en az ne geçmeli.")
-    sag.metric("Başabaş verimi", f"{bv:,.0f} kg/da".replace(",", ".") if bv is not None else "Hesaplanamaz",
-               help="Zarar etmemek için dekardan en az kaç kg almalısınız.")
+    if destek_var:
+        sol.metric("Eline en az geçmeli", fiyat_metni(eline_gecmeli),
+                   help="Zarar etmemek için kilo başına, destekler dahil, elinize en az ne geçmeli.")
+        sag.metric("Piyasada en az satış", fiyat_metni(piyasa_en_az),
+                   help="Destekler düşüldükten sonra ürünü piyasada kilosu en az kaça satmalısınız.")
+        st.metric("Başabaş verimi", f"{bv:,.0f} kg/da".replace(",", ".") if bv is not None else "Hesaplanamaz",
+                  help="Zarar etmemek için dekardan en az kaç kg almalısınız (destekler dahil).")
+    else:
+        sol.metric("Başabaş fiyatı", fiyat_metni(eline_gecmeli),
+                   help="Zarar etmemek için kilosunu en az kaça satmalısınız.")
+        sag.metric("Başabaş verimi", f"{bv:,.0f} kg/da".replace(",", ".") if bv is not None else "Hesaplanamaz",
+                   help="Zarar etmemek için dekardan en az kaç kg almalısınız.")
+
+# --- Ya şöyle olursa? ---
+st.caption("Ya şöyle olursa?")
+with st.container(border=True):
+    ozet_satirlari([
+        (durum, isaretli_tl(deger), False, "kar" if deger >= 0 else "zarar")
+        for durum, deger in senaryolar(maliyet_dekar, verim, fiyat, alan, destek_kg, destek_da)
+    ])
+    st.caption("Fiyat düşüşü yalnız satış fiyatını etkiler; destekler aynı kalır. Verim düşerse kg desteği de azalır.")
 
 with st.expander("Masraf dağılımı"):
     if maliyet_dekar > 0:
@@ -154,8 +238,8 @@ ornek_olanlar = [ad for ad, ornek in [
 not_satirlari = []
 if ornek_olanlar:
     not_satirlari.append(
-        f"**{ORNEK_VERI}:** {urun} için hazır gelen {', '.join(ornek_olanlar)} örnektir, gerçek değil. "
-        "Kendi değerlerinizi yazın."
+        f"**{ORNEK_VERI}:** {sulama} {urun.lower()} için hazır gelen {', '.join(ornek_olanlar)} örnektir, "
+        "gerçek değil. Kendi değerlerinizi yazın."
     )
 if dolu_mu(urun_bilgisi["not"]):
     not_satirlari.append(str(urun_bilgisi["not"]))
@@ -171,5 +255,7 @@ kaynak_satirlari = [
 ]
 if dolu_mu(urun_bilgisi["destek_kaynagi"]):
     kaynak_satirlari.append(f"TMO desteği: {kaynak_baglantisi(str(urun_bilgisi['destek_kaynagi']))}")
+if hal:
+    kaynak_satirlari.append("Hal fiyatı: İzmir BB Açık Veri (CC BY 4.0)")
 kaynak_satirlari.append("TL değerler nominaldir (enflasyon hesaba katılmamıştır).")
 st.caption("  \n".join(kaynak_satirlari))

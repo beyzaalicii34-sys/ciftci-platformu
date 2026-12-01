@@ -3,6 +3,7 @@
 Renkler .streamlit/config.toml'dan gelir; burada yalnızca Streamlit'in kendisi çizemediği parçalar var.
 """
 
+from collections.abc import Sequence
 from html import escape
 
 import streamlit as st
@@ -63,16 +64,32 @@ def ust_bant(baslik: str, alt_yazi: str = "") -> None:
     st.html(f'{_CSS}<div class="cp-bant"><p class="cp-baslik">{escape(baslik)}</p>{alt}</div>')
 
 
-def ozet_satirlari_html(satirlar: list[tuple[str, str, bool]]) -> str:
-    """(etiket, değer, girintili_mi) listesini "etiket solda, değer sağda" satırlarına çevirir."""
-    parcalar = [
-        f'<div class="cp-satir{" cp-girintili" if girintili else ""}">'
-        f'<span>{escape(etiket)}</span><span class="cp-deger">{escape(deger)}</span></div>'
-        for etiket, deger, girintili in satirlar
-    ]
+Satir = tuple[str, str, bool] | tuple[str, str, bool, str]
+_DURUM_RENGI = {"kar": "#245524", "zarar": "#B3261E"}
+
+
+def ozet_satirlari_html(satirlar: Sequence[Satir]) -> str:
+    """(etiket, değer, girintili_mi[, durum]) listesini "etiket solda, değer sağda" satırlarına çevirir.
+
+    durum 'kar' ise değer yeşil, 'zarar' ise kırmızı yazılır (değerde +/− işareti de olmalı; renk tek başına anlam taşımaz).
+    """
+    parcalar = []
+    for satir in satirlar:
+        etiket, deger, girintili = satir[0], satir[1], satir[2]
+        renk = _DURUM_RENGI.get(satir[3] if len(satir) > 3 else "", "")
+        stil = f' style="color:{renk}"' if renk else ""
+        parcalar.append(
+            f'<div class="cp-satir{" cp-girintili" if girintili else ""}">'
+            f'<span>{escape(etiket)}</span><span class="cp-deger"{stil}>{escape(deger)}</span></div>'
+        )
     return _CSS + "".join(parcalar)
 
 
-def ozet_satirlari(satirlar: list[tuple[str, str, bool]]) -> None:
+def isaretli_tl(sayi: float) -> str:
+    """Kâr/zarar için işaretli TL: +12.345 TL ya da −3.200 TL."""
+    return ("+" if sayi >= 0 else "−") + tl(abs(sayi))
+
+
+def ozet_satirlari(satirlar: Sequence[Satir]) -> None:
     """Özet satırlarını sayfaya çizer."""
     st.html(ozet_satirlari_html(satirlar))

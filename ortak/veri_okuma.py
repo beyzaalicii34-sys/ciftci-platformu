@@ -13,9 +13,11 @@ def urunleri_oku() -> pd.DataFrame:
     return pd.read_csv(VERI_KLASORU / "urunler.csv", encoding="utf-8")
 
 
-def maliyetleri_oku(urun: str | None = None) -> pd.DataFrame:
-    """Maliyet kalemleri (TL/dekar). Ürün verilirse yalnızca o ürünün satırları döner."""
+def maliyetleri_oku(urun: str | None = None, sulama: str | None = None) -> pd.DataFrame:
+    """Maliyet kalemleri (TL/dekar). Ürün ve/veya sulama ('kuru'/'sulu') verilirse ona göre süzülür."""
     tablo = pd.read_csv(VERI_KLASORU / "maliyetler.csv", encoding="utf-8")
     if urun is not None:
-        tablo = tablo.loc[tablo["urun"].eq(urun)].reset_index(drop=True)
-    return tablo
+        tablo = tablo.loc[tablo["urun"].eq(urun)]
+    if sulama is not None:
+        tablo = tablo.loc[tablo["sulama"].eq(sulama)]
+    return pd.DataFrame(tablo).reset_index(drop=True)

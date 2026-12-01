@@ -1,14 +1,34 @@
-"""Hesaplayıcı sayfası hatasız açılıyor, ÖRNEK VERİ uyarısı görünüyor ve uç durumlarda çökmüyor mu?"""
+"""Hesaplayıcı sayfası: açılıyor mu, ÖRNEK VERİ görünüyor mu, sulu/kuru, destekler, senaryolar ve hal fiyatı çalışıyor mu?
+
+Testler gerçek hal veritabanına bağlı değildir: ya veritabanı yok sayılır ya da küçük sahte bir veritabanı kullanılır.
+"""
 
 from pathlib import Path
 
+import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
+
+from ortak import veritabani
+from testler.test_fiyat_sorgu import sahte_vt
 
 SAYFA = str(Path(__file__).resolve().parent.parent / "sayfalar" / "hesaplayici.py")
 
 
+@pytest.fixture(autouse=True)
+def hal_verisi_yok(tmp_path, monkeypatch):
+    """Varsayılan: hal veritabanı yok (gerçek dosyaya dokunulmaz)."""
+    monkeypatch.setattr(veritabani, "VT_YOLU", tmp_path / "yok.db")
+    st.cache_data.clear()
+
+
 def sayfayi_ac() -> AppTest:
-    return AppTest.from_file(SAYFA).run()
+    return AppTest.from_file(SAYFA, default_timeout=30).run()
+
+
+def ozet_metni(sayfa: AppTest) -> str:
+    """Sonuç ve senaryo kartlarındaki 'etiket — tutar' satırlarının HTML'i."""
+    return " ".join(str(getattr(h, "value", "")) for h in sayfa.get("html"))
 
 
 def test_sayfa_aciliyor_ve_tek_not_kutusu_var():
@@ -21,14 +41,14 @@ def test_sayfa_aciliyor_ve_tek_not_kutusu_var():
 def test_ornek_degerlerin_etiketinde_ornek_yazar():
     sayfa = sayfayi_ac()
     sayfa.selectbox[0].select("Mısır").run()
-    assert "ÖRNEK" in sayfa.number_input(key="verim_Mısır").label
-    assert "ÖRNEK" in sayfa.number_input(key="fiyat_Mısır").label
+    assert "ÖRNEK" in sayfa.number_input(key="verim_Mısır_sulu").label
+    assert "ÖRNEK" in sayfa.number_input(key="fiyat_Mısır_sulu").label
 
 
 def test_kaynakli_degerin_etiketinde_ornek_yazmaz():
-    sayfa = sayfayi_ac()  # Buğday: verim TEPGE, fiyat TMO
-    assert "ÖRNEK" not in sayfa.number_input(key="verim_Buğday").label
-    assert "ÖRNEK" not in sayfa.number_input(key="fiyat_Buğday").label
+    sayfa = sayfayi_ac()  # Buğday, kuru: verim TEPGE, fiyat TMO
+    assert "ÖRNEK" not in sayfa.number_input(key="verim_Buğday_kuru").label
+    assert "ÖRNEK" not in sayfa.number_input(key="fiyat_Buğday_kuru").label
 
 
 def test_her_urun_secilebiliyor():
@@ -38,16 +58,46 @@ def test_her_urun_secilebiliyor():
         assert not sayfa.exception, urun
 
 
-def ozet_metni(sayfa: AppTest) -> str:
-    """Sonuç kartındaki 'etiket — tutar' satırlarının HTML'i."""
-    return " ".join(str(getattr(h, "value", "")) for h in sayfa.get("html"))
+def test_sulu_secilince_verim_ve_masraf_degisir():
+    sayfa = sayfayi_ac()
+    assert sayfa.number_input(key="verim_Buğday_kuru").value == 300
+    sayfa.button_group(key="sulama_Buğday").set_value("Sulu").run()
+    assert not sayfa.exception
+    assert sayfa.number_input(key="verim_Buğday_sulu").value == 550
+    assert "ÖRNEK" in sayfa.number_input(key="verim_Buğday_sulu").label  # sulu verim kaynaksız
+    assert any("7.700 TL / dekar" in m.value for m in sayfa.markdown)   # 6.900 + 800 sulama
 
 
-def test_bugdayda_tmo_destegi_ayri_satir():
-    sayfa = sayfayi_ac()  # ilk ürün Buğday
+def test_tek_sulama_secenekli_urunde_dugme_yok():
+    sayfa = sayfayi_ac()
+    sayfa.selectbox[0].select("Domates").run()
+    assert len(sayfa.button_group) == 0
+    assert any("sulu tarım" in c.value for c in sayfa.caption)
+
+
+def test_destekler_ayri_satirlarda():
+    sayfa = sayfayi_ac()  # Buğday: kg desteği TMO farkıyla dolu
+    sayfa.number_input(key="destek_da_Buğday_kuru").set_value(100.0).run()
     ozet = ozet_metni(sayfa)
-    assert "TMO destek geliri" in ozet
-    assert "Toplam gelir" in ozet
+    assert "Destek (kg başına)" in ozet and "Destek (dekar başına)" in ozet
+    etiketler = [m.label for m in sayfa.metric]
+    assert "Eline en az geçmeli" in etiketler and "Piyasada en az satış" in etiketler
+
+
+def test_desteksiz_urunde_tek_basabas_fiyati():
+    sayfa = sayfayi_ac()
+    sayfa.selectbox[0].select("Pamuk").run()
+    etiketler = [m.label for m in sayfa.metric]
+    assert "Başabaş fiyatı" in etiketler and "Piyasada en az satış" not in etiketler
+    assert "Destek (kg başına)" not in ozet_metni(sayfa)
+
+
+def test_senaryo_tablosu():
+    sayfa = sayfayi_ac()
+    ozet = ozet_metni(sayfa)
+    for durum in ("Şu anki değerlerle", "Fiyat %20 düşerse", "Verim %20 düşerse", "İkisi birden", "Masraf %20 artarsa"):
+        assert durum in ozet
+    assert "−" in ozet  # örnek değerlerle kuru buğday zarar ediyor; işaret yazıyla da görünür
 
 
 def test_misir_fiyatinin_kaynagi_yok_uyarisi():
@@ -56,7 +106,6 @@ def test_misir_fiyatinin_kaynagi_yok_uyarisi():
     uyarilar = " ".join(u.value for u in sayfa.warning)
     assert "satış fiyatı" in uyarilar
     assert "TMO 2026'da mısır alım fiyatı açıklamadı" in uyarilar
-    assert "TMO destek geliri" not in ozet_metni(sayfa)
 
 
 def test_kaynak_adresi_kisa_baglantiya_donusur():
@@ -68,16 +117,38 @@ def test_kaynak_adresi_kisa_baglantiya_donusur():
 
 def test_sifir_verimde_cokmez():
     sayfa = sayfayi_ac()
-    sayfa.number_input(key="verim_Buğday").set_value(0.0).run()
+    sayfa.number_input(key="verim_Buğday_kuru").set_value(0.0).run()
     assert not sayfa.exception
     assert any(m.value == "Hesaplanamaz" for m in sayfa.metric)
 
 
 def test_kar_yesil_zarar_kirmizi():
     sayfa = sayfayi_ac()
-    sayfa.number_input(key="fiyat_Buğday").set_value(0.0).run()
+    sayfa.number_input(key="fiyat_Buğday_kuru").set_value(0.0).run()
     assert not sayfa.exception
     assert any(":red[" in m.value and "zarar" in m.value for m in sayfa.markdown)
 
-    sayfa.number_input(key="fiyat_Buğday").set_value(100.0).run()
+    sayfa.number_input(key="fiyat_Buğday_kuru").set_value(100.0).run()
     assert any(":green[" in m.value and "kâr" in m.value for m in sayfa.markdown)
+
+
+def test_hal_verisi_yoksa_hal_bolumu_gorunmez():
+    sayfa = sayfayi_ac()
+    sayfa.selectbox[0].select("Domates").run()
+    assert not sayfa.exception
+    assert all("Hal fiyatından al" not in e.label for e in sayfa.expander)
+
+
+def test_hal_fiyatini_kullan(tmp_path, monkeypatch):
+    yol = tmp_path / "hal.db"
+    sahte_vt(yol).close()  # içinde 'Domates Salkım' var
+    monkeypatch.setattr(veritabani, "VT_YOLU", yol)
+    st.cache_data.clear()
+    sayfa = sayfayi_ac()
+    sayfa.selectbox[0].select("Domates").run()
+    assert any("Hal fiyatından al" in e.label for e in sayfa.expander)
+    sayfa.button(key="hal_kullan_Domates_sulu").click().run()
+    assert not sayfa.exception
+    beklenen = round(20 + 0.01 * (698 - 15), 2)  # sahte verinin son 30 gün ortalaması
+    assert sayfa.number_input(key="fiyat_Domates_sulu").value == pytest.approx(beklenen)
+    assert "İzmir BB Açık Veri" in sayfa.caption[-1].value

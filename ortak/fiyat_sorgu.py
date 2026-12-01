@@ -95,6 +95,39 @@ def son_bulten(baglanti: sqlite3.Connection, kaynak: str) -> tuple[str | None, p
     return gun, tablo
 
 
+def hal_turleri(baglanti: sqlite3.Connection, kaynak: str, ad_basi: str, gun: int = 365) -> list[str]:
+    """Adı `ad_basi` ile başlayan, kg ile satılan ve son `gun` gün içinde işlem görmüş hal ürünleri.
+
+    ör. 'Domates' → ['Domates Beef', 'Domates Pembe', 'Domates Salkım', ...]
+    """
+    satirlar = baglanti.execute(
+        """
+        SELECT DISTINCT urun FROM fiyatlar
+        WHERE kaynak = ? AND birim = 'kg' AND (urun = ? OR urun LIKE ? || ' %')
+          AND tarih >= date((SELECT MAX(tarih) FROM fiyatlar WHERE kaynak = ?), ?)
+        ORDER BY urun
+        """,
+        (kaynak, ad_basi, ad_basi, kaynak, f"-{gun} day"),
+    ).fetchall()
+    return [s[0] for s in satirlar]
+
+
+def donem_ortalamasi(baglanti: sqlite3.Connection, kaynak: str, urun: str, birim: str = "kg",
+                     gun: int = 30) -> dict | None:
+    """Kaynağın son gününden geriye `gun` günlük ortalama fiyat; o dönemde kayıt yoksa None."""
+    satir = baglanti.execute(
+        """
+        SELECT AVG(ortalama), MIN(tarih), MAX(tarih), COUNT(*) FROM fiyatlar
+        WHERE kaynak = ? AND urun = ? AND birim = ?
+          AND tarih >= date((SELECT MAX(tarih) FROM fiyatlar WHERE kaynak = ?), ?)
+        """,
+        (kaynak, urun, birim, kaynak, f"-{gun} day"),
+    ).fetchone()
+    if not satir or not satir[3]:
+        return None
+    return {"ortalama": float(satir[0]), "ilk": satir[1], "son": satir[2], "gun_sayisi": int(satir[3])}
+
+
 def kaynak_bilgisi(baglanti: sqlite3.Connection, kaynak: str) -> dict:
     """Sayfanın altındaki kaynak notu için adres, lisans, kapsam ve güncelleme bilgisi."""
     imlec = baglanti.execute("SELECT * FROM kaynaklar WHERE kaynak = ?", (kaynak,))
