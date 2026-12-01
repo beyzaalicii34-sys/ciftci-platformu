@@ -1,0 +1,28 @@
+# Sanal ortam (her bilgisayarda yeniden kurulur)
+.venv/
+
+# Sırlar — ASLA git'e girmez
+.env
+.streamlit/secrets.toml
+
+# İndirilen ve üretilen veri
+veri/ham/*
+veri/islenmis/*
+!veri/ham/.gitkeep
+!veri/islenmis/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Python'un geçici dosyaları
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editör / işletim sistemi
+.vscode/
+Thumbs.db
+desktop.ini
+
+# Claude'un kişisel ayarları
+.claude/settings.local.json

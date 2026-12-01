@@ -1,0 +1,32 @@
+# Sitenin renk ve yazı ayarları ("Çiftçi Asistanı" tasarım dilinden alındı).
+
+[theme]
+base = "light"
+primaryColor = "#2F6B2F"
+backgroundColor = "#F2F2EF"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#202420"
+borderColor = "#DEDED8"
+showWidgetBorder = true
+baseRadius = "6px"
+buttonRadius = "6px"
+font = "'Segoe UI', Roboto, sans-serif"
+headingFont = "'Segoe UI', Roboto, sans-serif"
+
+# Not kutusu (st.warning): sakin bej-kahve
+yellowColor = "#B07A1E"
+yellowBackgroundColor = "#FBF1DE"
+yellowTextColor = "#6E4A12"
+
+# Kâr yeşil, zarar kırmızı
+greenColor = "#2F6B2F"
+greenTextColor = "#245524"
+redColor = "#B3261E"
+redTextColor = "#B3261E"
+
+chartCategoricalColors = ["#2F6B2F"]
+metricValueFontSize = "1.4rem"
+
+[client]
+# Sağ üstteki geliştirici düğmelerini (Deploy vb.) gizle; çiftçiye gerekmez.
+toolbarMode = "minimal"

@@ -1,0 +1,125 @@
+# Yol haritası — Çiftçi Platformu
+
+> Hazırlayan: Claude, 1 Aralık 2026. **Proje sahibi onayladı: 1 Aralık 2026** (kararlar en altta).
+> Etiketler proje sahibine aittir; Claude etiket değiştirmez, yalnızca öneri yazar (bkz. "Etiket önerileri").
+> "doğrulanmadı" = Claude bu bilgiyi bir kaynaktan teyit etmedi.
+
+**Etiketler:** 🟢 ŞİMDİ (yapılır) · 🟡 ARAŞTIR (kod yok, `docs/arastirma/<ad>.md` raporu) · 🔵 SONRA (üyelik/Django ya da başka özellik bekliyor)
+**Durum:** ⬜ başlamadı · 🔨 yapılıyor · ✅ bitti · 📄 rapor yazıldı
+**Zorluk:** kolay / orta / zor (yazılım açısından; veri bulma ve hukuk zorluğu "Not"ta)
+
+---
+
+## A. Fiyat ve piyasa
+
+| Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Veri kaynağı |
+|---|---|---|---|---|---|---|
+| A1 | 🟢 | ✅ bitti (1 Ara 2026) | Hal fiyatları paneli: ürün/tarih seçimi, grafik, yıl karşılaştırma, iki ürün kıyası. Kapsam: **2006–bugün** (eldeki tüm yıllar) | — | zor | İzmir BB Açık Veri Portalı, "Sebze ve Meyve Hal Fiyatları" (yıllık CSV + güncel API). Ayrıntı: `veri/kaynak_arastirmasi.md` §1 |
+| A2 | 🟢 | ⬜ | Enflasyondan arındırılmış (reel) fiyat seçeneği | A1 | orta | TCMB EVDS (TÜFE serisi; ücretsiz API anahtarı → `.env`) |
+| A3 | 🟡 *(eskiden 🟢)* | ⬜ | Diğer illerin hal fiyatları (yalnız açık veri) | A1 | orta (il başına) | Şu an doğrulanmış başka il **yok**. Adaylar: İBB, Şeffaf Ankara, Konya (hepsi doğrulanmadı) |
+| A4 | 🟡 | ⬜ | Devlet alım ve borsa fiyatları (TMO, fındık, çay, pamuk…) | — | — | TMO/Bakanlık duyuruları (CSV/API yok), ticaret borsası bültenleri (PDF) |
+| A5 | 🟡 | ⬜ | HKS fiyat verisine yasal otomatik erişim | — | — | Ticaret Bakanlığı HKS, e-Devlet sorgusu, Bakanlık istatistik sayfası |
+| A6 | 🔵 | ⬜ | Fiyat alarmı | Üyelik (D1), A1 | orta | A1 verisi |
+
+## B. Maliyet ve planlama
+
+| Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Veri kaynağı |
+|---|---|---|---|---|---|---|
+| B1 | 🟢 | 🔨 kısmen | Maliyet–kâr hesaplayıcı | A1 (satış fiyatı), B2 (gerçek maliyetler) | orta | `veri/maliyetler.csv`, `veri/urunler.csv` (çoğu ÖRNEK VERİ); TMO 2026; TEPGE (proje sahibi bildirdi) |
+| B2 | 🟡 | ⬜ | Maliyet ve verim veri kaynakları | — | — | Ziraat odaları/TZOB, TÜİK bitkisel üretim, Bakanlık, TEPGE |
+| B3 | 🟢 | ⬜ | Ekim–hasat takvimi (içerik proje sahibinden) | — | kolay | Proje sahibinin yazdığı CSV |
+| B4 | 🟢 | ⬜ | Hava durumu + don / aşırı sıcak uyarısı (il/ilçe, 7–16 gün) | — | orta | Open-Meteo (lisans kontrolü ilk iş), MGM'nin açık API'si var mı bakılacak |
+
+**B1'de yapılmış olanlar:** 6 ürün, dekar bazlı, düzenlenebilir masraf kalemleri, verim/fiyat, TMO desteği ayrı satır, başabaş fiyatı/verimi, masraf grafiği, ÖRNEK VERİ işaretleri, kaynaklar, telefon düzeni, testler.
+**B1'in eksikleri:**
+- İl seçimi
+- Sulu / kuru seçimi (şu an buğday-arpa kuru varsayımı, diğerleri belirsiz)
+- Satış fiyatının A1'den (hal fiyatı) gelmesi → A1 bitince
+- Senaryo analizi ("fiyat/verim %20 düşerse")
+- "Dönüm" ifadesi: hesaplar dekar ile (1 dönüm = 1 dekar); ekranda "dekar (dönüm)" yazılabilir
+- Açık sorular: TMO desteği kg başına mı dekar başına mı; başabaş fiyatı destek dahil mi
+- ÖRNEK VERİ değerlerinin proje sahibince kontrolü; TEPGE rapor bağlantısı
+
+## C. Bitki sağlığı
+
+| Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Veri kaynağı |
+|---|---|---|---|---|---|---|
+| C1 | 🟢 | ⬜ | Hastalık-zararlı rehberi (fotoğrafsız; ilaç adı/dozu yok) | — | kolay | Proje sahibinin yazdığı içerik (Markdown/CSV şablonu) |
+| C2 | 🟡 | ⬜ | Fotoğraftan hastalık teşhisi | (C1 iyi bir temel) | — | Hazır API'ler, PlantVillage vb. veri setleri, genel görsel yapay zekâ |
+| C3 | 🟡 | ⬜ | Fotoğraftan bitki türü tanıma | — | — | Pl@ntNet API vb. |
+| C4 | 🟡 | ⬜ | Ruhsatlı bitki koruma ürünü sorgulama | — | — | Bakanlık ruhsatlı ürün veritabanı (BKÜ) — açıklığı doğrulanmadı |
+
+## D. Topluluk ve pazar yerleri (üyelik → Django + KVKK)
+
+| Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Not |
+|---|---|---|---|---|---|---|
+| D1 | 🔵 | ⬜ | İl/ürün bazlı forum-sohbet | D2, Django geçişi | zor | Hazırlık: Django geçiş planı |
+| D2 | 🟡 | ⬜ | KVKK: aydınlatma, açık rıza, VERBİS, yurt dışı sunucu | — | — | Tüm D maddelerinin ön şartı |
+| D3 | 🔵 | ⬜ | Ürün ilanları / tüccar hali | D1, D2, D4 | zor | |
+| D4 | 🟡 | ⬜ | Hal Kanunu: halde olmayan satışta HKS bildirimi, künye, platform sorumluluğu | — | — | D3'ün ön şartı |
+| D5 | 🔵 | ⬜ | Amele/dayıbaşı eşleştirme, yevmiye | D1, D2, D6 | zor | |
+| D6 | 🟡 | ⬜ | Tarım iş aracılığı (İŞKUR izni vb.), yevmiye verisi | — | — | D5'in ön şartı |
+| D7 | 🔵 | ⬜ | Arıcılar pazar yeri | D1, D2, D4 | orta | |
+| D8 | 🟡 | ⬜ | İlaçlama öncesi arıcıya bildirim | D1, D2 | — | Arıcı konumu hassas veri |
+| D9 | 🟡 | ⬜ | İnternetten zirai ilaç satışı mevzuatı (yalnız araştırma) | — | — | Yapılmayacak; karar sonra |
+
+## E. Arazi
+
+| Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Veri kaynağı |
+|---|---|---|---|---|---|---|
+| E1 | 🟡 | ⬜ | Arazi fiyatlandırıcı | — | — | TKGM Değer Bilgi Merkezi, TKGM parsel servisi (izin), ilan siteleri (kullanım koşulları) |
+| E2 | 🟡 | ⬜ | Arazi bilgi kartı (fiyatsız; kullanıcı haritada kendisi işaretler) | — | zor | Copernicus DEM, OpenStreetMap, Bakanlık toprak haritaları, DSİ, yeraltı suyu gözlem |
+
+## F. Ayrı site
+
+| Kod | Etiket | Durum | Ne |
+|---|---|---|---|
+| F1 | 🔵 | ⬜ | Doğal ürünler / geleneksel tarifler (sağlık/tedavi iddiası yok). Ana proje oturunca. |
+
+---
+
+## Bağımlılık özeti
+
+```
+A1 Hal paneli ──┬─> A2 Reel fiyat
+                ├─> A3 Diğer iller
+                ├─> B1 satış fiyatı bağlantısı
+                └─> A6 Fiyat alarmı ─┐
+D2 KVKK ──> D1 Topluluk (Django) ────┴─> D3, D5, D7, D8
+D4 Hal Kanunu ──> D3, D7      D6 İş aracılığı ──> D5
+B2 Maliyet kaynakları ──> B1 gerçek değerler
+C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
+```
+
+## Etiket önerileri ve kararlar
+
+| Kod | Eski | Öneri | Gerekçe |
+|---|---|---|---|
+| A3 | 🟢 | 🟡 ✔ **kabul edildi** | Bugüne kadarki araştırmada açık veri yayınladığı **doğrulanan tek il İzmir**. Diğer illerin hepsi "doğrulanmadı" ya da "yalnızca web sayfası/bülten" (kazıma gerekir). Görevin ilk adımı zaten "hangileri yayınlıyor, listele" yani bir araştırma. En az bir il doğrulanınca 🟢'ye dönebilir. |
+| B4 | 🟢 | 🟢 (şartlı) | Katılıyorum, ama Open-Meteo'nun ücretsiz sürümünün **yalnızca ticari olmayan kullanıma** izin verdiğini hatırlıyorum (doğrulanmadı). Site ücretsiz olduğu sürece sorun olmayabilir; reklam/pazar yeri gelirse "ticari" sayılabilir. Kod yazmadan önce lisans adımı şart. "Haber ver" (bildirim) kısmı üyelik ister → 1. aşamada yalnızca sayfada uyarı. |
+| A2 | 🟢 | 🟢 (şartlı) | Katılıyorum. EVDS verisinin sitede **yeniden yayınlanma** koşulları doğrulanmadı; ilk adımda okunmalı. Alternatif: aylık TÜFE'yi elle güncellenen küçük bir CSV'de tutmak (anahtar gerekmez). |
+| C2 | 🟡 | 🟡 | Katılıyorum. Not: proje sahibinin "Çiftçi Asistanı" deneme sayfasında yapay zekâ ile teşhis denemesi zaten var; araştırmada bu deneyim de değerlendirilebilir. |
+
+## 🟢 özellikler için yapım sırası (✔ onaylandı)
+
+1. **A1 Hal fiyatları paneli** — temel özellik; A2, A3, A6 ve B1'in fiyat bağlantısı buna bağlı. Veri kaynağı büyük ölçüde araştırılmış.
+2. **B1 eksikleri** — sulu/kuru, il, senaryo analizi, A1'den fiyat. A1'den hemen sonra, fiyat bağlantısı kurulabilsin diye.
+3. **B4 Hava ve don uyarısı** — bağımsız, çiftçi için günlük değeri yüksek; önce lisans.
+4. **A2 Reel fiyat** — A1 üzerine küçük bir ek; EVDS anahtarı gerekir.
+5. **B3 Ekim–hasat takvimi** — kolay; içerik proje sahibinden.
+6. **C1 Hastalık-zararlı rehberi** — kolay; içerik proje sahibinden.
+
+## Kararlar (1 Aralık 2026)
+
+1. A3 → 🟡 ARAŞTIR.
+2. Sıra: A1 → B1 → B4 → A2 → B3 → C1.
+3. `/proje-mimarisi` ve `/veri-cekme-teknikleri` yazılmayacak; akış: sohbette plan → onay → uygula (`/veri-kaynagi-ekle` veri için) → `/kontrol-et` → `/guvenli-kayit`.
+4. A1 kapsamı: İzmir'in eldeki tüm yılları (2006–bugün).
+
+**A1 sonrası açık kalanlar:**
+- Veri kendiliğinden güncellenmiyor: yeni günler için `python -m cekiciler.izmir_hal --gunluk` elle çalıştırılır (otomatik günlük güncelleme ayrı küçük iş).
+- Onay bekleyen 9 ürün adı yazım düzeltmesi (Şeftalı, Kıvı İthal, Muz Ithal, Erik Anjelıka vb.).
+- Panel gerçek telefonda denenmedi.
+- Yeni yıl dosyası yayınlanınca `veri/izmir_adresler.csv`'ye satır eklenmeli.
+
+**Sıradaki:** B1 Maliyet–kâr hesaplayıcının eksikleri — plan.

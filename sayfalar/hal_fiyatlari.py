@@ -1,0 +1,193 @@
+"""Hal fiyatları paneli: ürün seç → son fiyat, fiyat geçmişi, yıl karşılaştırma, iki ürün kıyası, son bülten.
+
+Veri: veri/islenmis/ciftci.db (python -m cekiciler.izmir_hal ile doldurulur).
+"""
+
+from contextlib import closing
+from datetime import timedelta
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+from ortak import veritabani
+from ortak.fiyat_sorgu import (
+    aylik_ortalama, fiyat_serisi, kaynak_bilgisi, son_bulten, son_fiyat, son_gunler, topla, urun_secenekleri,
+)
+from ortak.tasarim import SERI_RENKLERI, grafik_duzeni, tarih_metni, tl, ust_bant
+
+KAYNAK = "izmir_bb"
+BASLANGIC_URUNU = "Domates Salkım · kg"
+ARALIKLAR = {"1 ay": (30, None), "6 ay": (182, None), "1 yıl": (365, "W"), "5 yıl": (1826, "MS"), "Tümü": (None, "MS")}
+
+
+# --- Veri (10 dakika önbellekte tutulur; her tıklamada veritabanı yeniden okunmaz) ---
+
+@st.cache_data(ttl=600, show_spinner=False)
+def secenekleri_getir() -> pd.DataFrame:
+    with closing(veritabani.oku_baglan()) as b:
+        return urun_secenekleri(b, KAYNAK)
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def seriyi_getir(urun: str, birim: str) -> pd.DataFrame:
+    with closing(veritabani.oku_baglan()) as b:
+        return fiyat_serisi(b, KAYNAK, urun, birim)
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def bulteni_getir() -> tuple[str | None, pd.DataFrame]:
+    with closing(veritabani.oku_baglan()) as b:
+        return son_bulten(b, KAYNAK)
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def kaynagi_getir() -> dict:
+    with closing(veritabani.oku_baglan()) as b:
+        return kaynak_bilgisi(b, KAYNAK)
+
+
+def veri_var_mi() -> bool:
+    if not veritabani.VT_YOLU.exists():
+        return False
+    with closing(veritabani.oku_baglan()) as b:
+        return b.execute("SELECT 1 FROM fiyatlar WHERE kaynak = ? LIMIT 1", (KAYNAK,)).fetchone() is not None
+
+
+# --- Grafikler ---
+
+def gecmis_grafigi(seri: pd.DataFrame, birim: str) -> go.Figure:
+    """Ortalama fiyat çizgisi; arkasında açık renkli en düşük–en yüksek bandı."""
+    sekil = go.Figure()
+    sekil.add_trace(go.Scatter(x=seri["tarih"], y=seri["en_yuksek"], mode="lines", line=dict(width=0),
+                               hoverinfo="skip", showlegend=False))
+    sekil.add_trace(go.Scatter(x=seri["tarih"], y=seri["en_dusuk"], mode="lines", line=dict(width=0),
+                               fill="tonexty", fillcolor="rgba(47,107,47,0.14)", hoverinfo="skip", showlegend=False))
+    sekil.add_trace(go.Scatter(
+        x=seri["tarih"], y=seri["ortalama"], mode="lines", name="Ortalama",
+        line=dict(color=SERI_RENKLERI[0], width=2), showlegend=False,
+        customdata=seri[["en_dusuk", "en_yuksek"]],
+        hovertemplate="Ortalama %{y:,.2f} TL<br>Aralık %{customdata[0]:,.2f}–%{customdata[1]:,.2f} TL<extra></extra>",
+    ))
+    return grafik_duzeni(sekil, f"TL / {birim}")
+
+
+def cizgiler_grafigi(cizgiler: list[tuple[str, pd.DataFrame, str, str]], y_baslik: str) -> go.Figure:
+    """Birden çok çizgi (en fazla 3): (ad, tablo, x sütunu, y sütunu). Renkler sabit sırayla; son noktada ad etiketi."""
+    sekil = go.Figure()
+    for sira, (ad, tablo, x, y) in enumerate(cizgiler):
+        renk = SERI_RENKLERI[sira]
+        sekil.add_trace(go.Scatter(x=tablo[x], y=tablo[y], mode="lines", name=ad,
+                                   line=dict(color=renk, width=2),
+                                   hovertemplate=f"{ad}: %{{y:,.2f}} TL<extra></extra>"))
+        if len(tablo):
+            sekil.add_annotation(x=tablo[x].iloc[-1], y=tablo[y].iloc[-1], text=ad, showarrow=False,
+                                 xanchor="left", xshift=4, font=dict(size=12, color="#202420"))
+    return grafik_duzeni(sekil, y_baslik)
+
+
+# --- Sayfa ---
+
+ust_bant("Hal fiyatları", "İzmir hali · günlük bülten fiyatları")
+
+if not veri_var_mi():
+    st.info(
+        "Hal fiyatı verisi henüz indirilmedi. Proje klasöründe şu komutu çalıştırın:  \n"
+        "`python -m cekiciler.izmir_hal --yillar 2006-2025 --gunluk`"
+    )
+    st.stop()
+
+secenekler = secenekleri_getir()
+etiketler = [f"{u} · {b}" for u, b in zip(secenekler["urun"], secenekler["birim"])]
+# Başlangıç ürünü: halin en bilinen ürünü; yoksa son 30 günde en çok işlem gören.
+varsayilan = (etiketler.index(BASLANGIC_URUNU) if BASLANGIC_URUNU in etiketler
+              else int(secenekler["son30"].fillna(0).to_numpy().argmax()))
+
+with st.container(border=True):
+    secim = st.selectbox("Ürün", range(len(etiketler)), index=varsayilan, format_func=lambda i: etiketler[i])
+urun, birim = str(secenekler["urun"].iloc[secim]), str(secenekler["birim"].iloc[secim])
+seri = seriyi_getir(urun, birim)
+
+# Son fiyat kartı
+son = son_fiyat(seri)
+if son:
+    with st.container(border=True):
+        st.caption(f"{tarih_metni(son['tarih'])} bülteni · {urun}")
+        st.markdown(f"## {tl(son['ortalama'], 2)} / {birim}")
+        st.caption(f"En düşük {tl(son['en_dusuk'], 2)} · En yüksek {tl(son['en_yuksek'], 2)}")
+        if son["degisim_yuzde"] is not None:
+            d = son["degisim_yuzde"]
+            yon = ":green[▲ arttı]" if d > 0 else (":red[▼ azaldı]" if d < 0 else "değişmedi")
+            st.markdown(f"Bir hafta öncesine göre {yon} **%{abs(d):.1f}**".replace(".", ","))
+        if son["tarih"] < pd.Timestamp.today().date() - timedelta(days=60):
+            st.caption("⚠️ Bu ürün son iki ayda halde işlem görmemiş; gösterilen fiyat eski.")
+
+gecmis, yillar_sekmesi, kiyas = st.tabs(["Fiyat geçmişi", "Yıl karşılaştırma", "İki ürün"])
+
+with gecmis:
+    aralik = st.segmented_control("Aralık", list(ARALIKLAR), default="1 yıl", key="aralik") or "1 yıl"
+    gun_sayisi, siklik = ARALIKLAR[aralik]
+    secili = topla(son_gunler(seri, gun_sayisi), siklik)
+    st.plotly_chart(gecmis_grafigi(secili, birim), width="stretch", config={"displayModeBar": False})
+    aciklama = {None: "günlük", "W": "haftalık ortalama", "MS": "aylık ortalama"}[siklik]
+    st.caption(f"Çizgi: ortalama fiyat ({aciklama}). Açık yeşil alan: en düşük–en yüksek fiyat aralığı.")
+
+with yillar_sekmesi:
+    mevcut_yillar = sorted(seri["tarih"].dt.year.unique().tolist(), reverse=True)
+    yillar = st.multiselect("Yıllar (en fazla 3)", mevcut_yillar, default=mevcut_yillar[:3], max_selections=3)
+    st.caption("⚠️ Fiyatlar nominal TL'dir. Enflasyon yüzünden farklı yılların fiyatları doğrudan karşılaştırılamaz.")
+    if yillar:
+        aylik = aylik_ortalama(seri, yillar)
+        cizgiler = [(str(y), pd.DataFrame(aylik.loc[aylik["yil"] == y]), "ay_adi", "ortalama")
+                    for y in sorted(yillar, reverse=True)]
+        sekil = cizgiler_grafigi(cizgiler, f"TL / {birim}")
+        sekil.update_xaxes(categoryorder="array", categoryarray=["Oca", "Şub", "Mar", "Nis", "May", "Haz",
+                                                                 "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"])
+        st.plotly_chart(sekil, width="stretch", config={"displayModeBar": False})
+        st.caption("Her çizgi bir yılın aylık ortalama fiyatı.")
+
+with kiyas:
+    digerleri = [i for i in range(len(etiketler)) if i != secim]
+    ikinci = st.selectbox("Karşılaştırılacak ürün", digerleri, format_func=lambda i: etiketler[i], key="ikinci_urun")
+    urun2, birim2 = str(secenekler["urun"].iloc[ikinci]), str(secenekler["birim"].iloc[ikinci])
+    if birim2 != birim:
+        st.info(f"Birimler farklı ({birim} ve {birim2}); bu iki ürün aynı grafikte karşılaştırılamaz.")
+    else:
+        seri2 = seriyi_getir(urun2, birim2)
+        cizgiler = [
+            (urun, topla(son_gunler(seri, 365), "W"), "tarih", "ortalama"),
+            (urun2, topla(son_gunler(seri2, 365), "W"), "tarih", "ortalama"),
+        ]
+        st.plotly_chart(cizgiler_grafigi(cizgiler, f"TL / {birim}"), width="stretch",
+                        config={"displayModeBar": False})
+        st.caption("Son bir yıl, haftalık ortalama fiyat.")
+
+# Son bültenin tamamı
+gun, bulten = bulteni_getir()
+if gun:
+    with st.expander(f"Son bülten: {tarih_metni(pd.Timestamp(gun).date())} — bütün ürünler"):
+        arama = st.text_input("Ürün ara", placeholder="ör. domates")
+        if arama:
+            bulten = bulten[bulten["urun"].str.lower().str.contains(arama.strip().lower(), regex=False)]
+        st.dataframe(
+            bulten, hide_index=True, width="stretch", height=360,
+            column_config={
+                "urun": "Ürün", "urun_turu": "Tür", "birim": "Birim",
+                "en_dusuk": st.column_config.NumberColumn("En düşük", format="%.2f"),
+                "en_yuksek": st.column_config.NumberColumn("En yüksek", format="%.2f"),
+                "ortalama": st.column_config.NumberColumn("Ortalama", format="%.2f"),
+            },
+        )
+
+# Kaynak
+st.divider()
+kaynak = kaynagi_getir()
+if kaynak:
+    st.caption(
+        f"**Kaynak:** [{kaynak['ad']}]({kaynak['adres']})  \n"
+        f"**Lisans:** [{kaynak['lisans']}]({kaynak['lisans_adresi']}) — "
+        "CC BY 4.0 kapsamında lisanslanan kamu sektörü bilgilerini içerir.  \n"
+        f"**Kapsam:** {kaynak['kapsam']} · **Verinin son günü:** {kaynak['kaynak_guncelleme']} · "
+        f"**Son indirme:** {str(kaynak['son_cekilme']).replace('T', ' ')}  \n"
+        "TL değerler nominaldir (enflasyon hesaba katılmamıştır)."
+    )
