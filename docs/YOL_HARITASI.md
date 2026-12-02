@@ -47,7 +47,7 @@
 |---|---|---|---|---|---|---|
 | C1 | 🟢 | ✅ bitti (1 Ara 2026) — içerik bekleniyor | Hastalık-zararlı rehberi (fotoğrafsız; ilaç adı/dozu yok) | — | kolay | `veri/rehber/*.md` (ürün başına dosya; şablon `_sablon.md`). Doz denetimi: doz gibi ifadeler sayfada uyarı + test hatası |
 | C2 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/C2_foto_teshis.md` — öneri: 🟡 kalsın. **Karar (2 Ara 2026): ücretli API yok → şimdilik yapılmayacak** | Fotoğraftan hastalık teşhisi | (C1 iyi bir temel) | — | Hazır API'ler, PlantVillage vb. veri setleri, genel görsel yapay zekâ |
-| C3 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/C3_bitki_tanima.md` — Pl@ntNet günde 500 ücretsiz; öneri: 🟢 (şartlar okunursa), yabancı ot için | Fotoğraftan bitki türü tanıma | — | — | Pl@ntNet API vb. |
+| C3 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/C3_bitki_tanima.md` — Pl@ntNet günde 500 ücretsiz; öneri: 🟢 (şartlar okunursa). **Proje sahibi (2 Ara 2026): yabancı ot tanıma değerli** | Fotoğraftan bitki türü tanıma | — | — | Pl@ntNet API vb. |
 | C4 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/C4_ruhsatli_bku.md` — öneri: BKÜ yönlendirme kartı + yasaklı aktif madde sorgusu 🟢; ürün veri tabanı kopyası yapılmasın | Ruhsatlı bitki koruma ürünü sorgulama | — | — | Bakanlık ruhsatlı ürün veritabanı (BKÜ) — açıklığı doğrulanmadı |
 
 ## D. Topluluk ve pazar yerleri (üyelik → Django + KVKK)
@@ -57,9 +57,9 @@
 | D1 | 🔵 | ⬜ | İl/ürün bazlı forum-sohbet | D2, Django geçişi | zor | Hazırlık: Django geçiş planı |
 | D2 | 🟡 | 📄 rapor (1 Ara 2026): `docs/arastirma/D2_kvkk.md` — öneri: Türkiye'de barındırma + en az veri + avukat onaylı metinler | KVKK: aydınlatma, açık rıza, VERBİS, yurt dışı sunucu | — | — | Tüm D maddelerinin ön şartı |
 | D3 | 🔵 | ⬜ | Ürün ilanları / tüccar hali | D1, D2, D4 | zor | |
-| D4 | 🟡 | ⬜ | Hal Kanunu: halde olmayan satışta HKS bildirimi, künye, platform sorumluluğu | — | — | D3'ün ön şartı |
+| D4 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/D4_hal_kanunu.md` — öneri: 🟡; D3 öncesi Bakanlığa yazılı soru + avukat | Hal Kanunu: halde olmayan satışta HKS bildirimi, künye, platform sorumluluğu | — | — | D3'ün ön şartı |
 | D5 | 🔵 | ⬜ | Amele/dayıbaşı eşleştirme, yevmiye | D1, D2, D6 | zor | |
-| D6 | 🟡 | ⬜ | Tarım iş aracılığı (İŞKUR izni vb.), yevmiye verisi | — | — | D5'in ön şartı |
+| D6 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/D6_tarim_is_araciligi.md` — eşleştirme 🟡 (İŞKUR'a soru); yevmiye tablosu 🟢 olabilir | Tarım iş aracılığı (İŞKUR izni vb.), yevmiye verisi | — | — | D5'in ön şartı |
 | D7 | 🔵 | ⬜ | Arıcılar pazar yeri | D1, D2, D4 | orta | |
 | D8 | 🟡 | ⬜ | İlaçlama öncesi arıcıya bildirim | D1, D2 | — | Arıcı konumu hassas veri |
 | D9 | 🟡 | ⬜ | İnternetten zirai ilaç satışı mevzuatı (yalnız araştırma) | — | — | Yapılmayacak; karar sonra |
@@ -128,6 +128,6 @@ C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
 **Onaylanan toplu sıra ("hepsini yap", 1 Ara 2026):**
 1. ✅ İyileştirmeler: 9 ad düzeltmesi, günlük otomatik hal güncellemesi (Görev Zamanlayıcı 11:00).
 2. 🔨 A2 reel fiyat (TÜİK genel TÜFE): hesap + panel düğmesi hazır, **kaydedilmedi**; proje sahibinin TÜFE Excel'ini `veri/ham/`'a koyması bekleniyor → sonra okuyucu (`cekiciler/tufe.py`) yazılacak.
-3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4, ✅ D2, ✅ C4, ✅ C2, ✅ C3 → **sıradaki D4**, sonra → D6 → D8 → D9 → E2 → E1 → A5.
+3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4, ✅ D2, ✅ C4, ✅ C2, ✅ C3, ✅ D4, ✅ D6 → **sıradaki D8**, sonra → D9 → E2 → E1 → A5.
 **Karar (2 Ara 2026):** Site kullanıcıya ücretsiz kalır; önce kullanıcı çekmek hedef. Ücretli dış hizmet (ör. C2 teşhis API) şimdilik yok.
 **Bekleyen kararlar:** B1'de TMO desteğini dekar başına taşımak (B2 raporu); A3'te Konya'nın ortalama fiyatı (hesapla / yalnız aralık).
