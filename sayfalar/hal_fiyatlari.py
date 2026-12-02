@@ -112,6 +112,8 @@ with st.container(border=True):
     onceki = st.session_state.get("secili_il")  # başka sayfada seçilen il hatırlanır
     baslangic_il = onceki if onceki in haller else haller[0]
     il = st.segmented_control("Hal", haller, default=baslangic_il, key="hal_il") or baslangic_il
+    st.caption(f"Şu an yalnızca fiyatlarını açık veri olarak yayımlayan haller var: {', '.join(haller)}. "
+               "Diğer iller, belediyeleri veri yayımladıkça eklenecek.")
     if il != baslangic_il:
         st.session_state["secili_il"] = il  # kullanıcı hal değiştirdiyse diğer sayfalar da bu ili açar
     hal = HALLER[il]

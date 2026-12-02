@@ -59,5 +59,7 @@ with st.container(border=True):
 
 st.caption("Eğim, noktanın 100 m çevresindeki yüksekliklerden hesaplanır; küçük tarlalarda yaklaşık bir değerdir. "
            "Eğim sınıfları (düz <%2, hafif <%6, orta <%12, dik <%20) yol göstericidir.")
-st.caption("Kaynak: Open-Meteo Elevation API — Copernicus DEM 90 m (Avrupa Birliği Copernicus programı, ESA), "
-           "CC BY 4.0 (atıf metni doğrulanmadı) · İl/ilçe: GeoNames (CC BY 4.0)")
+st.caption("**Kaynak:** [Elevation data by Open-Meteo.com](https://open-meteo.com/) — Copernicus DEM 90 m "
+           "(Avrupa Birliği Copernicus programı, ESA) · Lisans: "
+           "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr); eğim ve yön bu veriden bizim hesabımızdır · "
+           "İl/ilçe: [GeoNames](https://www.geonames.org/) (CC BY 4.0)")

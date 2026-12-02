@@ -103,7 +103,9 @@ with st.expander("Sıcaklık grafiği", expanded=True):
 # --- Kaynak ---
 st.divider()
 st.caption(
-    "**Hava durumu verisi:** [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0) · "
+    "**Hava durumu verisi:** [Weather data by Open-Meteo.com](https://open-meteo.com/) · "
+    "Lisans: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr); "
+    "don ve sıcak uyarıları bu veriden bizim hesabımızdır · "
     "**Konumlar:** [GeoNames](https://www.geonames.org/) (CC BY 4.0)  \n"
     f"Tahmin {alinma_zamani} itibarıyla alındı. İlçe merkezi için hesaplanır; tarlanızdaki değer farklı olabilir. "
     "Tahmindir, kesin değildir."
