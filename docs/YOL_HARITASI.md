@@ -18,7 +18,7 @@
 | A2 | 🟢 | ⏸ ertelendi (1 Ara 2026, proje sahibi kararı) | Enflasyondan arındırılmış (reel) fiyat seçeneği | A1 | orta | TCMB EVDS (TÜFE; ücretsiz anahtar → `.env`). Araştırma: kaynak gösterilerek yayımlanabilir, ticari kullanım yazılı izne tabi; EVDS 3 API biçimi ve TÜFE baz yılı/seri kodu doğrulanmadı. Alternatif: TÜİK aylık TÜFE'yi elle CSV'ye yazmak (koşulları kontrol edilmedi) |
 | A3 | 🟡 *(eskiden 🟢)* | 📄 rapor (1 Ara 2026): `docs/arastirma/A3_diger_iller_hal.md` — Konya, Bursa, Gaziantep, İBB, Çanakkale'de veri seti var; öneri: 🟢'ye çevrilebilir (Bursa → Konya) | Diğer illerin hal fiyatları (yalnız açık veri) | A1 | orta (il başına) | Şu an doğrulanmış başka il **yok**. Adaylar: İBB, Şeffaf Ankara, Konya (hepsi doğrulanmadı) |
 | A4 | 🟡 | 📄 rapor (1 Ara 2026): `docs/arastirma/A4_devlet_alim_borsa.md` — öneri: devlet alım fiyatları elle, kaynaklı tablo → 🟢; borsa fiyatları 🟡 (izin gerekir) | Devlet alım ve borsa fiyatları (TMO, fındık, çay, pamuk…) | — | — | TMO/Bakanlık duyuruları (CSV/API yok), ticaret borsası bültenleri (PDF) |
-| A5 | 🟡 | ⬜ | HKS fiyat verisine yasal otomatik erişim | — | — | Ticaret Bakanlığı HKS, e-Devlet sorgusu, Bakanlık istatistik sayfası |
+| A5 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/A5_hks_fiyat.md` — yasal otomatik erişim bulunamadı; Bakanlığa yazılı talep | HKS fiyat verisine yasal otomatik erişim | — | — | Ticaret Bakanlığı HKS, e-Devlet sorgusu, Bakanlık istatistik sayfası |
 | A6 | 🔵 | ⬜ | Fiyat alarmı | Üyelik (D1), A1 | orta | A1 verisi |
 
 ## B. Maliyet ve planlama
@@ -128,6 +128,6 @@ C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
 **Onaylanan toplu sıra ("hepsini yap", 1 Ara 2026):**
 1. ✅ İyileştirmeler: 9 ad düzeltmesi, günlük otomatik hal güncellemesi (Görev Zamanlayıcı 11:00).
 2. 🔨 A2 reel fiyat (TÜİK genel TÜFE): hesap + panel düğmesi hazır, **kaydedilmedi**; proje sahibinin TÜFE Excel'ini `veri/ham/`'a koyması bekleniyor → sonra okuyucu (`cekiciler/tufe.py`) yazılacak.
-3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4, ✅ D2, ✅ C4, ✅ C2, ✅ C3, ✅ D4, ✅ D6, ✅ D8, ✅ D9, ✅ E2, ✅ E1 → **sıradaki A5** (son).
+3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4, ✅ D2, ✅ C4, ✅ C2, ✅ C3, ✅ D4, ✅ D6, ✅ D8, ✅ D9, ✅ E2, ✅ E1, ✅ A5 → **tüm araştırma raporları bitti (2 Ara 2026).**
 **Karar (2 Ara 2026):** Site kullanıcıya ücretsiz kalır; önce kullanıcı çekmek hedef. Ücretli dış hizmet (ör. C2 teşhis API) şimdilik yok.
 **Bekleyen kararlar:** B1'de TMO desteğini dekar başına taşımak (B2 raporu); A3'te Konya'nın ortalama fiyatı (hesapla / yalnız aralık).
