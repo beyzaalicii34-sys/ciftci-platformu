@@ -168,6 +168,15 @@ def yillari_yukle(baglanti, yillar: list[int], yenile: bool = False) -> None:
         print(f"{yil}: {'indirildi' if indi else 'önbellekten'} · ham {len(ham)} → yazılan {len(temiz)} satır")
 
 
+def gunluk_baslangic(son_yil: int, vt_son_gun: str | None, yalniz_yeni: bool) -> date:
+    """Günlük API'nin hangi günden sorulacağı. `yalniz_yeni`: veritabanındaki son günden biraz geriden başla
+    (geç yayımlanan bültenler için); önbelleği olmayan sunucuda her gece bütün yılı yeniden indirmemek için."""
+    yil_basi = date(son_yil + 1, 1, 1)
+    if not yalniz_yeni or not vt_son_gun:
+        return yil_basi
+    return max(yil_basi, date.fromisoformat(vt_son_gun) - timedelta(days=YENIDEN_SOR_GUN + 4))
+
+
 def gunluk_yukle(baglanti, baslangic: date, bitis: date, yenile: bool = False) -> None:
     """Yıllık dosyası olmayan günleri güncel API'den gün gün çeker."""
     gun, toplam, bekleyen = baslangic, 0, []
@@ -224,6 +233,8 @@ def ana(argumanlar: list[str] | None = None) -> None:
     secenek = argparse.ArgumentParser(description="İzmir hal fiyatlarını indirip veritabanına yazar.")
     secenek.add_argument("--yillar", help="ör. 2006-2025 ya da 2006,2024,2025")
     secenek.add_argument("--gunluk", action="store_true", help="yıllık dosyası olmayan günleri API'den çek")
+    secenek.add_argument("--yalniz-yeni", action="store_true",
+                         help="günlük API'yi veritabanındaki son günden itibaren sor (sunucudaki gece görevi için)")
     secenek.add_argument("--yenile", action="store_true", help="önbellekteki dosyaları yeniden indir")
     secenek.add_argument("--ozet", action="store_true", help="sonunda özet yazdır")
     a = secenek.parse_args(argumanlar)
@@ -235,7 +246,8 @@ def ana(argumanlar: list[str] | None = None) -> None:
         yillari_yukle(baglanti, _yillari_coz(a.yillar), a.yenile)
     if a.gunluk:
         son_yil = max(int(y) for y in adresleri_oku()["yil"].tolist())
-        gunluk_yukle(baglanti, date(son_yil + 1, 1, 1), date.today(), a.yenile)
+        vt_son_gun = baglanti.execute("SELECT MAX(tarih) FROM fiyatlar WHERE kaynak=?", (KAYNAK,)).fetchone()[0]
+        gunluk_yukle(baglanti, gunluk_baslangic(son_yil, vt_son_gun, a.yalniz_yeni), date.today(), a.yenile)
     adlari_birlestir(baglanti, KAYNAK)
     ilk, son = baglanti.execute("SELECT MIN(tarih), MAX(tarih) FROM fiyatlar WHERE kaynak=?", (KAYNAK,)).fetchone()
     kaynak_yaz(baglanti, {

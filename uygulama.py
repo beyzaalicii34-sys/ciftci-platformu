@@ -5,7 +5,21 @@
 
 import streamlit as st
 
+from ortak.vt_indir import veritabanini_hazirla
+
 st.set_page_config(page_title="Çiftçi Platformu", page_icon="🌾", layout="centered")
+
+
+@st.cache_data(ttl=3600, show_spinner="Veriler hazırlanıyor…")
+def veriyi_hazirla() -> None:
+    """Yalnız sunucuda (VT_ADRESI tanımlıysa) çalışır; saatte en çok bir kez kontrol eder."""
+    try:
+        veritabanini_hazirla()
+    except Exception as hata:  # indirme olmazsa eldeki veritabanıyla devam edilir
+        print("Veritabanı indirilemedi:", hata)
+
+
+veriyi_hazirla()
 
 sayfalar = [
     st.Page("sayfalar/ana_sayfa.py", title="Ana sayfa", icon="🏠", default=True),
