@@ -62,7 +62,7 @@
 | D6 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/D6_tarim_is_araciligi.md` — eşleştirme 🟡 (İŞKUR'a soru); yevmiye tablosu 🟢 olabilir. **Proje sahibi (2 Ara 2026): yevmiye tablosu + B1 bağlantısı değerli** | Tarım iş aracılığı (İŞKUR izni vb.), yevmiye verisi | — | — | D5'in ön şartı |
 | D7 | 🔵 | ⬜ | Arıcılar pazar yeri | D1, D2, D4 | orta | |
 | D8 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/D8_arici_bildirim.md` — bildirim ağı 🔵; ilan şablonu kutusu 🟢 olabilir | İlaçlama öncesi arıcıya bildirim | D1, D2 | — | Arıcı konumu hassas veri |
-| D9 | 🟡 | ⬜ | İnternetten zirai ilaç satışı mevzuatı (yalnız araştırma) | — | — | Yapılmayacak; karar sonra |
+| D9 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/D9_internet_ilac_satisi.md` — internette satış/tanıtım yasak (Md. 7); öneri: kapat, D3/D7 kurallarına yasak maddesi | İnternetten zirai ilaç satışı mevzuatı (yalnız araştırma) | — | — | Yapılmayacak; karar sonra |
 
 ## E. Arazi
 
@@ -128,6 +128,6 @@ C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
 **Onaylanan toplu sıra ("hepsini yap", 1 Ara 2026):**
 1. ✅ İyileştirmeler: 9 ad düzeltmesi, günlük otomatik hal güncellemesi (Görev Zamanlayıcı 11:00).
 2. 🔨 A2 reel fiyat (TÜİK genel TÜFE): hesap + panel düğmesi hazır, **kaydedilmedi**; proje sahibinin TÜFE Excel'ini `veri/ham/`'a koyması bekleniyor → sonra okuyucu (`cekiciler/tufe.py`) yazılacak.
-3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4, ✅ D2, ✅ C4, ✅ C2, ✅ C3, ✅ D4, ✅ D6, ✅ D8 → **sıradaki D9**, sonra → E2 → E1 → A5.
+3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4, ✅ D2, ✅ C4, ✅ C2, ✅ C3, ✅ D4, ✅ D6, ✅ D8, ✅ D9 → **sıradaki E2**, sonra → E1 → A5.
 **Karar (2 Ara 2026):** Site kullanıcıya ücretsiz kalır; önce kullanıcı çekmek hedef. Ücretli dış hizmet (ör. C2 teşhis API) şimdilik yok.
 **Bekleyen kararlar:** B1'de TMO desteğini dekar başına taşımak (B2 raporu); A3'te Konya'nın ortalama fiyatı (hesapla / yalnız aralık).
