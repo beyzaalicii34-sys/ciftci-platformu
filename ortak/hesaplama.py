@@ -75,3 +75,8 @@ def senaryolar(maliyet_tl_dekar: float, verim_kg_dekar: float, fiyat_tl_kg: floa
         ("İkisi birden", toplam(m, v * (1 - oran), f * (1 - oran))),
         (f"Masraf {yuzde} artarsa", toplam(m * (1 + oran), v, f)),
     ]
+
+
+def iscilik_dekar(kisi_gun: float, yevmiye: float) -> float:
+    """Dekar başına işçilik masrafı (TL) = dekar başına kişi-gün × günlük ücret."""
+    return max(kisi_gun, 0) * max(yevmiye, 0)

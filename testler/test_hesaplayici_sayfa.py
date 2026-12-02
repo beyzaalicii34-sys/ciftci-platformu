@@ -152,3 +152,12 @@ def test_hal_fiyatini_kullan(tmp_path, monkeypatch):
     beklenen = round(20 + 0.01 * (698 - 15), 2)  # sahte verinin son 30 gün ortalaması
     assert sayfa.number_input(key="fiyat_Domates_sulu").value == pytest.approx(beklenen)
     assert "İzmir BB Açık Veri" in sayfa.caption[-1].value
+
+
+def test_iscilik_kutusu_masrafa_eklenir():
+    sayfa = sayfayi_ac()
+    next(s for s in sayfa.selectbox if s.label == "Yevmiye").select_index(1).run()  # Ordu · 1750
+    next(n for n in sayfa.number_input if n.label.startswith("Bir dekar için")).set_value(2.0).run()
+    assert not sayfa.exception
+    assert any("3.500" in m.value and "Ek işçilik" in m.value for m in sayfa.markdown)
+    assert any("doğrulanmadı" in c.value for c in sayfa.caption if "Yevmiye:" in c.value)

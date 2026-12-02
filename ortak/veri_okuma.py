@@ -21,3 +21,8 @@ def maliyetleri_oku(urun: str | None = None, sulama: str | None = None) -> pd.Da
     if sulama is not None:
         tablo = tablo.loc[tablo["sulama"].eq(sulama)]
     return pd.DataFrame(tablo).reset_index(drop=True)
+
+
+def yevmiyeleri_oku() -> pd.DataFrame:
+    """İl ve işe göre tavsiye edilen günlük işçi ücreti (veri/yevmiye.csv; her satırda kaynak ve durum)."""
+    return pd.read_csv(VERI_KLASORU / "yevmiye.csv", encoding="utf-8")

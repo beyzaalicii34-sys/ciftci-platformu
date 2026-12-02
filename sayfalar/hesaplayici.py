@@ -12,10 +12,10 @@ import streamlit as st
 from ortak import veritabani
 from ortak.fiyat_sorgu import donem_ortalamasi, hal_turleri
 from ortak.hesaplama import (
-    basabas_fiyati, basabas_piyasa_fiyati, basabas_verimi, gelir, kar, senaryolar, toplam_maliyet,
+    basabas_fiyati, basabas_piyasa_fiyati, basabas_verimi, gelir, iscilik_dekar, kar, senaryolar, toplam_maliyet,
 )
 from ortak.tasarim import ANA_YESIL, isaretli_tl, ozet_satirlari, tl, ust_bant
-from ortak.veri_okuma import ORNEK_VERI, maliyetleri_oku, urunleri_oku
+from ortak.veri_okuma import ORNEK_VERI, maliyetleri_oku, urunleri_oku, yevmiyeleri_oku
 
 ORNEK_ETIKETI = " · ÖRNEK"
 HAL_KAYNAGI = "izmir_bb"
@@ -77,6 +77,26 @@ def fiyati_ayarla(anahtar: str, deger: float) -> None:
 
 
 # --- Veriler ---
+def iscilik_kutusu(anahtar: str) -> float:
+    """Yevmiye × kişi-gün ile ek işçilik masrafı (TL/dekar). Yevmiye ilden seçilir ya da elle yazılır."""
+    with st.expander("👷 İşçilik hesapla (yevmiye)"):
+        tablo = yevmiyeleri_oku()
+        secenekler = {"Elle yazacağım": 0.0} | {
+            f"{s['il']} · {s['is']} · {s['yil']}": float(s["yevmiye_tl"]) for s in tablo.to_dict("records")}
+        secim = st.selectbox("Yevmiye", list(secenekler), key=f"yevmiye_secim_{anahtar}")
+        yevmiye = st.number_input("Günlük ücret (TL)", min_value=0.0, step=50.0, value=secenekler[secim],
+                                  key=f"yevmiye_{anahtar}_{secim}")
+        kisi_gun = st.number_input("Bir dekar için kaç işçi-günü?", min_value=0.0, step=0.5, value=0.0,
+                                   key=f"kisi_gun_{anahtar}",
+                                   help="Ör. 3 işçi 2 gün çalışırsa 6 işçi-günü. Toplam alana değil, 1 dekara göre yazın.")
+        tutar = iscilik_dekar(kisi_gun, yevmiye)
+        if tutar > 0:
+            st.markdown(f"Ek işçilik: **{tl(tutar)} / dekar** (masraflara eklendi)")
+        st.caption("Yevmiyeler valilik ya da ziraat odasının **tavsiye** ettiği ücrettir; sahada farklı olabilir. "
+                   "Tablodaki değerler haberden alındı, **doğrulanmadı**. Kaynaklar sayfanın altında.")
+    return tutar
+
+
 urunler = urunleri_oku()
 
 ust_bant("Maliyet–kâr hesaplayıcı", "Dekar başına masraf, verim ve fiyatla kârını hesapla")
@@ -119,6 +139,10 @@ with st.container(border=True):
             },
         ))
     kalemler["tutar_tl_dekar"] = kalemler["tutar_tl_dekar"].fillna(0)
+    ek_iscilik = iscilik_kutusu(anahtar)
+    if ek_iscilik > 0:
+        kalemler = pd.concat([kalemler, pd.DataFrame([{"kalem": "Ek işçilik", "tutar_tl_dekar": ek_iscilik}])],
+                             ignore_index=True)
     maliyet_dekar = float(kalemler["tutar_tl_dekar"].to_numpy().sum())
     toplam_yeri.markdown(f"Toplam: **{tl(maliyet_dekar)} / dekar**")
 
@@ -257,5 +281,9 @@ if dolu_mu(urun_bilgisi["destek_kaynagi"]):
     kaynak_satirlari.append(f"TMO desteği: {kaynak_baglantisi(str(urun_bilgisi['destek_kaynagi']))}")
 if hal:
     kaynak_satirlari.append("Hal fiyatı: İzmir BB Açık Veri (CC BY 4.0)")
+if ek_iscilik > 0:
+    kaynak_satirlari.append("Yevmiye: " + ", ".join(
+        f"[{s['il']} – {s['aciklayan']}]({s['kaynak']}) ({s['durum']})"
+        for s in yevmiyeleri_oku().drop_duplicates("kaynak").to_dict("records")))
 kaynak_satirlari.append("TL değerler nominaldir (enflasyon hesaba katılmamıştır).")
 st.caption("  \n".join(kaynak_satirlari))

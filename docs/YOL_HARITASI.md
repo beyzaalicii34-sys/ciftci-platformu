@@ -59,7 +59,7 @@
 | D3 | 🔵 | ⬜ | Ürün ilanları / tüccar hali | D1, D2, D4 | zor | |
 | D4 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/D4_hal_kanunu.md` — öneri: 🟡; D3 öncesi Bakanlığa yazılı soru + avukat | Hal Kanunu: halde olmayan satışta HKS bildirimi, künye, platform sorumluluğu | — | — | D3'ün ön şartı |
 | D5 | 🔵 | ⬜ | Amele/dayıbaşı eşleştirme, yevmiye | D1, D2, D6 | zor | |
-| D6 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/D6_tarim_is_araciligi.md` — eşleştirme 🟡 (İŞKUR'a soru); yevmiye tablosu 🟢 olabilir. **Proje sahibi (2 Ara 2026): yevmiye tablosu + B1 bağlantısı değerli** | Tarım iş aracılığı (İŞKUR izni vb.), yevmiye verisi | — | — | D5'in ön şartı |
+| D6 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/D6_tarim_is_araciligi.md` — eşleştirme 🟡 (İŞKUR'a soru); yevmiye tablosu 🟢 olabilir. **Proje sahibi (2 Ara 2026): yevmiye tablosu + B1 bağlantısı değerli**. **✅ Yapıldı (2 Ara 2026):** `veri/yevmiye.csv` (3 satır, haberden — doğrulanmadı) + Hesaplayıcı → "İşçilik hesapla" | Tarım iş aracılığı (İŞKUR izni vb.), yevmiye verisi | — | — | D5'in ön şartı |
 | D7 | 🔵 | ⬜ | Arıcılar pazar yeri | D1, D2, D4 | orta | |
 | D8 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/D8_arici_bildirim.md` — bildirim ağı 🔵; ilan şablonu kutusu 🟢 olabilir | İlaçlama öncesi arıcıya bildirim | D1, D2 | — | Arıcı konumu hassas veri |
 | D9 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/D9_internet_ilac_satisi.md` — internette satış/tanıtım yasak (Md. 7); öneri: kapat, D3/D7 kurallarına yasak maddesi | İnternetten zirai ilaç satışı mevzuatı (yalnız araştırma) | — | — | Yapılmayacak; karar sonra |
