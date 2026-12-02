@@ -62,4 +62,4 @@ def test_sayfa_sekmesi():
     at.text_input(key="yasakli_sorgu").input("asefat").run()
     assert any("Acephate" in e.value for e in at.error)
     at.text_input(key="yasakli_sorgu").input("glifosat").run()
-    assert any("bulunamadı" in s.value for s in at.success)
+    assert any("listesinde yok" in s.value for s in at.success)

@@ -14,32 +14,34 @@ ILAC_UYARISI = ("Bu rehberde **ilaç adı ve dozu verilmez.** İlaçlı mücadel
 
 def yasakli_bolumu() -> None:
     """Aktif madde yasaklı mı? — marka adı, öneri ve doz yok; yalnız Bakanlık listesi."""
-    st.markdown("İlacın etiketindeki **aktif madde** adını yazın (ör. *asefat*, *endosülfan*).")
-    sorgu = st.text_input("Aktif madde", placeholder="ör. asefat", key="yasakli_sorgu")
+    st.markdown("**Elinizdeki ilaç yasaklı mı?** İlaç kutusunun üstünde **etken madde** (aktif madde) "
+                "diye bir ad yazar. O adı buraya yazın. Türkçe yazabilirsiniz.")
+    sorgu = st.text_input("Etken madde adı", placeholder="ör. asefat", key="yasakli_sorgu")
     if sorgu.strip():
         bulunan, oneriler = yasakli_aktif.ara(yasakli_aktif.oku(), sorgu)
         if not bulunan.empty:
             for _, s in bulunan.iterrows():
                 with st.container(border=True):
-                    st.error(f"**{s['aktif_madde']}** yasaklı listede.")
-                    st.markdown(f"- İthalatın bittiği tarih: {s['ithalat_sonu'] or '—'}\n"
-                                f"- İmalatın bittiği tarih: {s['imalat_sonu'] or '—'}\n"
-                                f"- **Kullanımın bittiği tarih: {s['kullanim_sonu'] or '—'}**")
+                    st.error(f"⛔ **{s['aktif_madde']}** yasaklandı. Bu ilacı kullanmayın.")
+                    st.markdown(f"- Yurt dışından getirilmesi yasak: {s['ithalat_sonu'] or '—'}\n"
+                                f"- Türkiye'de üretilmesi yasak: {s['imalat_sonu'] or '—'}\n"
+                                f"- **Tarlada kullanılması yasak: {s['kullanim_sonu'] or '—'}**")
         elif oneriler:
-            st.info("Tam eşleşme yok. Bunu mu demek istediniz: " + ", ".join(f"**{o}**" for o in oneriler))
+            st.info("Bu adı bulamadık. Şunu mu demek istediniz? " + ", ".join(f"**{o}**" for o in oneriler))
         else:
-            st.success("Bu ad yasaklı listede bulunamadı. Bu, ürünün ruhsatlı olduğu anlamına gelmez — "
-                       "aşağıdaki Bakanlık veri tabanından kontrol edin.")
+            st.success("Bu ad yasaklılar listesinde yok. Ama bu, ilacın izinli (ruhsatlı) olduğunu göstermez. "
+                       "Aşağıdaki bağlantıdan da bakın.")
     with st.container(border=True):
-        st.markdown(f"**İlacınız ruhsatlı mı?** Bakanlığın [Bitki Koruma Ürünleri Veri Tabanı]({yasakli_aktif.BKU_ADRESI}) "
-                    f"ya da mobil uygulaması ([Android]({yasakli_aktif.ANDROID_ADRESI}), "
-                    f"[iPhone]({yasakli_aktif.IOS_ADRESI})) üzerinden ürün adı, bitki veya zararlıya göre arayın.")
+        st.markdown(f"**İlacın satışına izin var mı (ruhsatlı mı)?** Tarım Bakanlığı'nın "
+                    f"[ilaç sorgulama sitesinden]({yasakli_aktif.BKU_ADRESI}) ya da telefon uygulamasından "
+                    f"([Android]({yasakli_aktif.ANDROID_ADRESI}), [iPhone]({yasakli_aktif.IOS_ADRESI})) "
+                    f"ilacın adını yazarak bakabilirsiniz.")
     st.caption(f"Kaynak: [{yasakli_aktif.KAYNAK_ADI}]({yasakli_aktif.KAYNAK_ADRESI}) · "
-               f"liste tarihi {yasakli_aktif.DOSYA_TARIHI}. Tarihler Bakanlık dosyasında yazıldığı gibidir.")
+               f"liste tarihi {yasakli_aktif.DOSYA_TARIHI}. Tarihler Bakanlığın yazdığı gibidir.")
 
 
 ust_bant("Hastalık ve zararlı rehberi", "Belirtiler, önlemler ve ne zaman uzmana gidilmeli")
-sekme_rehber, sekme_yasakli = st.tabs(["Hastalık-zararlı", "Yasaklı madde"])
+sekme_rehber, sekme_yasakli = st.tabs(["Hastalık-zararlı", "Yasaklı ilaç"])
 with sekme_yasakli:
     yasakli_bolumu()
 with sekme_rehber:
