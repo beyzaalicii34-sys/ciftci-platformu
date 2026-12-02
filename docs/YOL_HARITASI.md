@@ -68,7 +68,7 @@
 
 | Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Veri kaynağı |
 |---|---|---|---|---|---|---|
-| E1 | 🟡 | ⬜ | Arazi fiyatlandırıcı | — | — | TKGM Değer Bilgi Merkezi, TKGM parsel servisi (izin), ilan siteleri (kullanım koşulları) |
+| E1 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/E1_arazi_fiyat.md` — açık fiyat kaynağı yok; 🟡 kalsın, TKGM Değer Bilgi Merkezi beklensin | Arazi fiyatlandırıcı | — | — | TKGM Değer Bilgi Merkezi, TKGM parsel servisi (izin), ilan siteleri (kullanım koşulları) |
 | E2 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/E2_arazi_bilgi_karti.md` — yükseklik/eğim (Open-Meteo) 🟢 olabilir; toprak 🟡 (TAGEM izni) | Arazi bilgi kartı (fiyatsız; kullanıcı haritada kendisi işaretler) | — | zor | Copernicus DEM, OpenStreetMap, Bakanlık toprak haritaları, DSİ, yeraltı suyu gözlem |
 
 ## F. Ayrı site
@@ -128,6 +128,6 @@ C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
 **Onaylanan toplu sıra ("hepsini yap", 1 Ara 2026):**
 1. ✅ İyileştirmeler: 9 ad düzeltmesi, günlük otomatik hal güncellemesi (Görev Zamanlayıcı 11:00).
 2. 🔨 A2 reel fiyat (TÜİK genel TÜFE): hesap + panel düğmesi hazır, **kaydedilmedi**; proje sahibinin TÜFE Excel'ini `veri/ham/`'a koyması bekleniyor → sonra okuyucu (`cekiciler/tufe.py`) yazılacak.
-3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4, ✅ D2, ✅ C4, ✅ C2, ✅ C3, ✅ D4, ✅ D6, ✅ D8, ✅ D9, ✅ E2 → **sıradaki E1**, sonra → A5.
+3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4, ✅ D2, ✅ C4, ✅ C2, ✅ C3, ✅ D4, ✅ D6, ✅ D8, ✅ D9, ✅ E2, ✅ E1 → **sıradaki A5** (son).
 **Karar (2 Ara 2026):** Site kullanıcıya ücretsiz kalır; önce kullanıcı çekmek hedef. Ücretli dış hizmet (ör. C2 teşhis API) şimdilik yok.
 **Bekleyen kararlar:** B1'de TMO desteğini dekar başına taşımak (B2 raporu); A3'te Konya'nın ortalama fiyatı (hesapla / yalnız aralık).
