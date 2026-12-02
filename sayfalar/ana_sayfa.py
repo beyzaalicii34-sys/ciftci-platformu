@@ -12,6 +12,7 @@ SORULAR = [
     ("📅 Bu ay ne ekilir?", "sayfalar/takvim.py", None),
     ("🌿 Ürünümde hastalık mı var?", "sayfalar/rehber.py", "Hastalık-zararlı"),
     ("⛔ İlacım yasaklı mı?", "sayfalar/rehber.py", "Yasaklı ilaç"),
+    ("⛰️ Tarlam ne kadar eğimli?", "sayfalar/arazi.py", None),
 ]
 
 ust_bant("Çiftçi Platformu", "Ücretsiz · üyelik yok")

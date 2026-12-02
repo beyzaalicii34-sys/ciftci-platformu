@@ -69,7 +69,7 @@
 | Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Veri kaynağı |
 |---|---|---|---|---|---|---|
 | E1 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/E1_arazi_fiyat.md` — açık fiyat kaynağı yok; 🟡 kalsın, TKGM Değer Bilgi Merkezi beklensin | Arazi fiyatlandırıcı | — | — | TKGM Değer Bilgi Merkezi, TKGM parsel servisi (izin), ilan siteleri (kullanım koşulları) |
-| E2 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/E2_arazi_bilgi_karti.md` — yükseklik/eğim (Open-Meteo) 🟢 olabilir; toprak 🟡 (TAGEM izni) | Arazi bilgi kartı (fiyatsız; kullanıcı haritada kendisi işaretler) | — | zor | Copernicus DEM, OpenStreetMap, Bakanlık toprak haritaları, DSİ, yeraltı suyu gözlem |
+| E2 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/E2_arazi_bilgi_karti.md` — yükseklik/eğim (Open-Meteo) 🟢 olabilir; toprak 🟡 (TAGEM izni). **✅ Yapıldı (2 Ara 2026):** ⛰️ Arazi sayfası — yükseklik, eğim, yön; ilçe merkezi ya da yapıştırılan konum (kaydedilmez). Eğim sınıfları proje sahibince kontrol edilmeli | Arazi bilgi kartı (fiyatsız; kullanıcı haritada kendisi işaretler) | — | zor | Copernicus DEM, OpenStreetMap, Bakanlık toprak haritaları, DSİ, yeraltı suyu gözlem |
 
 ## F. Ayrı site
 

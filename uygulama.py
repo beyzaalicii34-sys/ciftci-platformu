@@ -14,5 +14,6 @@ sayfalar = [
     st.Page("sayfalar/hava.py", title="Hava", icon="🌦️"),
     st.Page("sayfalar/takvim.py", title="Takvim", icon="📅"),
     st.Page("sayfalar/rehber.py", title="Rehber", icon="🌿"),
+    st.Page("sayfalar/arazi.py", title="Arazi", icon="⛰️"),
 ]
 st.navigation(sayfalar, position="top").run()  # menü üstte sekme olarak (telefonda kolay)
