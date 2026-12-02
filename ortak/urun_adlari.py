@@ -98,3 +98,16 @@ def birlestirme_adaylari(adlar: list[str], benzerlik: float = 0.85) -> list[tupl
             if kok(a) == kok(b) or difflib.SequenceMatcher(None, anahtar(a), anahtar(b)).ratio() >= benzerlik:
                 adaylar.append((a, b))
     return adaylar
+
+
+def adlari_birlestir(baglanti, kaynak: str) -> None:
+    """Bir kaynağın veritabanındaki tüm ham adları için ekranda görünecek ortak adı yeniden hesaplar."""
+    son_tarihler = dict(baglanti.execute(
+        "SELECT ham_urun, MAX(tarih) FROM fiyatlar WHERE kaynak = ? GROUP BY ham_urun", (kaynak,)
+    ).fetchall())
+    adlar = standart_adlar(son_tarihler, eslestirmeleri_oku())
+    with baglanti:
+        baglanti.executemany(
+            "UPDATE fiyatlar SET urun = ? WHERE kaynak = ? AND ham_urun = ?",
+            [(urun, kaynak, ham) for ham, urun in adlar.items()],
+        )

@@ -7,18 +7,14 @@ Kaynak: https://acikveri.bizizmir.com/dataset/sebze-ve-meyve-hal-fiyatlari (CC B
 import argparse
 import json
 import re
-import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from urllib.parse import urlparse
 
 import pandas as pd
-import requests
 
-from ortak.ag import windows_sertifikalarini_kullan
+from ortak.ag import dosya_indir, kibar_get, windows_sertifikalarini_kullan
 from ortak.urun_adlari import (
-    birim_standart, birlestirme_adaylari, bosluk_temizle, eslestirmeleri_oku, standart_adlar,
-    tur_standart, turkce_baslik,
+    adlari_birlestir, birim_standart, birlestirme_adaylari, bosluk_temizle, tur_standart, turkce_baslik,
 )
 from ortak.veritabani import FIYAT_SUTUNLARI, baglan, fiyatlari_yaz, kaynak_yaz
 
@@ -36,39 +32,6 @@ KAYNAK_BILGISI = {
     "lisans_adresi": "https://acikveri.bizizmir.com/tr/license",
 }
 
-USER_AGENT = "ciftci-platformu/0.1"
-BEKLEME_SN = {"acikveri.bizizmir.com": 10.0}  # robots.txt: Crawl-Delay 10
-VARSAYILAN_BEKLEME_SN = 2.0
-_son_istek: dict[str, float] = {}
-
-
-# ---------------------------------------------------------------- indirme
-
-def _kibar_get(adres: str) -> requests.Response:
-    """Aynı sunucuya art arda istek atmadan önce bekler; anlamlı User-Agent ve zaman aşımı kullanır."""
-    sunucu = urlparse(adres).netloc
-    bekle = BEKLEME_SN.get(sunucu, VARSAYILAN_BEKLEME_SN) - (time.monotonic() - _son_istek.get(sunucu, -1e9))
-    if bekle > 0:
-        time.sleep(bekle)
-    try:
-        return requests.get(adres, headers={"User-Agent": USER_AGENT}, timeout=60)
-    finally:
-        _son_istek[sunucu] = time.monotonic()
-
-
-def dosya_indir(adres: str, hedef: Path, yenile: bool = False) -> bool:
-    """Dosyayı indirir; zaten varsa (yenile istenmedikçe) indirmez. İndirdiyse True döner."""
-    if hedef.exists() and not yenile:
-        return False
-    cevap = _kibar_get(adres)
-    cevap.raise_for_status()
-    hedef.parent.mkdir(parents=True, exist_ok=True)
-    gecici = hedef.with_suffix(hedef.suffix + ".tmp")
-    gecici.write_bytes(cevap.content)
-    gecici.replace(hedef)
-    return True
-
-
 YENIDEN_SOR_GUN = 3  # bu kadar yakın günlerde "veri yok" cevabı saklanmaz; bülten sonradan yayımlanabilir
 
 
@@ -82,7 +45,7 @@ def api_gunu_indir(gun: date, yenile: bool = False) -> Path | None:
     hedef = HAM_KLASOR / "api" / f"{gun.isoformat()}.json"
     if hedef.exists() and not yenile:
         return hedef
-    cevap = _kibar_get(API_ADRESI.format(tarih=gun.isoformat()))
+    cevap = kibar_get(API_ADRESI.format(tarih=gun.isoformat()))
     if cevap.status_code == 204 or not cevap.content.strip():
         if not bos_gun_saklanir_mi(gun, date.today()):
             return None  # bir sonraki çalıştırmada yeniden sorulur
@@ -182,19 +145,6 @@ def temizle(ham: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(tablo, columns=FIYAT_SUTUNLARI)
 
 
-def adlari_birlestir(baglanti) -> None:
-    """Veritabanındaki tüm ham adlar için ekranda görünecek ortak adı yeniden hesaplar."""
-    son_tarihler = dict(baglanti.execute(
-        "SELECT ham_urun, MAX(tarih) FROM fiyatlar WHERE kaynak = ? GROUP BY ham_urun", (KAYNAK,)
-    ).fetchall())
-    adlar = standart_adlar(son_tarihler, eslestirmeleri_oku())
-    with baglanti:
-        baglanti.executemany(
-            "UPDATE fiyatlar SET urun = ? WHERE kaynak = ? AND ham_urun = ?",
-            [(urun, KAYNAK, ham) for ham, urun in adlar.items()],
-        )
-
-
 # ---------------------------------------------------------------- ana akış
 
 def adresleri_oku() -> pd.DataFrame:
@@ -286,7 +236,7 @@ def ana(argumanlar: list[str] | None = None) -> None:
     if a.gunluk:
         son_yil = max(int(y) for y in adresleri_oku()["yil"].tolist())
         gunluk_yukle(baglanti, date(son_yil + 1, 1, 1), date.today(), a.yenile)
-    adlari_birlestir(baglanti)
+    adlari_birlestir(baglanti, KAYNAK)
     ilk, son = baglanti.execute("SELECT MIN(tarih), MAX(tarih) FROM fiyatlar WHERE kaynak=?", (KAYNAK,)).fetchone()
     kaynak_yaz(baglanti, {
         **KAYNAK_BILGISI,

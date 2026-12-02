@@ -111,3 +111,24 @@ def test_son_gunler(tmp_path):
     son_hafta = son_gunler(seri, 6)
     assert len(son_hafta) == 7  # 24–30 Kasım
     assert son_gunler(seri, None) is seri
+
+
+def konya_ekle(baglanti, gunler=("2023-12-20", "2023-12-25")):
+    """Ortalama vermeyen (Konya gibi) bir kaynak: ortalama boş, en düşük 10 / en yüksek 20."""
+    satirlar = [["Konya", "konya_bb", g, "Domates (Salkım)", "Sebze", "kg", 10.0, 20.0, None, "DOMATES (Salkım)"]
+                for g in gunler]
+    fiyatlari_yaz(baglanti, pd.DataFrame(satirlar, columns=FIYAT_SUTUNLARI))
+    kaynak_yaz(baglanti, {"kaynak": "konya_bb", "ad": "Konya BB", "adres": "https://ornek", "lisans": "CC BY 4.0",
+                          "lisans_adresi": "https://ornek/lisans", "kapsam": "Konya hali",
+                          "son_cekilme": "2026-12-02T10:00:00", "kaynak_guncelleme": gunler[-1]})
+    return baglanti
+
+
+def test_ortalama_yoksa_orta_deger_hesaplanir(tmp_path):
+    b = konya_ekle(sahte_vt(tmp_path / "vt.db"))
+    seri = fiyat_serisi(b, "konya_bb", "Domates (Salkım)", "kg")
+    assert list(seri["ortalama"]) == [15.0, 15.0]
+    assert son_bulten(b, "konya_bb")[1]["ortalama"].iloc[0] == 15.0
+    assert donem_ortalamasi(b, "konya_bb", "Domates (Salkım)")["ortalama"] == 15.0
+    # kaynağın verdiği ortalama varsa o kullanılır (hesaplanmaz)
+    assert fiyat_serisi(b, KAYNAK, "Domates Salkım", "kg")["ortalama"].iloc[0] == 20.0

@@ -9,6 +9,10 @@ from pathlib import Path
 
 import pandas as pd
 
+# Kaynak ortalama vermiyorsa (ör. Konya) orta değer (en düşük + en yüksek) ÷ 2 olarak hesaplanır.
+# Veritabanında boş kalır; sayfa bunu "hesaplanmış" diye belirtir.
+ORTALAMA_SQL = "COALESCE(ortalama, (en_dusuk + en_yuksek) / 2.0)"
+
 AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
 
 
@@ -29,8 +33,8 @@ def urun_secenekleri(baglanti: sqlite3.Connection, kaynak: str) -> pd.DataFrame:
 def fiyat_serisi(baglanti: sqlite3.Connection, kaynak: str, urun: str, birim: str) -> pd.DataFrame:
     """Günlük seri (tarih sırasıyla). Aynı gün birden çok kayıt varsa ortalaması alınır."""
     tablo = pd.read_sql_query(
-        """
-        SELECT tarih, AVG(en_dusuk) AS en_dusuk, AVG(en_yuksek) AS en_yuksek, AVG(ortalama) AS ortalama
+        f"""
+        SELECT tarih, AVG(en_dusuk) AS en_dusuk, AVG(en_yuksek) AS en_yuksek, AVG({ORTALAMA_SQL}) AS ortalama
         FROM fiyatlar WHERE kaynak = ? AND urun = ? AND birim = ?
         GROUP BY tarih ORDER BY tarih
         """,
@@ -87,8 +91,8 @@ def son_bulten(baglanti: sqlite3.Connection, kaynak: str) -> tuple[str | None, p
     """En son bülten günü ve o günün bütün ürünleri."""
     gun = baglanti.execute("SELECT MAX(tarih) FROM fiyatlar WHERE kaynak = ?", (kaynak,)).fetchone()[0]
     tablo = pd.read_sql_query(
-        """
-        SELECT urun, urun_turu, birim, en_dusuk, en_yuksek, ortalama
+        f"""
+        SELECT urun, urun_turu, birim, en_dusuk, en_yuksek, {ORTALAMA_SQL} AS ortalama
         FROM fiyatlar WHERE kaynak = ? AND tarih = ? ORDER BY urun_turu, urun
         """,
         baglanti, params=[kaynak, gun],
@@ -117,8 +121,8 @@ def donem_ortalamasi(baglanti: sqlite3.Connection, kaynak: str, urun: str, birim
                      gun: int = 30) -> dict | None:
     """Kaynağın son gününden geriye `gun` günlük ortalama fiyat; o dönemde kayıt yoksa None."""
     satir = baglanti.execute(
-        """
-        SELECT AVG(ortalama), MIN(tarih), MAX(tarih), COUNT(*) FROM fiyatlar
+        f"""
+        SELECT AVG({ORTALAMA_SQL}), MIN(tarih), MAX(tarih), COUNT(*) FROM fiyatlar
         WHERE kaynak = ? AND urun = ? AND birim = ?
           AND tarih >= date((SELECT MAX(tarih) FROM fiyatlar WHERE kaynak = ?), ?)
         """,

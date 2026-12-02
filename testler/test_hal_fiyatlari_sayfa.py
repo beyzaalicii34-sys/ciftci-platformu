@@ -52,7 +52,7 @@ def test_aralik_ve_yillar_degisince_cokmez(sahte_veritabani):
 
 def test_iki_urun_kiyasi(sahte_veritabani):
     sayfa = sayfayi_ac()
-    sayfa.selectbox(key="ikinci_urun").select_index(0).run()
+    sayfa.selectbox(key="ikinci_urun_izmir_bb").select_index(0).run()
     assert not sayfa.exception
 
 
@@ -81,3 +81,25 @@ def test_kaynak_ve_lisans_atfi(sahte_veritabani):
     alt = sayfa.caption[-1].value
     assert "CC BY 4.0" in alt
     assert "o günün parasıyla" in alt
+
+
+def test_konya_secilince_eski_veri_ve_hesaplanmis_uyarisi(tmp_path, monkeypatch):
+    from testler.test_fiyat_sorgu import konya_ekle
+    yol = tmp_path / "vt.db"
+    konya_ekle(sahte_vt(yol)).close()
+    monkeypatch.setattr(veritabani, "VT_YOLU", yol)
+    st.cache_data.clear()
+    sayfa = sayfayi_ac()
+    assert not sayfa.warning  # İzmir verisi güncel
+    sayfa.button_group(key="hal_il").set_value("Konya").run()
+    assert not sayfa.exception
+    assert "artık güncellemiyor" in sayfa.warning[0].value
+    yazilar = " ".join(c.value for c in sayfa.caption)
+    assert "hesaplanmış orta değer" in yazilar
+    assert "bizim hesabımızdır" in sayfa.caption[-1].value
+    assert sayfa.session_state["secili_il"] == "Konya"
+
+
+def test_tek_hal_varsa_o_gosterilir(sahte_veritabani):
+    sayfa = sayfayi_ac()
+    assert sayfa.button_group(key="hal_il").value == "İzmir"
