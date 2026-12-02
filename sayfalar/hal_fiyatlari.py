@@ -15,6 +15,7 @@ from ortak.fiyat_sorgu import (
     aylik_ortalama, fiyat_serisi, kaynak_bilgisi, reel_cevir, son_bulten, son_fiyat, son_gunler, topla, tufe_oku,
     urun_secenekleri,
 )
+from ortak.veri_okuma import devlet_fiyatlarini_oku
 from ortak.tasarim import SERI_RENKLERI, grafik_duzeni, tarih_metni, tl, ust_bant
 
 KAYNAK = "izmir_bb"
@@ -184,6 +185,22 @@ with st.expander("📊 Daha fazla: yılları ve ürünleri karşılaştır"):
             st.plotly_chart(cizgiler_grafigi(cizgiler, y_baslik), width="stretch",
                             config={"displayModeBar": False})
             st.caption("Son bir yıl, haftalık ortalama fiyat.")
+
+# Devlet alım fiyatları (TMO, ÇAYKUR, TÜRKŞEKER)
+with st.expander("🏛️ Devlet alım fiyatları (buğday, arpa, çay, fındık, pancar)"):
+    devlet = devlet_fiyatlarini_oku()
+    secilen = st.selectbox("Ürün", list(dict.fromkeys(devlet["urun"])), key="devlet_urun")
+    tablo = devlet.loc[devlet["urun"].eq(secilen)].sort_values(by="yil", ascending=False)
+    st.dataframe(
+        tablo[["yil", "alim_fiyati", "destekli_fiyat", "birim", "kurum", "aciklama", "durum", "kaynak"]],
+        hide_index=True, width="stretch",
+        column_config={
+            "yil": st.column_config.NumberColumn("Yıl", format="%d"), "alim_fiyati": "Alım fiyatı",
+            "destekli_fiyat": "Destekle", "birim": "Birim", "kurum": "Kurum", "aciklama": "Not",
+            "durum": "Durum", "kaynak": st.column_config.LinkColumn("Kaynak", display_text="aç"),
+        },
+    )
+    st.caption("Fiyatlar o yılın parasıyla yazılıdır; eski yıllar enflasyon yüzünden düşük görünür.")
 
 # Son bültenin tamamı
 gun, bulten = bulteni_getir()

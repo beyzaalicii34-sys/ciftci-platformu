@@ -76,8 +76,9 @@ def test_tek_sulama_secenekli_urunde_dugme_yok():
 
 
 def test_destekler_ayri_satirlarda():
-    sayfa = sayfayi_ac()  # Buğday: kg desteği TMO farkıyla dolu
-    sayfa.number_input(key="destek_da_Buğday_kuru").set_value(100.0).run()
+    sayfa = sayfayi_ac()  # Buğday: TMO desteği dönüm başına 980 TL hazır gelir
+    assert sayfa.number_input(key="destek_da_Buğday_kuru").value == 980
+    sayfa.number_input(key="destek_kg_Buğday_kuru").set_value(0.5).run()
     ozet = ozet_metni(sayfa)
     assert "Destek (kg başına)" in ozet and "Destek (dönüm başına)" in ozet
     etiketler = [m.label for m in sayfa.metric]

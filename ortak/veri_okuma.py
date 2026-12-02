@@ -26,3 +26,8 @@ def maliyetleri_oku(urun: str | None = None, sulama: str | None = None) -> pd.Da
 def yevmiyeleri_oku() -> pd.DataFrame:
     """İl ve işe göre tavsiye edilen günlük işçi ücreti (veri/yevmiye.csv; her satırda kaynak ve durum)."""
     return pd.read_csv(VERI_KLASORU / "yevmiye.csv", encoding="utf-8")
+
+
+def devlet_fiyatlarini_oku() -> pd.DataFrame:
+    """Devlet/kamu alım fiyatları (veri/devlet_fiyatlari.csv; her satırda kaynak ve durum)."""
+    return pd.read_csv(VERI_KLASORU / "devlet_fiyatlari.csv", encoding="utf-8")

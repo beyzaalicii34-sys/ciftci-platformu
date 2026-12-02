@@ -14,3 +14,12 @@ def test_yevmiye_dosyasi():
     assert list(tablo.columns) == ["il", "is", "yil", "yevmiye_tl", "aciklayan", "kaynak", "durum"]
     assert tablo["kaynak"].str.startswith("http").all()  # her satırın kaynağı var
     assert tablo["durum"].notna().all() and (tablo["yevmiye_tl"] > 0).all()
+
+
+def test_devlet_fiyatlari_dosyasi():
+    from ortak.veri_okuma import devlet_fiyatlarini_oku
+    tablo = devlet_fiyatlarini_oku()
+    assert tablo["kaynak"].str.startswith("http").all()
+    assert set(tablo["durum"]) <= {"resmî duyuru", "haberden — doğrulanmadı"}
+    bugday = tablo.loc[(tablo["yil"] == 2026) & (tablo["urun"] == "Ekmeklik buğday")].iloc[0]
+    assert (bugday["alim_fiyati"], bugday["destekli_fiyat"]) == (16500, 19514)

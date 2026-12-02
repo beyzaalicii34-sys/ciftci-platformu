@@ -176,21 +176,21 @@ with st.container(border=True):
     # Destekler: kg başına (TMO farkı) ve dekar başına (çiftçinin bildiği tutar), ayrı ayrı.
     tmo_var = dolu_mu(urun_bilgisi["destekli_fiyat_tl_kg"])
     alim = float(urun_bilgisi["satis_fiyati_tl_kg"])
-    varsayilan_kg = round(float(urun_bilgisi["destekli_fiyat_tl_kg"]) - alim, 3) if tmo_var else 0.0
+    varsayilan_da = float(urun_bilgisi["destek_tl_dekar"]) if dolu_mu(urun_bilgisi["destek_tl_dekar"]) else 0.0
     sol, sag = st.columns(2)
     destek_kg = sol.number_input(
-        "Destek (TL/kg)", min_value=0.0, step=0.1, format="%.3f", value=varsayilan_kg, key=f"destek_kg_{anahtar}",
+        "Destek (TL/kg)", min_value=0.0, step=0.1, format="%.3f", value=0.0, key=f"destek_kg_{anahtar}",
         help="Kilo başına ödenen destek (ör. fark ödemesi).",
     )
     destek_da = sag.number_input(
-        "Destek (TL/dönüm)", min_value=0.0, step=10.0, value=0.0, key=f"destek_da_{anahtar}",
+        "Destek (TL/dönüm)", min_value=0.0, step=10.0, value=varsayilan_da, key=f"destek_da_{anahtar}",
         help="Dekar başına ödenen destek (ör. mazot, gübre). Bildiğiniz tutarı yazın.",
     )
     if tmo_var:
         destekli = float(urun_bilgisi["destekli_fiyat_tl_kg"])
         st.caption(f"TMO 2026: alım {tl(alim * 1000)}/ton, desteklerle {tl(destekli * 1000)}/ton. "
-                   "Aradaki fark kilo başına destek olarak girildi; bir kısmı dönüm başına ödeniyor olabilir "
-                   "(doğrulanmadı).")
+                   "Bakanlık desteği dönüm başına 980 TL olarak açıkladı; yukarıya dönüm başına girildi. "
+                   "Kimlerin alabileceği (ÇKS kaydı vb.) doğrulanmadı.")
 
 # --- Hesaplar ---
 gider = toplam_maliyet(maliyet_dekar, alan)
