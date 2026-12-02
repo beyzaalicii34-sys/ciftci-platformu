@@ -22,7 +22,8 @@ Hedef kullanıcı: çoğunlukla telefondan giren, teknolojiyle arası çok iyi o
 - Seçim ölçütü: az token, acemi dostu, düzgün mimari, güvenli. Her mesaja yük bindiren eklenti kurulmaz.
 - Kurulu eklentiler (proje kapsamı, `.claude/settings.json`):
   - `pyright-lsp` — Python hatalarını çalıştırmadan yakalar (her zaman açık, ~0 token; `npm install -g pyright` gerekir).
-  - `explanatory-output-style` — kod yazarken kısa "★ Insight" notları; **Türkçe yaz**.
+  - `explanatory-output-style` — **kapatıldı (2 Ara 2026, token tasarrufu)**.
+- **Az token:** kısa yanıt; araştırmada az arama, sayfaları tek seferde okut; araştırma raporları kısa şablonla (Kaynak – Hukuk – Öneri, ~20–25 satır).
   - `feature-dev` — `/feature-dev` **yalnızca büyük özelliklerde** (fiyat paneli, hesaplayıcı gibi). Küçük işlerde kullanma, çok token harcar.
 - Yerleşik komutlar (kurulum gerekmez, sadece çağrılınca token harcar):
   - `/security-review` — her görevin sonunda (`/kontrol-et` içinde).

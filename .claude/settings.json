@@ -6,7 +6,7 @@
   },
   "enabledPlugins": {
     "feature-dev@claude-plugins-official": true,
-    "explanatory-output-style@claude-plugins-official": true,
+    "explanatory-output-style@claude-plugins-official": false,
     "pyright-lsp@claude-plugins-official": true
   },
   "permissions": {

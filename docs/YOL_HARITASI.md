@@ -48,7 +48,7 @@
 | C1 | 🟢 | ✅ bitti (1 Ara 2026) — içerik bekleniyor | Hastalık-zararlı rehberi (fotoğrafsız; ilaç adı/dozu yok) | — | kolay | `veri/rehber/*.md` (ürün başına dosya; şablon `_sablon.md`). Doz denetimi: doz gibi ifadeler sayfada uyarı + test hatası |
 | C2 | 🟡 | ⬜ | Fotoğraftan hastalık teşhisi | (C1 iyi bir temel) | — | Hazır API'ler, PlantVillage vb. veri setleri, genel görsel yapay zekâ |
 | C3 | 🟡 | ⬜ | Fotoğraftan bitki türü tanıma | — | — | Pl@ntNet API vb. |
-| C4 | 🟡 | ⬜ | Ruhsatlı bitki koruma ürünü sorgulama | — | — | Bakanlık ruhsatlı ürün veritabanı (BKÜ) — açıklığı doğrulanmadı |
+| C4 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/C4_ruhsatli_bku.md` — öneri: BKÜ yönlendirme kartı + yasaklı aktif madde sorgusu 🟢; ürün veri tabanı kopyası yapılmasın | Ruhsatlı bitki koruma ürünü sorgulama | — | — | Bakanlık ruhsatlı ürün veritabanı (BKÜ) — açıklığı doğrulanmadı |
 
 ## D. Topluluk ve pazar yerleri (üyelik → Django + KVKK)
 
@@ -128,5 +128,5 @@ C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
 **Onaylanan toplu sıra ("hepsini yap", 1 Ara 2026):**
 1. ✅ İyileştirmeler: 9 ad düzeltmesi, günlük otomatik hal güncellemesi (Görev Zamanlayıcı 11:00).
 2. 🔨 A2 reel fiyat (TÜİK genel TÜFE): hesap + panel düğmesi hazır, **kaydedilmedi**; proje sahibinin TÜFE Excel'ini `veri/ham/`'a koyması bekleniyor → sonra okuyucu (`cekiciler/tufe.py`) yazılacak.
-3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4, ✅ D2 → **sıradaki C4**, sonra → C2 → C3 → D4 → D6 → D8 → D9 → E2 → E1 → A5.
+3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4, ✅ D2, ✅ C4 → **sıradaki C2**, sonra → C3 → D4 → D6 → D8 → D9 → E2 → E1 → A5.
 **Bekleyen kararlar:** B1'de TMO desteğini dekar başına taşımak (B2 raporu); A3'te Konya'nın ortalama fiyatı (hesapla / yalnız aralık).
