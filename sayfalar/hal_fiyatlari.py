@@ -258,6 +258,8 @@ if kaynak:
         f"**Kaynak:** [{kaynak['ad']}]({kaynak['adres']})  \n"
         f"**Lisans:** [{kaynak['lisans']}]({kaynak['lisans_adresi']}) — "
         "CC BY 4.0 kapsamında lisanslanan kamu sektörü bilgilerini içerir.  \n"
+        "**Değişiklik:** okunamayan ya da hatalı satırlar alınmadı; aynı ürünün farklı yazılışları tek adda "
+        "birleştirildi.  \n"
         f"**Kapsam:** {kaynak['kapsam']} · **Verinin son günü:** {kaynak['kaynak_guncelleme']} · "
         f"**Son indirme:** {str(kaynak['son_cekilme']).replace('T', ' ')}  \n"
         + ("**Orta değer:** kaynak ortalama fiyat vermiyor; gösterilen orta değer (en düşük + en yüksek) ÷ 2 "

@@ -13,7 +13,7 @@ import pandas as pd
 
 from ortak.ag import dosya_indir, windows_sertifikalarini_kullan
 from ortak.urun_adlari import adlari_birlestir, anahtar, birim_standart, bosluk_temizle, turkce_baslik
-from ortak.veritabani import FIYAT_SUTUNLARI, baglan, fiyatlari_yaz, kaynak_yaz
+from ortak.veritabani import FIYAT_SUTUNLARI, baglan, kaynagi_yeniden_yaz, kaynak_yaz
 
 PROJE_KOKU = Path(__file__).resolve().parent.parent
 HAM_DOSYA = PROJE_KOKU / "veri" / "ham" / "konya" / "hal_fiyatlari.csv"
@@ -99,9 +99,7 @@ def ana(argumanlar: list[str] | None = None) -> None:
     temiz, atilanlar = temizle(ham)
 
     baglanti = baglan()
-    with baglanti:  # dosya tek parça: eski Konya satırları silinip yeniden yazılır
-        baglanti.execute("DELETE FROM fiyatlar WHERE kaynak = ?", (KAYNAK,))
-    fiyatlari_yaz(baglanti, temiz)
+    kaynagi_yeniden_yaz(baglanti, KAYNAK, temiz)  # dosya tek parça: eski Konya satırları tek işlemde yenilenir
     adlari_birlestir(baglanti, KAYNAK)
     ilk, son = baglanti.execute("SELECT MIN(tarih), MAX(tarih) FROM fiyatlar WHERE kaynak=?", (KAYNAK,)).fetchone()
     kaynak_yaz(baglanti, {

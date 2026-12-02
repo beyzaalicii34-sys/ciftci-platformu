@@ -68,15 +68,22 @@ def oku_baglan(yol: Path | None = None) -> sqlite3.Connection:
     return sqlite3.connect(f"{yol.resolve().as_uri()}?mode=ro", uri=True, timeout=BEKLEME_SN)
 
 
+EKLE_SQL = (f"INSERT OR REPLACE INTO fiyatlar ({', '.join(FIYAT_SUTUNLARI)}) "
+            f"VALUES ({', '.join('?' for _ in FIYAT_SUTUNLARI)})")
+
+
 def fiyatlari_yaz(baglanti: sqlite3.Connection, tablo: pd.DataFrame) -> int:
     """Fiyat satırlarını yazar; aynı satır zaten varsa üzerine yazar (çoğalmaz). Yazılan satır sayısını döndürür."""
-    satirlar = tablo[FIYAT_SUTUNLARI].itertuples(index=False, name=None)
-    yer_tutucular = ", ".join("?" for _ in FIYAT_SUTUNLARI)
     with baglanti:
-        imlec = baglanti.executemany(
-            f"INSERT OR REPLACE INTO fiyatlar ({', '.join(FIYAT_SUTUNLARI)}) VALUES ({yer_tutucular})",
-            list(satirlar),
-        )
+        imlec = baglanti.executemany(EKLE_SQL, list(tablo[FIYAT_SUTUNLARI].itertuples(index=False, name=None)))
+    return imlec.rowcount
+
+
+def kaynagi_yeniden_yaz(baglanti: sqlite3.Connection, kaynak: str, tablo: pd.DataFrame) -> int:
+    """Kaynağın eski satırlarını silip yenilerini TEK işlemde yazar: yazma yarıda kalırsa eski veri olduğu gibi kalır."""
+    with baglanti:
+        baglanti.execute("DELETE FROM fiyatlar WHERE kaynak = ?", (kaynak,))
+        imlec = baglanti.executemany(EKLE_SQL, list(tablo[FIYAT_SUTUNLARI].itertuples(index=False, name=None)))
     return imlec.rowcount
 
 

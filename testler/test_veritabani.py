@@ -5,7 +5,7 @@ import sqlite3
 import pandas as pd
 import pytest
 
-from ortak.veritabani import FIYAT_SUTUNLARI, baglan, fiyatlari_yaz, kaynak_yaz, oku_baglan
+from ortak.veritabani import FIYAT_SUTUNLARI, baglan, fiyatlari_yaz, kaynagi_yeniden_yaz, kaynak_yaz, oku_baglan
 
 
 def ornek_tablo(ortalama: float = 30.0) -> pd.DataFrame:
@@ -55,3 +55,20 @@ def test_kaynak_yaz(tmp_path):
     baglanti = baglan(tmp_path / "deneme.db")
     kaynak_yaz(baglanti, {"kaynak": "izmir_bb", "ad": "İzmir BB", "adres": "https://ornek", "lisans": "CC BY 4.0"})
     assert baglanti.execute("SELECT lisans FROM kaynaklar").fetchone() == ("CC BY 4.0",)
+
+
+def test_kaynagi_yeniden_yaz_eskiyi_siler_yeniyi_yazar(tmp_path):
+    baglanti = baglan(tmp_path / "deneme.db")
+    fiyatlari_yaz(baglanti, ornek_tablo(30.0))
+    yeni = ornek_tablo(50.0).assign(tarih="2024-01-03")
+    kaynagi_yeniden_yaz(baglanti, "izmir_bb", yeni)
+    assert baglanti.execute("SELECT tarih, ortalama FROM fiyatlar").fetchall() == [("2024-01-03", 50.0)]
+
+
+def test_kaynagi_yeniden_yaz_yarida_kalirsa_eski_veri_kalir(tmp_path):
+    baglanti = baglan(tmp_path / "deneme.db")
+    fiyatlari_yaz(baglanti, ornek_tablo(30.0))
+    bozuk = ornek_tablo(50.0).assign(tarih=None)  # tarih boş olamaz → yazma hata verir
+    with pytest.raises(sqlite3.IntegrityError):
+        kaynagi_yeniden_yaz(baglanti, "izmir_bb", bozuk)
+    assert baglanti.execute("SELECT ortalama FROM fiyatlar").fetchall() == [(30.0,)]
