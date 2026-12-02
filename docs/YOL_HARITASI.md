@@ -55,7 +55,7 @@
 | Kod | Etiket | Durum | Ne | Bağımlılık | Zorluk | Not |
 |---|---|---|---|---|---|---|
 | D1 | 🔵 | ⬜ | İl/ürün bazlı forum-sohbet | D2, Django geçişi | zor | Hazırlık: Django geçiş planı |
-| D2 | 🟡 | ⬜ | KVKK: aydınlatma, açık rıza, VERBİS, yurt dışı sunucu | — | — | Tüm D maddelerinin ön şartı |
+| D2 | 🟡 | 📄 rapor (1 Ara 2026): `docs/arastirma/D2_kvkk.md` — öneri: Türkiye'de barındırma + en az veri + avukat onaylı metinler | KVKK: aydınlatma, açık rıza, VERBİS, yurt dışı sunucu | — | — | Tüm D maddelerinin ön şartı |
 | D3 | 🔵 | ⬜ | Ürün ilanları / tüccar hali | D1, D2, D4 | zor | |
 | D4 | 🟡 | ⬜ | Hal Kanunu: halde olmayan satışta HKS bildirimi, künye, platform sorumluluğu | — | — | D3'ün ön şartı |
 | D5 | 🔵 | ⬜ | Amele/dayıbaşı eşleştirme, yevmiye | D1, D2, D6 | zor | |
@@ -128,5 +128,5 @@ C1 Rehber ──> (C2 teşhisin sonucu rehbere bağlanabilir)
 **Onaylanan toplu sıra ("hepsini yap", 1 Ara 2026):**
 1. ✅ İyileştirmeler: 9 ad düzeltmesi, günlük otomatik hal güncellemesi (Görev Zamanlayıcı 11:00).
 2. 🔨 A2 reel fiyat (TÜİK genel TÜFE): hesap + panel düğmesi hazır, **kaydedilmedi**; proje sahibinin TÜFE Excel'ini `veri/ham/`'a koyması bekleniyor → sonra okuyucu (`cekiciler/tufe.py`) yazılacak.
-3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4 → **sıradaki D2**, sonra C4 → C2 → C3 → D4 → D6 → D8 → D9 → E2 → E1 → A5.
+3. 🟡 Araştırma raporları: ✅ B2, ✅ A3, ✅ A4, ✅ D2 → **sıradaki C4**, sonra → C2 → C3 → D4 → D6 → D8 → D9 → E2 → E1 → A5.
 **Bekleyen kararlar:** B1'de TMO desteğini dekar başına taşımak (B2 raporu); A3'te Konya'nın ortalama fiyatı (hesapla / yalnız aralık).
