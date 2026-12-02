@@ -48,7 +48,7 @@
 | C1 | 🟢 | ✅ bitti (1 Ara 2026) — içerik bekleniyor | Hastalık-zararlı rehberi (fotoğrafsız; ilaç adı/dozu yok) | — | kolay | `veri/rehber/*.md` (ürün başına dosya; şablon `_sablon.md`). Doz denetimi: doz gibi ifadeler sayfada uyarı + test hatası |
 | C2 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/C2_foto_teshis.md` — öneri: 🟡 kalsın. **Karar (2 Ara 2026): ücretli API yok → şimdilik yapılmayacak** | Fotoğraftan hastalık teşhisi | (C1 iyi bir temel) | — | Hazır API'ler, PlantVillage vb. veri setleri, genel görsel yapay zekâ |
 | C3 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/C3_bitki_tanima.md` — Pl@ntNet günde 500 ücretsiz; öneri: 🟢 (şartlar okunursa). **Proje sahibi (2 Ara 2026): yabancı ot tanıma değerli** | Fotoğraftan bitki türü tanıma | — | — | Pl@ntNet API vb. |
-| C4 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/C4_ruhsatli_bku.md` — öneri: BKÜ yönlendirme kartı + yasaklı aktif madde sorgusu 🟢; ürün veri tabanı kopyası yapılmasın | Ruhsatlı bitki koruma ürünü sorgulama | — | — | Bakanlık ruhsatlı ürün veritabanı (BKÜ) — açıklığı doğrulanmadı |
+| C4 | 🟡 | 📄 rapor (2 Ara 2026): `docs/arastirma/C4_ruhsatli_bku.md` — öneri: BKÜ yönlendirme kartı + yasaklı aktif madde sorgusu 🟢; ürün veri tabanı kopyası yapılmasın. **✅ Yapıldı (2 Ara 2026):** Rehber → "Yasaklı madde" sekmesi (Türkçe okunuşla arama, BKÜ bağlantıları) | Ruhsatlı bitki koruma ürünü sorgulama | — | — | Bakanlık ruhsatlı ürün veritabanı (BKÜ) — açıklığı doğrulanmadı |
 
 ## D. Topluluk ve pazar yerleri (üyelik → Django + KVKK)
 
