@@ -141,48 +141,49 @@ if reel and tufe is not None:
                "Ürünün kendi fiyat değişimi genel enflasyondan farklı olabilir. Son TÜFE ayından sonraki "
                "günler son endeksle gösterilir.")
 
-gecmis, yillar_sekmesi, kiyas = st.tabs(["Fiyat geçmişi", "Yıl karşılaştırma", "İki ürün"])
-
-with gecmis:
-    aralik = st.segmented_control("Aralık", list(ARALIKLAR), default="1 yıl", key="aralik") or "1 yıl"
+with st.container(border=True):
+    aralik = st.segmented_control("Aralık", list(ARALIKLAR), default="1 ay", key="aralik") or "1 ay"
     gun_sayisi, siklik = ARALIKLAR[aralik]
     secili = topla(son_gunler(grafik_serisi(seri), gun_sayisi), siklik)
     st.plotly_chart(gecmis_grafigi(secili, y_baslik), width="stretch", config={"displayModeBar": False})
     aciklama = {None: "günlük", "W": "haftalık ortalama", "MS": "aylık ortalama"}[siklik]
     st.caption(f"Çizgi: ortalama fiyat ({aciklama}). Açık yeşil alan: en düşük–en yüksek fiyat aralığı.")
 
-with yillar_sekmesi:
-    mevcut_yillar = sorted(seri["tarih"].dt.year.unique().tolist(), reverse=True)
-    yillar = st.multiselect("Yıllar (en fazla 3)", mevcut_yillar, default=mevcut_yillar[:3], max_selections=3)
-    if not reel:
-        st.caption("⚠️ Fiyatlar nominal TL'dir. Enflasyon yüzünden farklı yılların fiyatları doğrudan "
-                   "karşılaştırılamaz" + (" — yukarıdaki 'Bugünün parasıyla göster' seçeneğini açın." if tufe is not None
-                                         else "."))
-    if yillar:
-        aylik = aylik_ortalama(grafik_serisi(seri), yillar)
-        cizgiler = [(str(y), pd.DataFrame(aylik.loc[aylik["yil"] == y]), "ay_adi", "ortalama")
-                    for y in sorted(yillar, reverse=True)]
-        sekil = cizgiler_grafigi(cizgiler, y_baslik)
-        sekil.update_xaxes(categoryorder="array", categoryarray=["Oca", "Şub", "Mar", "Nis", "May", "Haz",
-                                                                 "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"])
-        st.plotly_chart(sekil, width="stretch", config={"displayModeBar": False})
-        st.caption("Her çizgi bir yılın aylık ortalama fiyatı.")
+with st.expander("📊 Daha fazla: yılları ve ürünleri karşılaştır"):
+    yillar_sekmesi, kiyas = st.tabs(["Yılları karşılaştır", "İki ürünü karşılaştır"])
 
-with kiyas:
-    digerleri = [i for i in range(len(etiketler)) if i != secim]
-    ikinci = st.selectbox("Karşılaştırılacak ürün", digerleri, format_func=lambda i: etiketler[i], key="ikinci_urun")
-    urun2, birim2 = str(secenekler["urun"].iloc[ikinci]), str(secenekler["birim"].iloc[ikinci])
-    if birim2 != birim:
-        st.info(f"Birimler farklı ({birim} ve {birim2}); bu iki ürün aynı grafikte karşılaştırılamaz.")
-    else:
-        seri2 = seriyi_getir(urun2, birim2)
-        cizgiler = [
-            (urun, topla(son_gunler(grafik_serisi(seri), 365), "W"), "tarih", "ortalama"),
-            (urun2, topla(son_gunler(grafik_serisi(seri2), 365), "W"), "tarih", "ortalama"),
-        ]
-        st.plotly_chart(cizgiler_grafigi(cizgiler, y_baslik), width="stretch",
-                        config={"displayModeBar": False})
-        st.caption("Son bir yıl, haftalık ortalama fiyat.")
+    with yillar_sekmesi:
+        mevcut_yillar = sorted(seri["tarih"].dt.year.unique().tolist(), reverse=True)
+        yillar = st.multiselect("Yıllar (en fazla 3)", mevcut_yillar, default=mevcut_yillar[:3], max_selections=3)
+        if not reel:
+            st.caption("⚠️ Fiyatlar o yılın parasıyla yazılı. Enflasyon yüzünden eski yılların fiyatları düşük görünür; "
+                       "doğrudan karşılaştırmayın" + (" — yukarıdaki 'Bugünün parasıyla göster' seçeneğini açın." if tufe is not None
+                                             else "."))
+        if yillar:
+            aylik = aylik_ortalama(grafik_serisi(seri), yillar)
+            cizgiler = [(str(y), pd.DataFrame(aylik.loc[aylik["yil"] == y]), "ay_adi", "ortalama")
+                        for y in sorted(yillar, reverse=True)]
+            sekil = cizgiler_grafigi(cizgiler, y_baslik)
+            sekil.update_xaxes(categoryorder="array", categoryarray=["Oca", "Şub", "Mar", "Nis", "May", "Haz",
+                                                                     "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"])
+            st.plotly_chart(sekil, width="stretch", config={"displayModeBar": False})
+            st.caption("Her çizgi bir yılın aylık ortalama fiyatı.")
+
+    with kiyas:
+        digerleri = [i for i in range(len(etiketler)) if i != secim]
+        ikinci = st.selectbox("Karşılaştırılacak ürün", digerleri, format_func=lambda i: etiketler[i], key="ikinci_urun")
+        urun2, birim2 = str(secenekler["urun"].iloc[ikinci]), str(secenekler["birim"].iloc[ikinci])
+        if birim2 != birim:
+            st.info(f"Birimler farklı ({birim} ve {birim2}); bu iki ürün aynı grafikte karşılaştırılamaz.")
+        else:
+            seri2 = seriyi_getir(urun2, birim2)
+            cizgiler = [
+                (urun, topla(son_gunler(grafik_serisi(seri), 365), "W"), "tarih", "ortalama"),
+                (urun2, topla(son_gunler(grafik_serisi(seri2), 365), "W"), "tarih", "ortalama"),
+            ]
+            st.plotly_chart(cizgiler_grafigi(cizgiler, y_baslik), width="stretch",
+                            config={"displayModeBar": False})
+            st.caption("Son bir yıl, haftalık ortalama fiyat.")
 
 # Son bültenin tamamı
 gun, bulten = bulteni_getir()
@@ -212,6 +213,6 @@ if kaynak:
         f"**Kapsam:** {kaynak['kapsam']} · **Verinin son günü:** {kaynak['kaynak_guncelleme']} · "
         f"**Son indirme:** {str(kaynak['son_cekilme']).replace('T', ' ')}  \n"
         + ("**Enflasyon:** genel TÜFE — Kaynak: [TÜİK](https://veriportali.tuik.gov.tr/)  \n" if tufe is not None else "")
-        + ("Grafikler bugünün fiyat düzeyindedir (genel TÜFE ile arındırıldı); son fiyat kartı ve bülten nominaldir."
-           if reel else "TL değerler nominaldir (enflasyon hesaba katılmamıştır).")
+        + ("Grafikler bugünün fiyat düzeyindedir (genel TÜFE ile arındırıldı); son fiyat kartı ve bülten o günün parasıyladır."
+           if reel else "Fiyatlar o günün parasıyla yazılıdır.")
     )

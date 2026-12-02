@@ -65,7 +65,7 @@ def test_sulu_secilince_verim_ve_masraf_degisir():
     assert not sayfa.exception
     assert sayfa.number_input(key="verim_Buğday_sulu").value == 550
     assert "ÖRNEK" in sayfa.number_input(key="verim_Buğday_sulu").label  # sulu verim kaynaksız
-    assert any("7.700 TL / dekar" in m.value for m in sayfa.markdown)   # 6.900 + 800 sulama
+    assert any("7.700 TL / dönüm" in m.value for m in sayfa.markdown)   # 6.900 + 800 sulama
 
 
 def test_tek_sulama_secenekli_urunde_dugme_yok():
@@ -79,7 +79,7 @@ def test_destekler_ayri_satirlarda():
     sayfa = sayfayi_ac()  # Buğday: kg desteği TMO farkıyla dolu
     sayfa.number_input(key="destek_da_Buğday_kuru").set_value(100.0).run()
     ozet = ozet_metni(sayfa)
-    assert "Destek (kg başına)" in ozet and "Destek (dekar başına)" in ozet
+    assert "Destek (kg başına)" in ozet and "Destek (dönüm başına)" in ozet
     etiketler = [m.label for m in sayfa.metric]
     assert "Eline en az geçmeli" in etiketler and "Piyasada en az satış" in etiketler
 
@@ -88,7 +88,7 @@ def test_desteksiz_urunde_tek_basabas_fiyati():
     sayfa = sayfayi_ac()
     sayfa.selectbox[0].select("Pamuk").run()
     etiketler = [m.label for m in sayfa.metric]
-    assert "Başabaş fiyatı" in etiketler and "Piyasada en az satış" not in etiketler
+    assert "Zarar etmemek için en az satış" in etiketler and "Piyasada en az satış" not in etiketler
     assert "Destek (kg başına)" not in ozet_metni(sayfa)
 
 
@@ -157,7 +157,7 @@ def test_hal_fiyatini_kullan(tmp_path, monkeypatch):
 def test_iscilik_kutusu_masrafa_eklenir():
     sayfa = sayfayi_ac()
     next(s for s in sayfa.selectbox if s.label == "Yevmiye").select_index(1).run()  # Ordu · 1750
-    next(n for n in sayfa.number_input if n.label.startswith("Bir dekar için")).set_value(2.0).run()
+    next(n for n in sayfa.number_input if n.label.startswith("Bir dönüm için")).set_value(2.0).run()
     assert not sayfa.exception
     assert any("3.500" in m.value and "Ek işçilik" in m.value for m in sayfa.markdown)
     assert any("doğrulanmadı" in c.value for c in sayfa.caption if "Yevmiye:" in c.value)

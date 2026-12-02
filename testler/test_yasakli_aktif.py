@@ -57,7 +57,9 @@ def test_ara():
 
 
 def test_sayfa_sekmesi():
-    at = AppTest.from_file(SAYFA, default_timeout=30).run()
+    at = AppTest.from_file(SAYFA, default_timeout=30)
+    at.session_state["rehber_bolum"] = "Yasaklı ilaç"  # ana sayfadaki "İlacım yasaklı mı?" düğmesi gibi
+    at.run()
     assert not at.exception
     at.text_input(key="yasakli_sorgu").input("asefat").run()
     assert any("Acephate" in e.value for e in at.error)

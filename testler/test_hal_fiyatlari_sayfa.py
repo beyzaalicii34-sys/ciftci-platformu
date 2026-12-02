@@ -80,4 +80,4 @@ def test_kaynak_ve_lisans_atfi(sahte_veritabani):
     sayfa = sayfayi_ac()
     alt = sayfa.caption[-1].value
     assert "CC BY 4.0" in alt
-    assert "nominal" in alt
+    assert "o günün parasıyla" in alt

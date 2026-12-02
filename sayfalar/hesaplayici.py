@@ -86,12 +86,12 @@ def iscilik_kutusu(anahtar: str) -> float:
         secim = st.selectbox("Yevmiye", list(secenekler), key=f"yevmiye_secim_{anahtar}")
         yevmiye = st.number_input("Günlük ücret (TL)", min_value=0.0, step=50.0, value=secenekler[secim],
                                   key=f"yevmiye_{anahtar}_{secim}")
-        kisi_gun = st.number_input("Bir dekar için kaç işçi-günü?", min_value=0.0, step=0.5, value=0.0,
+        kisi_gun = st.number_input("Bir dönüm için kaç işçi-günü?", min_value=0.0, step=0.5, value=0.0,
                                    key=f"kisi_gun_{anahtar}",
-                                   help="Ör. 3 işçi 2 gün çalışırsa 6 işçi-günü. Toplam alana değil, 1 dekara göre yazın.")
+                                   help="Ör. 3 işçi 2 gün çalışırsa 6 işçi-günü. Toplam alana değil, 1 dönüme göre yazın.")
         tutar = iscilik_dekar(kisi_gun, yevmiye)
         if tutar > 0:
-            st.markdown(f"Ek işçilik: **{tl(tutar)} / dekar** (masraflara eklendi)")
+            st.markdown(f"Ek işçilik: **{tl(tutar)} / dönüm** (masraflara eklendi)")
         st.caption("Yevmiyeler valilik ya da ziraat odasının **tavsiye** ettiği ücrettir; sahada farklı olabilir. "
                    "Tablodaki değerler haberden alındı, **doğrulanmadı**. Kaynaklar sayfanın altında.")
     return tutar
@@ -112,7 +112,7 @@ with st.container(border=True):
     else:
         sulama = secenekler[0]
         st.caption(f"Bu ürün {sulama} tarım olarak hesaplanır.")
-    alan = st.number_input("Alan (dekar = dönüm)", min_value=0.0, value=10.0, step=1.0)
+    alan = st.number_input("Alan (dönüm)", min_value=0.0, value=10.0, step=1.0)
 
 urun_bilgisi = next(s for s in urunler.to_dict("records") if s["urun"] == urun and s["sulama"] == sulama)
 anahtar = f"{urun}_{sulama}"  # kutular ürün ve sulama değişince kendi varsayılanlarıyla yeniden dolsun
@@ -135,7 +135,7 @@ with st.container(border=True):
             width="stretch",
             column_config={
                 "kalem": "Kalem",
-                "tutar_tl_dekar": st.column_config.NumberColumn("TL / dekar", min_value=0, step=100),
+                "tutar_tl_dekar": st.column_config.NumberColumn("TL / dönüm", min_value=0, step=100),
             },
         ))
     kalemler["tutar_tl_dekar"] = kalemler["tutar_tl_dekar"].fillna(0)
@@ -144,7 +144,7 @@ with st.container(border=True):
         kalemler = pd.concat([kalemler, pd.DataFrame([{"kalem": "Ek işçilik", "tutar_tl_dekar": ek_iscilik}])],
                              ignore_index=True)
     maliyet_dekar = float(kalemler["tutar_tl_dekar"].to_numpy().sum())
-    toplam_yeri.markdown(f"Toplam: **{tl(maliyet_dekar)} / dekar**")
+    toplam_yeri.markdown(f"Toplam: **{tl(maliyet_dekar)} / dönüm**")
 
 # --- 3 · Verim, fiyat ve destek ---
 with st.container(border=True):
@@ -183,13 +183,13 @@ with st.container(border=True):
         help="Kilo başına ödenen destek (ör. fark ödemesi).",
     )
     destek_da = sag.number_input(
-        "Destek (TL/dekar)", min_value=0.0, step=10.0, value=0.0, key=f"destek_da_{anahtar}",
+        "Destek (TL/dönüm)", min_value=0.0, step=10.0, value=0.0, key=f"destek_da_{anahtar}",
         help="Dekar başına ödenen destek (ör. mazot, gübre). Bildiğiniz tutarı yazın.",
     )
     if tmo_var:
         destekli = float(urun_bilgisi["destekli_fiyat_tl_kg"])
         st.caption(f"TMO 2026: alım {tl(alim * 1000)}/ton, desteklerle {tl(destekli * 1000)}/ton. "
-                   "Aradaki fark kilo başına destek olarak girildi; bir kısmı dekar başına ödeniyor olabilir "
+                   "Aradaki fark kilo başına destek olarak girildi; bir kısmı dönüm başına ödeniyor olabilir "
                    "(doğrulanmadı).")
 
 # --- Hesaplar ---
@@ -207,7 +207,7 @@ destek_var = destek_kg > 0 or destek_da > 0
 # --- Sonuç ---
 st.caption("Sonuç")
 with st.container(border=True):
-    st.caption(f"{alan:g} dekar {sulama} {urun.lower()} için")
+    st.caption(f"{alan:g} dönüm {sulama} {urun.lower()} için")
     if sonuc < 0:
         st.markdown(f"## :red[{tl(-sonuc)} zarar]")
     else:
@@ -219,7 +219,7 @@ with st.container(border=True):
         if destek_kg > 0:
             satirlar.append(("Destek (kg başına)", tl(kg_destek_geliri), True))
         if destek_da > 0:
-            satirlar.append(("Destek (dekar başına)", tl(da_destek_geliri), True))
+            satirlar.append(("Destek (dönüm başına)", tl(da_destek_geliri), True))
     satirlar.append(("Toplam masraf", tl(gider), False))
     ozet_satirlari(satirlar)
 
@@ -232,12 +232,12 @@ with st.container(border=True):
                    help="Zarar etmemek için kilo başına, destekler dahil, elinize en az ne geçmeli.")
         sag.metric("Piyasada en az satış", fiyat_metni(piyasa_en_az),
                    help="Destekler düşüldükten sonra ürünü piyasada kilosu en az kaça satmalısınız.")
-        st.metric("Başabaş verimi", f"{bv:,.0f} kg/da".replace(",", ".") if bv is not None else "Hesaplanamaz",
-                  help="Zarar etmemek için dekardan en az kaç kg almalısınız (destekler dahil).")
+        st.metric("Zarar etmemek için en az verim", f"{bv:,.0f} kg/dönüm".replace(",", ".") if bv is not None else "Hesaplanamaz",
+                  help="Zarar etmemek için dönümden en az kaç kg almalısınız (destekler dahil).")
     else:
-        sol.metric("Başabaş fiyatı", fiyat_metni(eline_gecmeli),
+        sol.metric("Zarar etmemek için en az satış", fiyat_metni(eline_gecmeli),
                    help="Zarar etmemek için kilosunu en az kaça satmalısınız.")
-        sag.metric("Başabaş verimi", f"{bv:,.0f} kg/da".replace(",", ".") if bv is not None else "Hesaplanamaz",
+        sag.metric("Zarar etmemek için en az verim", f"{bv:,.0f} kg/dönüm".replace(",", ".") if bv is not None else "Hesaplanamaz",
                    help="Zarar etmemek için dekardan en az kaç kg almalısınız.")
 
 # --- Ya şöyle olursa? ---
@@ -285,5 +285,5 @@ if ek_iscilik > 0:
     kaynak_satirlari.append("Yevmiye: " + ", ".join(
         f"[{s['il']} – {s['aciklayan']}]({s['kaynak']}) ({s['durum']})"
         for s in yevmiyeleri_oku().drop_duplicates("kaynak").to_dict("records")))
-kaynak_satirlari.append("TL değerler nominaldir (enflasyon hesaba katılmamıştır).")
+kaynak_satirlari.append("Tutarlar bu yılın parasıyla yazılıdır.")
 st.caption("  \n".join(kaynak_satirlari))

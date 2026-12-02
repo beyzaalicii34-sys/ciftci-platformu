@@ -49,7 +49,9 @@ except FileNotFoundError:
 # --- Konum ve süre ---
 with st.container(border=True):
     iller = sorted(konumlar["il"].unique().tolist(), key=anahtar)  # Türkçe harfler doğru yerde sıralansın
-    il = st.selectbox("İl", iller, index=iller.index(BASLANGIC_ILI) if BASLANGIC_ILI in iller else 0)
+    onceki = st.session_state.get("secili_il", BASLANGIC_ILI)  # başka sayfada seçilen il hatırlanır
+    il = st.selectbox("İl", iller, index=iller.index(onceki) if onceki in iller else 0)
+    st.session_state["secili_il"] = il
     ilceler = konumlar.loc[konumlar["il"].eq(il)]
     ilce = st.selectbox("İlçe", sorted(ilceler["ilce"].tolist(), key=anahtar), key=f"ilce_{il}")
     secim = st.segmented_control("Süre", ["7 gün", "16 gün"], default="7 gün", key="sure") or "7 gün"
