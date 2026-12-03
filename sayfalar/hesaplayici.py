@@ -104,7 +104,8 @@ ust_bant("Maliyet–kâr hesaplayıcı", "Dekar başına masraf, verim ve fiyatl
 # --- 1 · Ürün ve tarla ---
 with st.container(border=True):
     st.markdown("**1 · Ürün ve tarla**")
-    urun = str(st.selectbox("Ürün", list(dict.fromkeys(urunler["urun"]))))
+    urun = str(st.selectbox("Ürün", list(dict.fromkeys(urunler["urun"])),
+                             help="Kutuya tıklayıp ürün adını yazarak arayabilirsiniz."))
     secenekler = [str(s) for s in urunler.loc[urunler["urun"].eq(urun), "sulama"]]
     if len(secenekler) > 1:
         secim = st.segmented_control("Arazi", ["Kuru", "Sulu"], default="Kuru", key=f"sulama_{urun}")

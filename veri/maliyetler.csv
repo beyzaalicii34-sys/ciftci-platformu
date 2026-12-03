@@ -79,3 +79,173 @@ Pamuk,sulu,Hasat,1500,2026,ÖRNEK VERİ
 Pamuk,sulu,Nakliye,400,2026,ÖRNEK VERİ
 Pamuk,sulu,Arazi kirası,3000,2026,ÖRNEK VERİ
 Pamuk,sulu,Diğer,500,2026,ÖRNEK VERİ
+Ayçiçeği,kuru,Toprak hazırlığı,900,2026,ÖRNEK VERİ
+Ayçiçeği,kuru,Tohum / fide,900,2026,ÖRNEK VERİ
+Ayçiçeği,kuru,Gübre,1200,2026,ÖRNEK VERİ
+Ayçiçeği,kuru,İlaç,400,2026,ÖRNEK VERİ
+Ayçiçeği,kuru,Sulama,0,2026,ÖRNEK VERİ
+Ayçiçeği,kuru,İşçilik,300,2026,ÖRNEK VERİ
+Ayçiçeği,kuru,Hasat,500,2026,ÖRNEK VERİ
+Ayçiçeği,kuru,Nakliye,200,2026,ÖRNEK VERİ
+Ayçiçeği,kuru,Arazi kirası,2000,2026,ÖRNEK VERİ
+Ayçiçeği,kuru,Diğer,300,2026,ÖRNEK VERİ
+Şeker pancarı,sulu,Toprak hazırlığı,1100,2026,ÖRNEK VERİ
+Şeker pancarı,sulu,Tohum / fide,1200,2026,ÖRNEK VERİ
+Şeker pancarı,sulu,Gübre,2500,2026,ÖRNEK VERİ
+Şeker pancarı,sulu,İlaç,1200,2026,ÖRNEK VERİ
+Şeker pancarı,sulu,Sulama,1500,2026,ÖRNEK VERİ
+Şeker pancarı,sulu,İşçilik,1500,2026,ÖRNEK VERİ
+Şeker pancarı,sulu,Hasat,1500,2026,ÖRNEK VERİ
+Şeker pancarı,sulu,Nakliye,800,2026,ÖRNEK VERİ
+Şeker pancarı,sulu,Arazi kirası,2500,2026,ÖRNEK VERİ
+Şeker pancarı,sulu,Diğer,400,2026,ÖRNEK VERİ
+Patates,sulu,Toprak hazırlığı,1200,2026,ÖRNEK VERİ
+Patates,sulu,Tohum / fide,6000,2026,ÖRNEK VERİ
+Patates,sulu,Gübre,3000,2026,ÖRNEK VERİ
+Patates,sulu,İlaç,2000,2026,ÖRNEK VERİ
+Patates,sulu,Sulama,1800,2026,ÖRNEK VERİ
+Patates,sulu,İşçilik,1500,2026,ÖRNEK VERİ
+Patates,sulu,Hasat,1500,2026,ÖRNEK VERİ
+Patates,sulu,Nakliye,800,2026,ÖRNEK VERİ
+Patates,sulu,Arazi kirası,3000,2026,ÖRNEK VERİ
+Patates,sulu,Diğer,500,2026,ÖRNEK VERİ
+Kuru fasulye,sulu,Toprak hazırlığı,1000,2026,ÖRNEK VERİ
+Kuru fasulye,sulu,Tohum / fide,1500,2026,ÖRNEK VERİ
+Kuru fasulye,sulu,Gübre,1200,2026,ÖRNEK VERİ
+Kuru fasulye,sulu,İlaç,800,2026,ÖRNEK VERİ
+Kuru fasulye,sulu,Sulama,1200,2026,ÖRNEK VERİ
+Kuru fasulye,sulu,İşçilik,1500,2026,ÖRNEK VERİ
+Kuru fasulye,sulu,Hasat,800,2026,ÖRNEK VERİ
+Kuru fasulye,sulu,Nakliye,200,2026,ÖRNEK VERİ
+Kuru fasulye,sulu,Arazi kirası,2500,2026,ÖRNEK VERİ
+Kuru fasulye,sulu,Diğer,300,2026,ÖRNEK VERİ
+Nohut,kuru,Toprak hazırlığı,900,2026,ÖRNEK VERİ
+Nohut,kuru,Tohum / fide,1000,2026,ÖRNEK VERİ
+Nohut,kuru,Gübre,600,2026,ÖRNEK VERİ
+Nohut,kuru,İlaç,600,2026,ÖRNEK VERİ
+Nohut,kuru,Sulama,0,2026,ÖRNEK VERİ
+Nohut,kuru,İşçilik,300,2026,ÖRNEK VERİ
+Nohut,kuru,Hasat,500,2026,ÖRNEK VERİ
+Nohut,kuru,Nakliye,200,2026,ÖRNEK VERİ
+Nohut,kuru,Arazi kirası,2000,2026,ÖRNEK VERİ
+Nohut,kuru,Diğer,300,2026,ÖRNEK VERİ
+Mercimek,kuru,Toprak hazırlığı,900,2026,ÖRNEK VERİ
+Mercimek,kuru,Tohum / fide,800,2026,ÖRNEK VERİ
+Mercimek,kuru,Gübre,600,2026,ÖRNEK VERİ
+Mercimek,kuru,İlaç,500,2026,ÖRNEK VERİ
+Mercimek,kuru,Sulama,0,2026,ÖRNEK VERİ
+Mercimek,kuru,İşçilik,300,2026,ÖRNEK VERİ
+Mercimek,kuru,Hasat,500,2026,ÖRNEK VERİ
+Mercimek,kuru,Nakliye,200,2026,ÖRNEK VERİ
+Mercimek,kuru,Arazi kirası,2000,2026,ÖRNEK VERİ
+Mercimek,kuru,Diğer,300,2026,ÖRNEK VERİ
+Yonca,sulu,Toprak hazırlığı,1000,2026,ÖRNEK VERİ
+Yonca,sulu,Tohum / fide,1200,2026,ÖRNEK VERİ
+Yonca,sulu,Gübre,1000,2026,ÖRNEK VERİ
+Yonca,sulu,İlaç,300,2026,ÖRNEK VERİ
+Yonca,sulu,Sulama,1500,2026,ÖRNEK VERİ
+Yonca,sulu,İşçilik,500,2026,ÖRNEK VERİ
+Yonca,sulu,Hasat,1500,2026,ÖRNEK VERİ
+Yonca,sulu,Nakliye,400,2026,ÖRNEK VERİ
+Yonca,sulu,Arazi kirası,2500,2026,ÖRNEK VERİ
+Yonca,sulu,Diğer,300,2026,ÖRNEK VERİ
+Patlıcan,sulu,Toprak hazırlığı,1200,2026,ÖRNEK VERİ
+Patlıcan,sulu,Tohum / fide,4000,2026,ÖRNEK VERİ
+Patlıcan,sulu,Gübre,3000,2026,ÖRNEK VERİ
+Patlıcan,sulu,İlaç,2500,2026,ÖRNEK VERİ
+Patlıcan,sulu,Sulama,2000,2026,ÖRNEK VERİ
+Patlıcan,sulu,İşçilik,6000,2026,ÖRNEK VERİ
+Patlıcan,sulu,Hasat,4000,2026,ÖRNEK VERİ
+Patlıcan,sulu,Nakliye,1500,2026,ÖRNEK VERİ
+Patlıcan,sulu,Arazi kirası,3000,2026,ÖRNEK VERİ
+Patlıcan,sulu,Diğer,800,2026,ÖRNEK VERİ
+Hıyar,sulu,Toprak hazırlığı,1200,2026,ÖRNEK VERİ
+Hıyar,sulu,Tohum / fide,4000,2026,ÖRNEK VERİ
+Hıyar,sulu,Gübre,3000,2026,ÖRNEK VERİ
+Hıyar,sulu,İlaç,2500,2026,ÖRNEK VERİ
+Hıyar,sulu,Sulama,2000,2026,ÖRNEK VERİ
+Hıyar,sulu,İşçilik,6000,2026,ÖRNEK VERİ
+Hıyar,sulu,Hasat,4000,2026,ÖRNEK VERİ
+Hıyar,sulu,Nakliye,1500,2026,ÖRNEK VERİ
+Hıyar,sulu,Arazi kirası,3000,2026,ÖRNEK VERİ
+Hıyar,sulu,Diğer,800,2026,ÖRNEK VERİ
+Karpuz,sulu,Toprak hazırlığı,1200,2026,ÖRNEK VERİ
+Karpuz,sulu,Tohum / fide,3000,2026,ÖRNEK VERİ
+Karpuz,sulu,Gübre,2500,2026,ÖRNEK VERİ
+Karpuz,sulu,İlaç,1500,2026,ÖRNEK VERİ
+Karpuz,sulu,Sulama,1500,2026,ÖRNEK VERİ
+Karpuz,sulu,İşçilik,2500,2026,ÖRNEK VERİ
+Karpuz,sulu,Hasat,2000,2026,ÖRNEK VERİ
+Karpuz,sulu,Nakliye,1500,2026,ÖRNEK VERİ
+Karpuz,sulu,Arazi kirası,3000,2026,ÖRNEK VERİ
+Karpuz,sulu,Diğer,500,2026,ÖRNEK VERİ
+Kavun,sulu,Toprak hazırlığı,1200,2026,ÖRNEK VERİ
+Kavun,sulu,Tohum / fide,3000,2026,ÖRNEK VERİ
+Kavun,sulu,Gübre,2500,2026,ÖRNEK VERİ
+Kavun,sulu,İlaç,1500,2026,ÖRNEK VERİ
+Kavun,sulu,Sulama,1500,2026,ÖRNEK VERİ
+Kavun,sulu,İşçilik,2500,2026,ÖRNEK VERİ
+Kavun,sulu,Hasat,2000,2026,ÖRNEK VERİ
+Kavun,sulu,Nakliye,1200,2026,ÖRNEK VERİ
+Kavun,sulu,Arazi kirası,3000,2026,ÖRNEK VERİ
+Kavun,sulu,Diğer,500,2026,ÖRNEK VERİ
+Soğan,sulu,Toprak hazırlığı,1200,2026,ÖRNEK VERİ
+Soğan,sulu,Tohum / fide,2500,2026,ÖRNEK VERİ
+Soğan,sulu,Gübre,2500,2026,ÖRNEK VERİ
+Soğan,sulu,İlaç,1500,2026,ÖRNEK VERİ
+Soğan,sulu,Sulama,1500,2026,ÖRNEK VERİ
+Soğan,sulu,İşçilik,2500,2026,ÖRNEK VERİ
+Soğan,sulu,Hasat,2000,2026,ÖRNEK VERİ
+Soğan,sulu,Nakliye,1000,2026,ÖRNEK VERİ
+Soğan,sulu,Arazi kirası,3000,2026,ÖRNEK VERİ
+Soğan,sulu,Diğer,500,2026,ÖRNEK VERİ
+Elma,sulu,Toprak hazırlığı,500,2026,ÖRNEK VERİ
+Elma,sulu,Tohum / fide,0,2026,ÖRNEK VERİ
+Elma,sulu,Gübre,2500,2026,ÖRNEK VERİ
+Elma,sulu,İlaç,3000,2026,ÖRNEK VERİ
+Elma,sulu,Sulama,1500,2026,ÖRNEK VERİ
+Elma,sulu,İşçilik,4000,2026,ÖRNEK VERİ
+Elma,sulu,Hasat,3000,2026,ÖRNEK VERİ
+Elma,sulu,Nakliye,1000,2026,ÖRNEK VERİ
+Elma,sulu,Arazi kirası,3000,2026,ÖRNEK VERİ
+Elma,sulu,Diğer,800,2026,ÖRNEK VERİ
+Üzüm,kuru,Toprak hazırlığı,500,2026,ÖRNEK VERİ
+Üzüm,kuru,Tohum / fide,0,2026,ÖRNEK VERİ
+Üzüm,kuru,Gübre,1500,2026,ÖRNEK VERİ
+Üzüm,kuru,İlaç,2500,2026,ÖRNEK VERİ
+Üzüm,kuru,Sulama,0,2026,ÖRNEK VERİ
+Üzüm,kuru,İşçilik,4000,2026,ÖRNEK VERİ
+Üzüm,kuru,Hasat,2500,2026,ÖRNEK VERİ
+Üzüm,kuru,Nakliye,800,2026,ÖRNEK VERİ
+Üzüm,kuru,Arazi kirası,2500,2026,ÖRNEK VERİ
+Üzüm,kuru,Diğer,500,2026,ÖRNEK VERİ
+Zeytin,kuru,Toprak hazırlığı,400,2026,ÖRNEK VERİ
+Zeytin,kuru,Tohum / fide,0,2026,ÖRNEK VERİ
+Zeytin,kuru,Gübre,1200,2026,ÖRNEK VERİ
+Zeytin,kuru,İlaç,800,2026,ÖRNEK VERİ
+Zeytin,kuru,Sulama,0,2026,ÖRNEK VERİ
+Zeytin,kuru,İşçilik,1500,2026,ÖRNEK VERİ
+Zeytin,kuru,Hasat,2500,2026,ÖRNEK VERİ
+Zeytin,kuru,Nakliye,500,2026,ÖRNEK VERİ
+Zeytin,kuru,Arazi kirası,2000,2026,ÖRNEK VERİ
+Zeytin,kuru,Diğer,400,2026,ÖRNEK VERİ
+Fındık,kuru,Toprak hazırlığı,300,2026,ÖRNEK VERİ
+Fındık,kuru,Tohum / fide,0,2026,ÖRNEK VERİ
+Fındık,kuru,Gübre,1500,2026,ÖRNEK VERİ
+Fındık,kuru,İlaç,800,2026,ÖRNEK VERİ
+Fındık,kuru,Sulama,0,2026,ÖRNEK VERİ
+Fındık,kuru,İşçilik,1500,2026,ÖRNEK VERİ
+Fındık,kuru,Hasat,2500,2026,ÖRNEK VERİ
+Fındık,kuru,Nakliye,300,2026,ÖRNEK VERİ
+Fındık,kuru,Arazi kirası,2000,2026,ÖRNEK VERİ
+Fındık,kuru,Diğer,400,2026,ÖRNEK VERİ
+Kiraz,sulu,Toprak hazırlığı,500,2026,ÖRNEK VERİ
+Kiraz,sulu,Tohum / fide,0,2026,ÖRNEK VERİ
+Kiraz,sulu,Gübre,2500,2026,ÖRNEK VERİ
+Kiraz,sulu,İlaç,3000,2026,ÖRNEK VERİ
+Kiraz,sulu,Sulama,1500,2026,ÖRNEK VERİ
+Kiraz,sulu,İşçilik,3000,2026,ÖRNEK VERİ
+Kiraz,sulu,Hasat,6000,2026,ÖRNEK VERİ
+Kiraz,sulu,Nakliye,1000,2026,ÖRNEK VERİ
+Kiraz,sulu,Arazi kirası,3000,2026,ÖRNEK VERİ
+Kiraz,sulu,Diğer,800,2026,ÖRNEK VERİ

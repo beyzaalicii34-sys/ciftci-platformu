@@ -2,10 +2,15 @@
 
 from ortak.veri_okuma import maliyetleri_oku, urunleri_oku
 
-BEKLENEN_URUNLER = {"Buğday", "Arpa", "Mısır", "Domates", "Biber", "Pamuk"}
+BEKLENEN_URUNLER = {
+    "Buğday", "Arpa", "Mısır", "Domates", "Biber", "Pamuk",
+    "Ayçiçeği", "Şeker pancarı", "Patates", "Kuru fasulye", "Nohut", "Mercimek", "Yonca",
+    "Patlıcan", "Hıyar", "Karpuz", "Kavun", "Soğan",
+    "Elma", "Üzüm", "Zeytin", "Fındık", "Kiraz",
+}
 
 
-def test_alti_urun_iki_dosyada_da_var():
+def test_tum_urunler_iki_dosyada_da_var():
     assert set(urunleri_oku()["urun"]) == BEKLENEN_URUNLER
     assert set(maliyetleri_oku()["urun"]) == BEKLENEN_URUNLER
 
@@ -47,3 +52,8 @@ def test_her_urun_sulama_ciftinin_masrafi_var():
 def test_sulama_degerleri_gecerli():
     assert set(urunleri_oku()["sulama"]) <= {"kuru", "sulu"}
     assert set(maliyetleri_oku()["sulama"]) <= {"kuru", "sulu"}
+
+
+def test_bir_urun_bir_sulama_tek_satir():
+    """Aynı ürün + sulama iki kez yazılmamalı (sayfa ilk satırı alır, ikincisi gözden kaçar)."""
+    assert not urunleri_oku().duplicated(["urun", "sulama"]).any()
