@@ -16,9 +16,14 @@ ORTALAMA_SQL = "COALESCE(ortalama, (en_dusuk + en_yuksek) / 2.0)"
 AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
 
 
+def kaynak_son_gunu(baglanti: sqlite3.Connection, kaynak: str) -> str | None:
+    """Kaynağın veritabanındaki en son günü ('YYYY-AA-GG'); hiç satırı yoksa None."""
+    return baglanti.execute("SELECT MAX(tarih) FROM fiyatlar WHERE kaynak = ?", (kaynak,)).fetchone()[0]
+
+
 def urun_secenekleri(baglanti: sqlite3.Connection, kaynak: str) -> pd.DataFrame:
     """Her ürün+birim için: tür, son tarih ve son 30 gündeki kayıt sayısı (varsayılan seçim için)."""
-    son_gun = baglanti.execute("SELECT MAX(tarih) FROM fiyatlar WHERE kaynak = ?", (kaynak,)).fetchone()[0]
+    son_gun = kaynak_son_gunu(baglanti, kaynak)
     return pd.read_sql_query(
         """
         SELECT urun, birim, MAX(urun_turu) AS urun_turu, MAX(tarih) AS son_tarih,
@@ -89,7 +94,7 @@ def son_fiyat(seri: pd.DataFrame) -> dict | None:
 
 def son_bulten(baglanti: sqlite3.Connection, kaynak: str) -> tuple[str | None, pd.DataFrame]:
     """En son bülten günü ve o günün bütün ürünleri."""
-    gun = baglanti.execute("SELECT MAX(tarih) FROM fiyatlar WHERE kaynak = ?", (kaynak,)).fetchone()[0]
+    gun = kaynak_son_gunu(baglanti, kaynak)
     tablo = pd.read_sql_query(
         f"""
         SELECT urun, urun_turu, birim, en_dusuk, en_yuksek, {ORTALAMA_SQL} AS ortalama

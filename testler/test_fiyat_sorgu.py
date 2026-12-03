@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from ortak.fiyat_sorgu import (
-    aylik_ortalama, donem_ortalamasi, fiyat_serisi, hal_turleri, reel_cevir, son_bulten, son_fiyat, son_gunler,
+    aylik_ortalama, donem_ortalamasi, fiyat_serisi, hal_turleri, kaynak_son_gunu, reel_cevir, son_bulten, son_fiyat, son_gunler,
     topla, tufe_oku, urun_secenekleri,
 )
 from ortak.veritabani import FIYAT_SUTUNLARI, baglan, fiyatlari_yaz, kaynak_yaz
@@ -35,6 +35,12 @@ def test_urun_secenekleri(tmp_path):
     secenekler = urun_secenekleri(sahte_vt(tmp_path / "vt.db"), KAYNAK)
     assert list(secenekler["urun"]) == ["Biber Sivri", "Domates Salkım"]
     assert list(secenekler["son30"]) == [31, 31]  # son gün dahil 31 gün
+
+
+def test_kaynak_son_gunu(tmp_path):
+    baglanti = sahte_vt(tmp_path / "vt.db")
+    assert kaynak_son_gunu(baglanti, KAYNAK) == "2026-11-30"
+    assert kaynak_son_gunu(baglanti, "olmayan_kaynak") is None
 
 
 def test_seri_ve_son_fiyat(tmp_path):

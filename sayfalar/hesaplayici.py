@@ -188,9 +188,10 @@ with st.container(border=True):
     )
     if tmo_var:
         destekli = float(urun_bilgisi["destekli_fiyat_tl_kg"])
-        st.caption(f"TMO 2026: alım {tl(alim * 1000)}/ton, desteklerle {tl(destekli * 1000)}/ton. "
-                   "Bakanlık desteği dönüm başına 980 TL olarak açıkladı; yukarıya dönüm başına girildi. "
-                   "Kimlerin alabileceği (ÇKS kaydı vb.) doğrulanmadı.")
+        destek_notu = (f"Bakanlık desteği dönüm başına {tl(varsayilan_da)} olarak açıkladı; yukarıya dönüm başına girildi. "
+                       if varsayilan_da > 0 else "")
+        st.caption(f"TMO {int(urun_bilgisi['yil'])}: alım {tl(alim * 1000)}/ton, desteklerle {tl(destekli * 1000)}/ton. "
+                   + destek_notu + "Kimlerin alabileceği (ÇKS kaydı vb.) doğrulanmadı.")
 
 # --- Hesaplar ---
 gider = toplam_maliyet(maliyet_dekar, alan)
@@ -226,18 +227,21 @@ with st.container(border=True):
     def fiyat_metni(deger: float | None) -> str:
         return f"{tl(deger, 2)}/kg" if deger is not None else "Hesaplanamaz"
 
+    def verim_metni(deger: float | None) -> str:
+        return f"{deger:,.0f} kg/dönüm".replace(",", ".") if deger is not None else "Hesaplanamaz"
+
     sol, sag = st.columns(2)
     if destek_var:
         sol.metric("Eline en az geçmeli", fiyat_metni(eline_gecmeli),
                    help="Zarar etmemek için kilo başına, destekler dahil, elinize en az ne geçmeli.")
         sag.metric("Piyasada en az satış", fiyat_metni(piyasa_en_az),
                    help="Destekler düşüldükten sonra ürünü piyasada kilosu en az kaça satmalısınız.")
-        st.metric("Zarar etmemek için en az verim", f"{bv:,.0f} kg/dönüm".replace(",", ".") if bv is not None else "Hesaplanamaz",
+        st.metric("Zarar etmemek için en az verim", verim_metni(bv),
                   help="Zarar etmemek için dönümden en az kaç kg almalısınız (destekler dahil).")
     else:
         sol.metric("Zarar etmemek için en az satış", fiyat_metni(eline_gecmeli),
                    help="Zarar etmemek için kilosunu en az kaça satmalısınız.")
-        sag.metric("Zarar etmemek için en az verim", f"{bv:,.0f} kg/dönüm".replace(",", ".") if bv is not None else "Hesaplanamaz",
+        sag.metric("Zarar etmemek için en az verim", verim_metni(bv),
                    help="Zarar etmemek için dekardan en az kaç kg almalısınız.")
 
 # --- Ya şöyle olursa? ---

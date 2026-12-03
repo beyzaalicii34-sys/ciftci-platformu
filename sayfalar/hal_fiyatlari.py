@@ -12,7 +12,7 @@ import streamlit as st
 
 from ortak import veritabani
 from ortak.fiyat_sorgu import (
-    aylik_ortalama, fiyat_serisi, kaynak_bilgisi, reel_cevir, son_bulten, son_fiyat, son_gunler, topla, tufe_oku,
+    AYLAR, aylik_ortalama, fiyat_serisi, kaynak_bilgisi, reel_cevir, son_bulten, son_fiyat, son_gunler, topla, tufe_oku,
     urun_secenekleri,
 )
 from ortak.veri_okuma import devlet_fiyatlarini_oku
@@ -149,7 +149,7 @@ if son:
             d = son["degisim_yuzde"]
             yon = ":green[▲ arttı]" if d > 0 else (":red[▼ azaldı]" if d < 0 else "değişmedi")
             st.markdown(f"Bir hafta öncesine göre {yon} **%{abs(d):.1f}**".replace(".", ","))
-        if not kaynak_eski and son["tarih"] < pd.Timestamp.today().date() - timedelta(days=ESKI_VERI_GUN):
+        if not kaynak_eski and son["tarih"] < date.today() - timedelta(days=ESKI_VERI_GUN):
             st.caption("⚠️ Bu ürün son iki ayda halde işlem görmemiş; gösterilen fiyat eski.")
 
 # Reel fiyat: TÜFE dosyası varsa "bugünün parasıyla" seçeneği
@@ -194,8 +194,7 @@ with st.expander("📊 Daha fazla: yılları ve ürünleri karşılaştır"):
             cizgiler = [(str(y), pd.DataFrame(aylik.loc[aylik["yil"] == y]), "ay_adi", "ortalama")
                         for y in sorted(yillar, reverse=True)]
             sekil = cizgiler_grafigi(cizgiler, y_baslik)
-            sekil.update_xaxes(categoryorder="array", categoryarray=["Oca", "Şub", "Mar", "Nis", "May", "Haz",
-                                                                     "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"])
+            sekil.update_xaxes(categoryorder="array", categoryarray=AYLAR)
             st.plotly_chart(sekil, width="stretch", config={"displayModeBar": False})
             st.caption("Her çizgi bir yılın aylık ortalama fiyatı.")
 
@@ -203,21 +202,21 @@ with st.expander("📊 Daha fazla: yılları ve ürünleri karşılaştır"):
         digerleri = [i for i in range(len(etiketler)) if i != secim]
         ikinci = st.selectbox("Karşılaştırılacak ürün", digerleri, format_func=lambda i: etiketler[i],
                               key=f"ikinci_urun_{kaynak_kodu}")
-        urun2, birim2 = ((str(secenekler["urun"].iloc[ikinci]), str(secenekler["birim"].iloc[ikinci]))
-                         if ikinci is not None else ("", ""))
         if ikinci is None:
             st.info("Bu halde karşılaştırılacak başka ürün yok.")
-        elif birim2 != birim:
-            st.info(f"Birimler farklı ({birim} ve {birim2}); bu iki ürün aynı grafikte karşılaştırılamaz.")
         else:
-            seri2 = seriyi_getir(kaynak_kodu, urun2, birim2)
-            cizgiler = [
-                (urun, topla(son_gunler(grafik_serisi(seri), 365), "W"), "tarih", "ortalama"),
-                (urun2, topla(son_gunler(grafik_serisi(seri2), 365), "W"), "tarih", "ortalama"),
-            ]
-            st.plotly_chart(cizgiler_grafigi(cizgiler, y_baslik), width="stretch",
-                            config={"displayModeBar": False})
-            st.caption("Son bir yıl, haftalık ortalama fiyat.")
+            urun2, birim2 = str(secenekler["urun"].iloc[ikinci]), str(secenekler["birim"].iloc[ikinci])
+            if birim2 != birim:
+                st.info(f"Birimler farklı ({birim} ve {birim2}); bu iki ürün aynı grafikte karşılaştırılamaz.")
+            else:
+                seri2 = seriyi_getir(kaynak_kodu, urun2, birim2)
+                cizgiler = [
+                    (urun, topla(son_gunler(grafik_serisi(seri), 365), "W"), "tarih", "ortalama"),
+                    (urun2, topla(son_gunler(grafik_serisi(seri2), 365), "W"), "tarih", "ortalama"),
+                ]
+                st.plotly_chart(cizgiler_grafigi(cizgiler, y_baslik), width="stretch",
+                                config={"displayModeBar": False})
+                st.caption("Son bir yıl, haftalık ortalama fiyat.")
 
 # Devlet alım fiyatları (TMO, ÇAYKUR, TÜRKŞEKER)
 with st.expander("🏛️ Devlet alım fiyatları (buğday, arpa, çay, fındık, pancar)"):
