@@ -36,7 +36,7 @@ EPOK = 6                  # eğitim turu sayısı
 TOHUM = 42
 KLASOR = "/content/veri/egitim"
 TARLA_KLASORU = "/content/veri/tarla_test"   # PlantDoc'un test bölümü: tarla doğruluğunu ölçmek için
-BEKLENEN = {beklenen}  # veri/foto_siniflar.csv'deki sınıflar
+BEKLENEN = set({beklenen})  # veri/foto_siniflar.csv'deki sınıflar
 """
 
 YARDIMCI = """import os, re, shutil, random, json
@@ -255,7 +255,7 @@ def _hucre(tur: str, metin: str) -> dict:
 def defter() -> dict:
     beklenen = sorted(pd.read_csv(KOK / "veri" / "foto_siniflar.csv", encoding="utf-8")["sinif"])
     motor = "%%writefile foto_model.py\n" + (KOK / "ortak" / "foto_model.py").read_text(encoding="utf-8")
-    kod = [AYARLAR.format(beklenen=set(beklenen)), motor, YARDIMCI, PLANTVILLAGE, PLANTDOC, ZEYTIN, VERI, EGITIM,
+    kod = [AYARLAR.format(beklenen=beklenen), motor, YARDIMCI, PLANTVILLAGE, PLANTDOC, ZEYTIN, VERI, EGITIM,
            DISA_AKTAR, DOGRULA, INDIR]
     return {"cells": [_hucre("markdown", GIRIS)] + [_hucre("code", k) for k in kod],
             "metadata": {"accelerator": "GPU", "colab": {"provenance": []},

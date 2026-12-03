@@ -49,8 +49,10 @@ _CSS = f"""
 .st-key-hizmetler > div {{ width:auto !important; }}
 /* Kartın tamamı tıklanır: görünmez bağlantı kartın üstünü kaplar */
 [class*="st-key-kart_"] {{ position:relative; }}
-[class*="st-key-kart_"] [data-testid="stPageLink"] {{ position:absolute; inset:0; opacity:0; z-index:2; }}
-[class*="st-key-kart_"] [data-testid="stPageLink"] a {{ width:100%; height:100%; }}
+/* Streamlit bağlantıyı kendi kutusuna koyuyor; kartı kaplaması gereken o kutu, iç katmanlar da tam boy olmalı */
+[class*="st-key-kart_"] .stElementContainer:has([data-testid="stPageLink"]) {{
+    position:absolute !important; inset:0; opacity:0; z-index:2; width:auto !important; }}
+[class*="st-key-kart_"] [data-testid="stPageLink"], [class*="st-key-kart_"] [data-testid="stPageLink"] * {{ width:100% !important; height:100% !important; }}
 /* Büyük yeşil düğme gibi görünen bağlantı */
 .st-key-ana_dugme a {{ background:{BANT_YESIL}; justify-content:center; padding:12px; border-radius:6px; }}
 .st-key-ana_dugme a, .st-key-ana_dugme a p, .st-key-ana_dugme a span {{ color:#fff !important; font-weight:600; }}
@@ -84,14 +86,27 @@ _SIMGELER = {
 }
 
 
+# Streamlit sayfayı tarayıcıya "İngilizce" diye tanıtıyor; Chrome da Türkçe yazıları "çevirip" simge adlarını
+# bozuyor, sayfa geçişlerini kilitleyebiliyor. Sayfayı Türkçe ve "çevrilmesin" diye işaretler.
+_TURKCE_SAYFA = """<script>
+document.documentElement.lang = "tr";
+document.documentElement.setAttribute("translate", "no");
+if (!document.querySelector('meta[name="google"]')) {
+  const m = document.createElement("meta"); m.name = "google"; m.content = "notranslate"; document.head.appendChild(m);
+}
+</script>"""
+
+
 def genel_stil() -> None:
-    """Ortak stil kurallarını sayfaya ekler (yer kaplamaz)."""
+    """Ortak stil kurallarını sayfaya ekler (yer kaplamaz) ve sayfayı Türkçe olarak işaretler."""
     st.html(_CSS)
+    st.html(_TURKCE_SAYFA, unsafe_allow_javascript=True)
 
 
 def simge(ad: str, boyut: int = 24) -> str:
     """Material simgenin HTML kodu (ad: _SIMGELER anahtarı)."""
-    return f'<span class="cp-ms" style="font-size:{boyut}px" aria-hidden="true">{_SIMGELER[ad]}</span>'
+    return (f'<span class="cp-ms notranslate" translate="no" style="font-size:{boyut}px" aria-hidden="true">'
+            f'{_SIMGELER[ad]}</span>')
 
 
 def bolum_basligi(metin: str, ek: str = "") -> None:
