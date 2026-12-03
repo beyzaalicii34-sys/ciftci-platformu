@@ -1,6 +1,6 @@
 """Hal fiyatları paneli: hal (il) ve ürün seç → son fiyat, fiyat geçmişi, yıl karşılaştırma, iki ürün kıyası, son bülten.
 
-Veri: veri/islenmis/ciftci.db (python -m cekiciler.izmir_hal ve python -m cekiciler.konya_hal ile doldurulur).
+Veri: veri/islenmis/ciftci.db (python -m cekiciler.izmir_hal, konya_hal ve canakkale_hal ile doldurulur).
 """
 
 from contextlib import closing
@@ -22,6 +22,9 @@ from ortak.tasarim import SERI_RENKLERI, grafik_duzeni, tarih_metni, tl, ust_ban
 HALLER = {
     "İzmir": {"kaynak": "izmir_bb", "baslangic": "Domates Salkım · kg", "hesaplanmis": False},
     "Konya": {"kaynak": "konya_bb", "baslangic": "Domates (Salkım) · kg", "hesaplanmis": True},
+    "Çanakkale": {"kaynak": "canakkale_bb", "baslangic": "Domates · kg", "hesaplanmis": True,
+                  "not": "Çanakkale belediyesi yalnız günün listesini yayımlıyor; fiyatlar 3 Aralık 2026'dan "
+                         "beri her gün kaydediliyor. Geçmiş zamanla birikecek."},
 }
 ESKI_VERI_GUN = 60  # kaynağın son günü bundan eskiyse "güncellenmiyor" uyarısı
 ARALIKLAR = {"1 ay": (30, None), "6 ay": (182, None), "1 yıl": (365, "W"), "5 yıl": (1826, "MS"), "Tümü": (None, "MS")}
@@ -118,6 +121,8 @@ with st.container(border=True):
         st.session_state["secili_il"] = il  # kullanıcı hal değiştirdiyse diğer sayfalar da bu ili açar
     hal = HALLER[il]
     kaynak_kodu, hesaplanmis = hal["kaynak"], hal["hesaplanmis"]
+    if hal.get("not"):
+        st.caption(f"ℹ️ {hal['not']}")
 
     secenekler = secenekleri_getir(kaynak_kodu)
     etiketler = [f"{u} · {b}" for u, b in zip(secenekler["urun"], secenekler["birim"])]

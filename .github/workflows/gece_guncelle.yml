@@ -1,4 +1,4 @@
-# Her gece İzmir'in yeni hal fiyatlarını çeker; veritabanını "veri" sürümüne (release) ciftci.db.gz olarak yükler.
+# Her gece İzmir'in yeni hal fiyatlarını ve Çanakkale'nin günlük listesini çeker; veritabanını "veri" sürümüne (release) ciftci.db.gz olarak yükler.
 # Site (Streamlit Cloud) açılışta bu dosyayı indirir (ortak/vt_indir.py, VT_ADRESI).
 name: Gece veri güncellemesi
 
@@ -30,6 +30,9 @@ jobs:
           gunzip veri/islenmis/ciftci.db.gz
       - name: İzmir'in yeni günlerini çek
         run: python -m cekiciler.izmir_hal --gunluk --yalniz-yeni
+      - name: Çanakkale'nin bugünkü listesini kaydet
+        continue-on-error: true  # Çanakkale sayfası açılmazsa İzmir güncellemesi yine yüklensin
+        run: python -m cekiciler.canakkale_hal
       - name: Testler
         run: pytest -q
       - name: Veritabanını yükle

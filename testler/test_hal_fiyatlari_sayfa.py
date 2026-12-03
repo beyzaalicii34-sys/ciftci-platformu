@@ -103,3 +103,28 @@ def test_konya_secilince_eski_veri_ve_hesaplanmis_uyarisi(tmp_path, monkeypatch)
 def test_tek_hal_varsa_o_gosterilir(sahte_veritabani):
     sayfa = sayfayi_ac()
     assert sayfa.button_group(key="hal_il").value == "İzmir"
+
+
+def test_canakkale_tek_gunle_cokmez(tmp_path, monkeypatch):
+    """Çanakkale verisi her gün birikir; ilk günlerde tek günlük veriyle sayfa çökmemeli."""
+    import pandas as pd
+    from ortak.veritabani import FIYAT_SUTUNLARI, fiyatlari_yaz, kaynak_yaz
+    yol = tmp_path / "vt.db"
+    b = sahte_vt(yol)
+    fiyatlari_yaz(b, pd.DataFrame([["Çanakkale", "canakkale_bb", "2026-11-30", "Domates", "Sebze", "kg",
+                                     35.0, 100.0, None, "DOMATES"]], columns=FIYAT_SUTUNLARI))
+    kaynak_yaz(b, {"kaynak": "canakkale_bb", "ad": "Çanakkale", "adres": "https://ornek",
+                   "lisans": "Çanakkale Açık Veri Lisansı", "lisans_adresi": "https://ornek/lisans",
+                   "kapsam": "Çanakkale hali", "son_cekilme": "2026-11-30T10:00:00", "kaynak_guncelleme": "2026-11-30"})
+    b.close()
+    monkeypatch.setattr(veritabani, "VT_YOLU", yol)
+    st.cache_data.clear()
+    sayfa = sayfayi_ac()
+    sayfa.button_group(key="hal_il").set_value("Çanakkale").run()
+    assert not sayfa.exception
+    yazilar = " ".join(c.value for c in sayfa.caption)
+    assert "her gün kaydediliyor" in yazilar
+    assert "67,50" in " ".join(m.value for m in sayfa.markdown)  # (35 + 100) ÷ 2
+    for aralik in ("6 ay", "Tümü"):
+        sayfa.button_group(key="aralik").set_value(aralik).run()
+        assert not sayfa.exception, aralik
