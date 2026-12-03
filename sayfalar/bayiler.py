@@ -9,7 +9,7 @@ from ortak.urun_adlari import anahtar
 
 BASLANGIC_ILI = "İzmir"
 ARAMALAR = [("Ziraat bayisi", ":material/storefront:"), ("Fidanlık", ":material/park:"),
-            ("Tarım ilaçları", ":material/science:")]
+            ("Tarım ilaçları", ":material/science:"), ("Tarım Kredi Kooperatifi", ":material/agriculture:")]
 
 
 @st.cache_data(ttl=86400, show_spinner="Haritada aranıyor…")

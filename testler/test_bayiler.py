@@ -31,7 +31,8 @@ def test_cevap_yakindan_uzaga_sirali():
 
 
 def test_sorgu_ve_harita_adresi():
-    assert "around:30000,38.42000,27.14000" in bayiler.overpass_sorgusu(38.42, 27.14)
+    assert "around:50000,38.42000,27.14000" in bayiler.overpass_sorgusu(38.42, 27.14)
+    assert "zirai" in bayiler.overpass_sorgusu(38.42, 27.14)  # adında "Zirai…" geçen dükkânlar da aranır
     assert len(bayiler.sorgu_adresleri(38.42, 27.14)) == 2
     assert bayiler.harita_arama_adresi("Ziraat bayisi", "Aliağa", "İzmir").endswith(
         "query=Ziraat+bayisi+Alia%C4%9Fa+%C4%B0zmir")
@@ -53,7 +54,7 @@ def test_sayfa_listeyi_gosterir(monkeypatch):
     st.cache_data.clear()
     sayfa = AppTest.from_file(SAYFA, default_timeout=30).run()
     assert not sayfa.exception
-    assert len(sayfa.get("link_button")) == 3
+    assert len(sayfa.get("link_button")) == 4  # bayi, fidanlık, ilaç, Tarım Kredi
     assert "Uzak Tarım" in " ".join(m.value for m in sayfa.markdown)
 
 

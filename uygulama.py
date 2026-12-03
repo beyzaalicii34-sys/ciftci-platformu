@@ -34,6 +34,7 @@ SAYFALAR = [
     ("sayfalar/bayiler.py", "Bayiler", ":material/storefront:", False),
     ("sayfalar/bakim.py", "Bakım", ":material/spa:", False),
     ("sayfalar/teshis.py", "Teşhis", ":material/photo_camera:", False),
+    ("sayfalar/sohbet.py", "Sohbet", ":material/forum:", False),
 ]
 
 sayfalar = [st.Page(dosya, title=baslik, icon=simge_adi, default=(sira == 0))
