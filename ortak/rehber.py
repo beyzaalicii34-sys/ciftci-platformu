@@ -11,6 +11,8 @@ REHBER_KLASORU = Path(__file__).resolve().parent.parent / "veri" / "rehber"
 ZORUNLU_BOLUMLER = ["Belirtiler", "Kültürel önlemler", "Biyolojik mücadele", "Ne zaman uzmana gidilmeli"]
 BOLUMLER = ZORUNLU_BOLUMLER + ["Benzer görünen sorunlar"]
 YAZILACAK = "[buraya yazılacak]"
+ILAC_UYARISI = ("Bu rehberde **ilaç adı ve dozu verilmez.** İlaçlı mücadele gerekiyorsa ruhsatlı bir ürün için "
+                "**ziraat mühendisine veya bayiye danışın.**")
 
 _YORUM = re.compile(r"<!--.*?-->", re.S)
 _DOZ_KALIPLARI = [
@@ -45,7 +47,7 @@ def tur_simgesi(tur: str) -> str:
 def rehberi_oku(yol: Path) -> tuple[str, list[dict], list[str]]:
     """Bir ürün dosyası → (ürün adı, kayıtlar, hatalar).
 
-    Kayıt: {'ad', 'tur', 'kaynak', 'bolumler': {bölüm adı: metin}}. Tanınmayan başlıklar hata olarak listelenir.
+    Kayıt: {'ad', 'tur', 'kaynak', 'belirtiler': [teşhis kodları], 'bolumler': {bölüm adı: metin}}. Tanınmayan başlıklar hata olarak listelenir.
     """
     metin = _YORUM.sub("", yol.read_text(encoding="utf-8"))
     urun, kayitlar, hatalar = yol.stem.capitalize(), [], []
@@ -55,7 +57,7 @@ def rehberi_oku(yol: Path) -> tuple[str, list[dict], list[str]]:
         if temiz.startswith("# "):
             urun = temiz[2:].strip()
         elif temiz.startswith("## "):
-            kayit = {"ad": temiz[3:].strip(), "tur": "", "kaynak": "", "bolumler": {}}
+            kayit = {"ad": temiz[3:].strip(), "tur": "", "kaynak": "", "belirtiler": [], "bolumler": {}}
             kayitlar.append(kayit)
             bolum = None
         elif temiz.startswith("### "):
@@ -72,6 +74,8 @@ def rehberi_oku(yol: Path) -> tuple[str, list[dict], list[str]]:
                 kayit["bolumler"][bolum] = ""
         elif kayit is not None and bolum is None and re.match(r"-\s*t[üu]r\s*:", temiz, re.I):
             kayit["tur"] = temiz.split(":", 1)[1].strip()
+        elif kayit is not None and bolum is None and re.match(r"-\s*belirtiler\s*:", temiz, re.I):
+            kayit["belirtiler"] = [k.strip() for k in temiz.split(":", 1)[1].split(",") if k.strip()]
         elif kayit is not None and bolum is None and re.match(r"-\s*kaynak\s*:", temiz, re.I):
             kayit["kaynak"] = temiz.split(":", 1)[1].strip()
         elif kayit is not None and bolum is not None:

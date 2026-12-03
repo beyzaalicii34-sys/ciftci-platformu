@@ -63,14 +63,13 @@ ust_bant("Çiftçi Asistanı", "Fiyat, hava, takvim ve bitki sağlığı · ücr
 st.markdown(f"### {selam(simdi.hour)}")
 st.caption(f"{simdi.day} {AY_ADLARI[simdi.month - 1]} {simdi.year} {GUNLER[simdi.weekday()]}")
 
-# --- Teşhis kartı (fotoğrafla teşhis hazırlanıyor; şimdilik rehbere yönlendirir) ---
+# --- Teşhis kartı (belirtiden ön teşhis; fotoğrafla teşhis hazırlanıyor) ---
 st.html(f'<div class="cp-one"><div class="cp-simge">{simge("kamera", 30)}</div><div>'
-        f'<b>Hastalık ve zararlı teşhisi</b> {rozet()}'
-        '<p>Fotoğrafla teşhis hazırlanıyor. Şimdilik belirtilere bakarak rehberden ürününüzün sorununu bulun.</p>'
-        '</div></div>')
+        '<b>Hastalık ve zararlı teşhisi</b>'
+        '<p>Ürününüzdeki belirtileri işaretleyin; olası sorunu ve mücadele yöntemini öğrenin. '
+        'Fotoğrafla teşhis yakında.</p></div></div>')
 with st.container(key="ana_dugme"):
-    st.page_link("sayfalar/rehber.py", label="Rehberde ara", icon=":material/search:", width="stretch",
-                 query_params={"bolum": "Hastalık-zararlı"})
+    st.page_link("sayfalar/teshis.py", label="Teşhise başla", icon=":material/search:", width="stretch")
 
 # --- Hizmetler ---
 bolum_basligi("Hizmetler")

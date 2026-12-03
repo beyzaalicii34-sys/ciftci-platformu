@@ -55,7 +55,8 @@ _CSS = f"""
 .st-key-ana_dugme a {{ background:{BANT_YESIL}; justify-content:center; padding:12px; border-radius:6px; }}
 .st-key-ana_dugme a, .st-key-ana_dugme a p, .st-key-ana_dugme a span {{ color:#fff !important; font-weight:600; }}
 /* Bakım rehberi bilgi kartları: solda yeşil kenar (tasarımdaki gibi) */
-[class*="st-key-bakim_"] {{ border-left:4px solid {BANT_YESIL} !important; background:#fff; }}
+[class*="st-key-bakim_"], [class*="st-key-bilgi_"] {{ border-left:4px solid {BANT_YESIL} !important;
+    background:#fff; }}
 /* Alt menü: ekranın altında sabit */
 .st-key-alt_menu {{ position:fixed; bottom:0; left:0; right:0; z-index:1000; background:#fff;
                    border-top:1px solid #DEDED8; padding:4px 4px calc(4px + env(safe-area-inset-bottom));

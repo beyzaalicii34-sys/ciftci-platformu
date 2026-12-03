@@ -10,7 +10,8 @@ PROJE_KOKU = Path(__file__).resolve().parent.parent
 
 # Arayüz değişse de kaybolmaması gereken özellikler (sayfa bağlantısının yazısı)
 OZELLIKLER = {"Hal fiyatları", "Hava ve don", "Kâr hesabı", "Ekim takvimi", "Hastalık rehberi", "Yasaklı ilaç",
-              "Arazi kartı", "Yakın bayiler", "Bakım rehberi"}
+              "Arazi kartı", "Yakın bayiler", "Bakım rehberi",
+              "Teşhise başla"}
 ALT_MENU = ["Ana sayfa", "Fiyat", "Hava", "Takvim", "Rehber"]
 
 

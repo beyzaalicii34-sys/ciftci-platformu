@@ -8,8 +8,6 @@ import streamlit as st
 from ortak import rehber, yasakli_aktif
 from ortak.tasarim import ust_bant
 
-ILAC_UYARISI = ("Bu rehberde **ilaç adı ve dozu verilmez.** İlaçlı mücadele gerekiyorsa ruhsatlı bir ürün için "
-                "**ziraat mühendisine veya bayiye danışın.**")
 
 
 def yasakli_bolumu() -> None:
@@ -65,7 +63,7 @@ if arama.strip():
     aranan = arama.strip().lower()
     kayitlar = [k for k in kayitlar if aranan in k["ad"].lower() or aranan in k["tur"].lower()]
 
-st.warning(ILAC_UYARISI)
+st.warning(rehber.ILAC_UYARISI)
 
 if not kayitlar:
     st.markdown("Aramaya uyan kayıt yok." if arama.strip() else f"{urun} için henüz kayıt yok.")
