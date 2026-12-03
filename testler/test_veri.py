@@ -6,7 +6,7 @@ BEKLENEN_URUNLER = {
     "Buğday", "Arpa", "Mısır", "Domates", "Biber", "Pamuk",
     "Ayçiçeği", "Şeker pancarı", "Patates", "Kuru fasulye", "Nohut", "Mercimek", "Yonca",
     "Patlıcan", "Hıyar", "Karpuz", "Kavun", "Soğan",
-    "Elma", "Üzüm", "Zeytin", "Fındık", "Kiraz",
+    "Elma", "Üzüm", "Zeytin", "Fındık", "Kiraz", "Kanola", "Kayısı", "Çay",
 }
 
 

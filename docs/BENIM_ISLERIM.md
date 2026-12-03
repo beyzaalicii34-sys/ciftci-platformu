@@ -26,7 +26,8 @@
 - [ ] (İsteğe bağlı, sonra) Tarladan her hastalık için 5–10 yaprak fotoğrafı: `veri/ham/tarla_foto/<sınıf>/` — modelin tarlada ne kadar doğru olduğunu ölçmek için.
 
 ### D. İçerik kontrolü (ziraat bilgin gerekiyor) — `docs/icerik_kontrolu.md`
-- [ ] Takvim: 8 öneriye "evet / hayır / şöyle" yaz.
+- [ ] Takvim: Claude 8 düzeltmeyi uyguladı, 5 satır ekledi — beğenmediğini söyle, geri alınır.
+- [ ] Hesaplayıcı: yeni kanola, kayısı, çay rakamları (ÖRNEK).
 - [ ] Rehber + bakım: Claude'un 3 Aralık'ta eklediği yeni taslakları oku (listesi o dosyada).
 - [ ] Fotoğraf sınıflarının Türkçe adları (`veri/foto_siniflar.csv`, 23 satır).
 

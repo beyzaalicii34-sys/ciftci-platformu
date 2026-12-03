@@ -2,13 +2,13 @@ urun,tur,bolge,islem,baslangic_ay,bitis_ay,not,kaynak
 Buğday,Kışlık,İç Anadolu,Ekim,10,11,,ÖRNEK VERİ
 Buğday,Kışlık,İç Anadolu,Hasat,7,8,,ÖRNEK VERİ
 Buğday,Kışlık,Ege,Ekim,11,12,,ÖRNEK VERİ
-Buğday,Kışlık,Ege,Hasat,6,6,,ÖRNEK VERİ
+Buğday,Kışlık,Ege,Hasat,5,6,,ÖRNEK VERİ
 Domates,Tarla,Ege,Fide dikimi,4,5,,ÖRNEK VERİ
-Domates,Tarla,Ege,Hasat,6,10,,ÖRNEK VERİ
+Domates,Tarla,Ege,Hasat,7,10,,ÖRNEK VERİ
 Pamuk,,Ege,Ekim,4,5,,ÖRNEK VERİ
 Pamuk,,Ege,Hasat,9,10,,ÖRNEK VERİ
 Buğday,Kışlık,Marmara,Ekim,10,11,,ÖRNEK VERİ
-Buğday,Kışlık,Marmara,Hasat,7,7,,ÖRNEK VERİ
+Buğday,Kışlık,Marmara,Hasat,6,7,,ÖRNEK VERİ
 Ayçiçeği,,Marmara,Ekim,4,5,,ÖRNEK VERİ
 Ayçiçeği,,Marmara,Hasat,8,9,,ÖRNEK VERİ
 Çeltik,,Marmara,Ekim,5,5,Trakya (Edirne),ÖRNEK VERİ
@@ -21,7 +21,7 @@ Biber,Tarla,Marmara,Fide dikimi,5,5,,ÖRNEK VERİ
 Biber,Tarla,Marmara,Hasat,7,10,,ÖRNEK VERİ
 Zeytin,,Marmara,Hasat,10,12,"Gemlik, Edremit körfezi",ÖRNEK VERİ
 Şeftali,,Marmara,Hasat,6,8,,ÖRNEK VERİ
-Kiraz,,Marmara,Hasat,5,6,,ÖRNEK VERİ
+Kiraz,,Marmara,Hasat,6,7,,ÖRNEK VERİ
 Lahana,,Marmara,Fide dikimi,7,8,,ÖRNEK VERİ
 Lahana,,Marmara,Hasat,10,1,,ÖRNEK VERİ
 Arpa,,Ege,Ekim,11,12,,ÖRNEK VERİ
@@ -36,16 +36,16 @@ Karpuz,,Ege,Fide dikimi,4,5,,ÖRNEK VERİ
 Karpuz,,Ege,Hasat,6,8,,ÖRNEK VERİ
 Kavun,,Ege,Fide dikimi,4,5,,ÖRNEK VERİ
 Kavun,,Ege,Hasat,7,8,,ÖRNEK VERİ
-Patates,Erkenci,Ege,Ekim,2,3,Yumru dikimi,ÖRNEK VERİ
-Patates,Erkenci,Ege,Hasat,6,7,,ÖRNEK VERİ
+Patates,Erkenci,Ege,Ekim,1,2,Yumru dikimi,ÖRNEK VERİ
+Patates,Erkenci,Ege,Hasat,5,6,,ÖRNEK VERİ
 Tütün,,Ege,Fide dikimi,4,5,,ÖRNEK VERİ
-Tütün,,Ege,Hasat,7,8,Kırım (yaprak toplama),ÖRNEK VERİ
+Tütün,,Ege,Hasat,6,8,Kırım (yaprak toplama),ÖRNEK VERİ
 Üzüm,,Ege,Hasat,8,9,,ÖRNEK VERİ
 İncir,,Ege,Hasat,8,9,,ÖRNEK VERİ
 Zeytin,,Ege,Hasat,10,1,,ÖRNEK VERİ
 Buğday,Kışlık,Akdeniz,Ekim,11,12,,ÖRNEK VERİ
 Buğday,Kışlık,Akdeniz,Hasat,5,6,,ÖRNEK VERİ
-Pamuk,,Akdeniz,Ekim,3,4,,ÖRNEK VERİ
+Pamuk,,Akdeniz,Ekim,4,5,,ÖRNEK VERİ
 Pamuk,,Akdeniz,Hasat,9,10,,ÖRNEK VERİ
 Mısır,İkinci ürün,Akdeniz,Ekim,6,6,Buğday hasadından sonra,ÖRNEK VERİ
 Mısır,İkinci ürün,Akdeniz,Hasat,9,10,,ÖRNEK VERİ
@@ -62,7 +62,7 @@ Karpuz,,Akdeniz,Hasat,5,7,,ÖRNEK VERİ
 Portakal,,Akdeniz,Hasat,11,4,Çeşide göre değişir,ÖRNEK VERİ
 Limon,,Akdeniz,Hasat,10,4,Çeşide göre değişir,ÖRNEK VERİ
 Arpa,,İç Anadolu,Ekim,10,11,,ÖRNEK VERİ
-Arpa,,İç Anadolu,Hasat,7,7,,ÖRNEK VERİ
+Arpa,,İç Anadolu,Hasat,6,7,,ÖRNEK VERİ
 Şeker pancarı,,İç Anadolu,Ekim,3,4,,ÖRNEK VERİ
 Şeker pancarı,,İç Anadolu,Hasat,9,11,,ÖRNEK VERİ
 Patates,,İç Anadolu,Ekim,4,5,"Yumru dikimi; Niğde, Nevşehir",ÖRNEK VERİ
@@ -123,3 +123,8 @@ Karpuz,,Güneydoğu Anadolu,Ekim,4,5,,ÖRNEK VERİ
 Karpuz,,Güneydoğu Anadolu,Hasat,7,8,,ÖRNEK VERİ
 Antep fıstığı,,Güneydoğu Anadolu,Hasat,8,9,,ÖRNEK VERİ
 Üzüm,,Güneydoğu Anadolu,Hasat,8,10,,ÖRNEK VERİ
+Yonca,Güz ekimi,İç Anadolu,Ekim,8,9,Sulanan alanlarda,ÖRNEK VERİ
+Kiraz,,Ege,Hasat,5,6,"Manisa, İzmir (Kemalpaşa)",ÖRNEK VERİ
+Kayısı,,İç Anadolu,Hasat,7,7,"Konya, Niğde",ÖRNEK VERİ
+Kanola,Kışlık,Marmara,Ekim,9,10,Trakya,ÖRNEK VERİ
+Kanola,Kışlık,Marmara,Hasat,6,6,,ÖRNEK VERİ

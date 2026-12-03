@@ -1,13 +1,13 @@
 # İçerik kontrolü — proje sahibinin onayı için (3 Aralık 2026)
 
-> Claude'un tarımsal okuması. **Claude bu değerleri değiştirmedi**; her satıra "evet / hayır / şöyle" yazman yeterli, onaydan sonra işlenir.
-> Hepsi sitede hâlâ "ÖRNEK VERİ" olarak görünüyor.
+> Claude'un tarımsal okuması. Sahip "sormadan yap, en son bakarım" dediği için (3 Ara gece) **öneriler uygulandı**;
+> eski değerler aşağıda duruyor — beğenmediğin satırı söylemen yeter, geri alınır. Hepsi sitede "ÖRNEK VERİ" olarak görünüyor.
 
-## 1. Ekim–hasat takvimi (`veri/takvim.csv`, 116 satır)
+## 1. Ekim–hasat takvimi (`veri/takvim.csv`, 121 satır)
 
-Genel değerlendirme: aylar büyük ölçüde makul; aşağıdakiler bir ay kaymış olabilir.
+Genel değerlendirme: aylar büyük ölçüde makul; aşağıdakiler bir ay kaymış görünüyordu.
 
-| # | Satır | Şu an | Öneri | Neden |
+| # | Satır | Eski | Yeni (uygulandı) | Neden |
 |---|---|---|---|---|
 | 1 | Pamuk · Akdeniz · Ekim | Mart–Nisan | **Nisan–Mayıs** | Çukurova'da ekim toprak ısınınca (Nisan ortası) yoğunlaşır; Mart erken. |
 | 2 | Buğday · Ege · Hasat | Haziran | **Mayıs–Haziran** | Ege ovalarında hasat Mayıs sonunda başlar. |
@@ -18,7 +18,8 @@ Genel değerlendirme: aylar büyük ölçüde makul; aşağıdakiler bir ay kaym
 | 7 | Patates (erkenci) · Ege · Dikim / Hasat | Şubat–Mart / Haziran–Temmuz | **Ocak–Şubat / Mayıs–Haziran** | Ödemiş erkencisi. |
 | 8 | Domates (tarla) · Ege · Hasat | Haziran–Ekim | **Temmuz–Ekim** | Nisan–Mayıs dikilen tarla domatesi Temmuz'da gelir. |
 
-Eksik olabilecek (eklensin mi?): Yonca güz ekimi (Ağustos–Eylül), Akdeniz muz (Anamur), Kayısı ve kiraz için İç Anadolu, Ege ve Akdeniz'de kiraz.
+**Eklenen 5 satır:** Yonca güz ekimi (İç Anadolu, Ağustos–Eylül) · Kiraz hasadı (Ege, Mayıs–Haziran) · Kayısı hasadı (İç Anadolu, Temmuz) · Kanola ekim (Marmara, Eylül–Ekim) ve hasat (Haziran).
+Hâlâ eksik: Akdeniz muz (Anamur).
 
 ## 2. Hastalık-zararlı rehberi (`veri/rehber/`)
 
@@ -40,6 +41,16 @@ Eski yazılar okundu: bariz hata görülmedi. **Yeni eklenen taslaklar (kontrol 
 Eski 6 ürün okundu, bariz hata yok. Küçük not: Fındıkta "ocakta 5–7 dal" — sen bölgedeki uygulamaya göre bak.
 **Yeni taslaklar:** Biber, Patates.
 
-## 4. Fotoğraf sınıfları (`veri/foto_siniflar.csv`)
+## 4. Hesaplayıcı — yeni ürünler (`veri/urunler.csv`, `veri/maliyetler.csv`)
+
+| Ürün | Verim (kg/da) | Fiyat (TL/kg) | Toplam masraf (TL/da) | Not |
+|---|---|---|---|---|
+| Kanola (kuru) | 300 | 26 | 6.700 | kışlık |
+| Kayısı (sulu) | 1.000 | 25 | 18.500 | yaş kayısı, verim veren bahçe |
+| Çay (kuru) | 1.500 | 26 | 12.100 | yaş yaprak; ÇAYKUR fiyatı doğrulanmadı |
+
+Hepsi ÖRNEK VERİ; kendi bölgendeki rakamla değiştir.
+
+## 5. Fotoğraf sınıfları (`veri/foto_siniflar.csv`)
 
 23 sınıfın Türkçe adları uygun görünüyor. Tek öneri: "Kırmızı örümcek" → **"İki noktalı kırmızı örümcek"** (rehberdeki adla eşleşmesi için öyle bırakılabilir de).
