@@ -33,6 +33,8 @@ jobs:
       - name: Çanakkale'nin bugünkü listesini kaydet
         continue-on-error: true  # Çanakkale sayfası açılmazsa İzmir güncellemesi yine yüklensin
         run: python -m cekiciler.canakkale_hal
+      - name: Eski ürün adlarını düzelt (Roma rakamı, boşluk, onaylı eşleştirmeler)
+        run: python -m cekiciler.ad_duzelt
       - name: Testler
         run: pytest -q
       - name: Veritabanını yükle

@@ -32,6 +32,7 @@ def bosluk_temizle(ad: str) -> str:
     ad = " ".join(str(ad).split())
     ad = re.sub(r"\s*\(\s*", " (", ad)
     ad = re.sub(r"\s*\)", ")", ad)
+    ad = re.sub(r"\)(?=\w)", ") ", ad)  # '(TAZE)ADET' → '(TAZE) ADET'
     return ad.strip()
 
 
@@ -43,7 +44,9 @@ def anahtar(ad: str) -> str:
 def turkce_baslik(ad: str) -> str:
     """Ekranda görünecek biçim: 'BİBER KIL ACI (DİĞER)' → 'Biber Kıl Acı (Diğer)'."""
     kucuk = tr_kucuk(bosluk_temizle(ad))
-    return re.sub(r"(^|[\s(/-])(\w)", lambda m: m.group(1) + tr_buyuk(m.group(2)), kucuk)
+    baslik = re.sub(r"(^|[\s(/-])(\w)", lambda m: m.group(1) + tr_buyuk(m.group(2)), kucuk)
+    # Roma rakamı (sınıf) büyük kalır: 'DOMATES (II)' → 'Domates (II)', 'Iı' değil
+    return re.sub(r"(?<!\w)[IVX][ıvx]*(?!\w)", lambda m: tr_buyuk(m.group(0)), baslik)
 
 
 def birim_standart(birim: str) -> str:

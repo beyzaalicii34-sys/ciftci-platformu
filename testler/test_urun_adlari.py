@@ -50,3 +50,22 @@ def test_birlestirme_adaylari():
     adaylar = birlestirme_adaylari(["BİBER SİVRİ", "BİBER SİVRİ (DİĞER)", "KARPUZ"])
     assert ("BİBER SİVRİ", "BİBER SİVRİ (DİĞER)") in adaylar
     assert all("KARPUZ" not in cift for cift in adaylar)
+
+
+def test_roma_rakami_ve_bitisik_parantez():
+    from ortak.urun_adlari import turkce_baslik
+    assert turkce_baslik("DOMATES (II)") == "Domates (II)"
+    assert turkce_baslik("ELMA (III)") == "Elma (III)"
+    assert turkce_baslik("MISIR (TAZE)ADET") == "Mısır (Taze) Adet"
+    assert turkce_baslik("IĞDIR KAYISI") == "Iğdır Kayısı"  # Roma rakamı sanılmaz
+
+
+def test_veritabaninda_eski_adlar_duzelir():
+    import sqlite3
+
+    from cekiciler.ad_duzelt import adlari_duzelt
+    vt = sqlite3.connect(":memory:")
+    vt.execute("CREATE TABLE fiyatlar (urun TEXT)")
+    vt.executemany("INSERT INTO fiyatlar VALUES (?)", [("Domates (Iı)",), ("Marul (Mor)adet",), ("Elma",)])
+    assert adlari_duzelt(vt) == {"Domates (Iı)": "Domates (II)", "Marul (Mor)adet": "Marul (Mor) Adet"}
+    assert adlari_duzelt(vt) == {}  # ikinci kez çalışınca değişiklik yok

@@ -50,7 +50,7 @@
 - [ ] **Yevmiye** — `veri/yevmiye.csv` (3 satır, haberden; doğrulanmadı).
 - [ ] **Arazi sayfası eğim sınıfları** — doğru mu?
 - [ ] **Hava uyarı eşikleri** — `veri/hava_esikleri.csv`.
-- [ ] **9 ürün adı düzeltmesi** — Şeftalı, Kıvı İthal, Muz Ithal, Erik Anjelıka vb. Onay ver ya da düzelt.
+- [x] **9 ürün adı düzeltmesi** — ✅ daha önce yapılmış (veri/urun_eslestirme.csv). 3 Ara: Konya adları da düzeltildi ("Domates (Iı)" → "(II)", "(Taze)adet" → "(Taze) Adet", "Sogan" → "Soğan").
 - [ ] **İthal muz (Konya)** — 2009–Mayıs 2019 arasında "Kg" diye yazılmış fiyatlar koli fiyatı mı? (971 satır şimdilik alınmadı.)
 - [ ] **Telefondan bak** — site açılınca her sayfaya telefondan gir.
 
