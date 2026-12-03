@@ -23,9 +23,9 @@ HIZMETLER = [
     ("yaprak", "Hastalık rehberi", "Belirti, önlem, uzmana ne zaman", "sayfalar/rehber.py", "Hastalık-zararlı"),
     ("yasak", "Yasaklı ilaç", "İlacım yasaklı mı?", "sayfalar/rehber.py", "Yasaklı ilaç"),
     ("dag", "Arazi kartı", "Tarlam ne kadar eğimli?", "sayfalar/arazi.py", None),
-    ("kitap", "Bakım rehberi", "Sulama, gübre, budama", None, None),
+    ("konum", "Yakın bayiler", "Ziraat bayisi ve fidanlık", "sayfalar/bayiler.py", None),
+    ("kitap", "Bakım rehberi", "Sulama, gübre, budama", "sayfalar/bakim.py", None),
     ("sohbet", "Çiftçi sohbeti", "Sor, cevapla, tecrübe paylaş", None, None),
-    ("konum", "Yakın bayiler", "Ziraat bayisi ve seralar", None, None),
 ]
 
 
