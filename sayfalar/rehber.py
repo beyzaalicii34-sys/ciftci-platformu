@@ -42,6 +42,8 @@ def yasakli_bolumu() -> None:
 
 ust_bant("Hastalık ve zararlı rehberi", "Belirtiler, önlemler ve ne zaman uzmana gidilmeli")
 BOLUMLER = ["Hastalık-zararlı", "Yasaklı ilaç"]
+if st.query_params.get("bolum") in BOLUMLER:  # ana sayfadaki "Yasaklı ilaç" kartı bu bölümü açar
+    st.session_state["rehber_bolum"] = st.query_params.pop("bolum")
 st.session_state.setdefault("rehber_bolum", BOLUMLER[0])
 bolum = st.segmented_control("Bölüm", BOLUMLER, key="rehber_bolum", label_visibility="collapsed") or BOLUMLER[0]
 if bolum == "Yasaklı ilaç":

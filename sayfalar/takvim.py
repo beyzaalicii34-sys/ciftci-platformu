@@ -24,7 +24,9 @@ except FileNotFoundError:
 simdiki_ay = date.today().month
 
 with st.container(border=True):
-    bolge = st.selectbox("Bölge", takvim.BOLGELER, index=takvim.BOLGELER.index(BASLANGIC_BOLGESI))
+    onceki = st.session_state.get("secili_bolge", BASLANGIC_BOLGESI)
+    bolge = st.selectbox("Bölge", takvim.BOLGELER, index=takvim.BOLGELER.index(onceki))
+    st.session_state["secili_bolge"] = bolge  # ana sayfadaki "bu ay tarlada" listesi de bu bölgeyi gösterir
     arama = st.text_input("Ürün ara", placeholder="ör. domates")
 
 bolge_tablosu = tablo.loc[tablo["bolge"].eq(bolge)]

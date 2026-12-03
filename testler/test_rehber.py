@@ -117,3 +117,13 @@ def test_gercek_rehber_icerigi_kurallara_uyuyor():
         assert hatalar == [], (urun, hatalar)
         for kayit in kayitlar:
             assert kayit_dozlari(kayit) == [], (urun, kayit["ad"])
+
+
+def test_adresle_yasakli_bolumu_acilir():
+    """Ana sayfadaki 'Yasaklı ilaç' kartı rehberi ?bolum=Yasaklı ilaç ile açar."""
+    from streamlit.testing.v1 import AppTest
+    sayfa = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "sayfalar" / "rehber.py"), default_timeout=30)
+    sayfa.query_params["bolum"] = "Yasaklı ilaç"
+    sayfa.run()
+    assert not sayfa.exception
+    assert sayfa.session_state["rehber_bolum"] == "Yasaklı ilaç"

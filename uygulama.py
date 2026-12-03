@@ -1,13 +1,14 @@
-"""Çiftçi Platformu — giriş dosyası: sayfa ayarları ve sayfalar arası geçiş menüsü.
+"""Çiftçi Asistanı — giriş dosyası: sayfa ayarları, ortak stil ve alttaki sabit menü.
 
 Çalıştırmak için: streamlit run uygulama.py
 """
 
 import streamlit as st
 
+from ortak.tasarim import genel_stil
 from ortak.vt_indir import veritabanini_hazirla
 
-st.set_page_config(page_title="Çiftçi Platformu", page_icon="🌾", layout="centered")
+st.set_page_config(page_title="Çiftçi Asistanı", page_icon="🌾", layout="centered")
 
 
 @st.cache_data(ttl=3600, show_spinner="Veriler hazırlanıyor…")
@@ -21,13 +22,32 @@ def veriyi_hazirla() -> None:
 
 veriyi_hazirla()
 
-sayfalar = [
-    st.Page("sayfalar/ana_sayfa.py", title="Ana sayfa", icon="🏠", default=True),
-    st.Page("sayfalar/hal_fiyatlari.py", title="Fiyat", icon="💰"),
-    st.Page("sayfalar/hesaplayici.py", title="Kâr", icon="🧮"),
-    st.Page("sayfalar/hava.py", title="Hava", icon="🌦️"),
-    st.Page("sayfalar/takvim.py", title="Takvim", icon="📅"),
-    st.Page("sayfalar/rehber.py", title="Rehber", icon="🌿"),
-    st.Page("sayfalar/arazi.py", title="Arazi", icon="⛰️"),
+# (dosya, başlık, Material simge, alt menüde mi)
+SAYFALAR = [
+    ("sayfalar/ana_sayfa.py", "Ana sayfa", ":material/home:", True),
+    ("sayfalar/hal_fiyatlari.py", "Fiyat", ":material/sell:", True),
+    ("sayfalar/hava.py", "Hava", ":material/partly_cloudy_day:", True),
+    ("sayfalar/takvim.py", "Takvim", ":material/calendar_month:", True),
+    ("sayfalar/rehber.py", "Rehber", ":material/menu_book:", True),
+    ("sayfalar/hesaplayici.py", "Kâr", ":material/calculate:", False),
+    ("sayfalar/arazi.py", "Arazi", ":material/landscape:", False),
 ]
-st.navigation(sayfalar, position="top").run()  # menü üstte sekme olarak (telefonda kolay)
+
+sayfalar = [st.Page(dosya, title=baslik, icon=simge_adi, default=(sira == 0))
+            for sira, (dosya, baslik, simge_adi, _) in enumerate(SAYFALAR)]
+secili = st.navigation(sayfalar, position="hidden")  # üst menü yok; gezinme alt menüden ve ana sayfa kartlarından
+genel_stil()
+
+
+def alt_menu() -> None:
+    """Ekranın altında sabit menü (telefonda başparmakla kolay); açık sayfa yeşil ve kalın."""
+    with st.container(horizontal=True, key="alt_menu", gap=None):
+        for sayfa, (_, baslik, simge_adi, menude) in zip(sayfalar, SAYFALAR):
+            if menude:
+                aktif = sayfa.url_path == secili.url_path
+                with st.container(key="alt_menu_aktif" if aktif else f"alt_menu_{sayfa.url_path or 'ana'}"):
+                    st.page_link(sayfa, label=baslik, icon=simge_adi, width="stretch")
+
+
+alt_menu()
+secili.run()

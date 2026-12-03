@@ -2,8 +2,8 @@
 
 [theme]
 base = "light"
-primaryColor = "#2F6B2F"
-backgroundColor = "#F2F2EF"
+primaryColor = "#1F5130"
+backgroundColor = "#EEF0EE"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#202420"
 borderColor = "#DEDED8"

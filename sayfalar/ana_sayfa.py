@@ -1,27 +1,95 @@
-"""Ana sayfa: çiftçinin aklındaki sorular büyük düğmeler olarak (telefonda 2 sütun); her düğme ilgili sayfayı açar."""
+"""Ana sayfa: selam ve tarih, teşhis kartı, hizmet kartları (telefonda 2 sütun), bu ay tarlada yapılacaklar."""
+
+from datetime import datetime, timedelta, timezone
+from html import escape
 
 import streamlit as st
 
-from ortak.tasarim import ust_bant
+from ortak import takvim
+from ortak.veri_okuma import ORNEK_VERI
+from ortak.tasarim import AY_ADLARI, bolum_basligi, rozet, simge, ust_bant
 
-# (düğme yazısı, açılacak sayfa, rehberde açılacak bölüm)
-SORULAR = [
-    ("💰 Bugün halde fiyat ne?", "sayfalar/hal_fiyatlari.py", None),
-    ("🌦️ Don / sıcak var mı?", "sayfalar/hava.py", None),
-    ("🧮 Kâr eder miyim?", "sayfalar/hesaplayici.py", None),
-    ("📅 Bu ay ne ekilir?", "sayfalar/takvim.py", None),
-    ("🌿 Ürünümde hastalık mı var?", "sayfalar/rehber.py", "Hastalık-zararlı"),
-    ("⛔ İlacım yasaklı mı?", "sayfalar/rehber.py", "Yasaklı ilaç"),
-    ("⛰️ Tarlam ne kadar eğimli?", "sayfalar/arazi.py", None),
+TURKIYE = timezone(timedelta(hours=3))  # Türkiye 2016'dan beri yaz-kış saati uygulamıyor; sunucu UTC olabilir
+GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+VARSAYILAN_BOLGE = "Ege"
+TARLA_SATIR_SAYISI = 5
+
+# (simge, başlık, açıklama, sayfa ya da None = yakında, rehberde açılacak bölüm)
+HIZMETLER = [
+    ("etiket", "Hal fiyatları", "Bugün halde fiyat ne?", "sayfalar/hal_fiyatlari.py", None),
+    ("bulut", "Hava ve don", "Don, aşırı sıcak uyarısı", "sayfalar/hava.py", None),
+    ("hesap", "Kâr hesabı", "Masraf, verim, fiyat → kâr", "sayfalar/hesaplayici.py", None),
+    ("takvim", "Ekim takvimi", "Bölgende bu ay ne ekilir?", "sayfalar/takvim.py", None),
+    ("yaprak", "Hastalık rehberi", "Belirti, önlem, uzmana ne zaman", "sayfalar/rehber.py", "Hastalık-zararlı"),
+    ("yasak", "Yasaklı ilaç", "İlacım yasaklı mı?", "sayfalar/rehber.py", "Yasaklı ilaç"),
+    ("dag", "Arazi kartı", "Tarlam ne kadar eğimli?", "sayfalar/arazi.py", None),
+    ("kitap", "Bakım rehberi", "Sulama, gübre, budama", None, None),
+    ("sohbet", "Çiftçi sohbeti", "Sor, cevapla, tecrübe paylaş", None, None),
+    ("konum", "Yakın bayiler", "Ziraat bayisi ve seralar", None, None),
 ]
 
-ust_bant("Çiftçi Platformu", "Ücretsiz · üyelik yok")
-st.markdown("#### Ne öğrenmek istiyorsunuz?")
 
-sutunlar = st.columns(2)
-for sira, (yazi, sayfa, bolum) in enumerate(SORULAR):
-    with sutunlar[sira % 2]:
-        if st.button(yazi, key=f"soru_{sira}", width="stretch", type="primary" if sira < 2 else "secondary"):
-            if bolum:
-                st.session_state["rehber_bolum"] = bolum
-            st.switch_page(sayfa)
+def selam(saat: int) -> str:
+    if 5 <= saat < 11:
+        return "Günaydın"
+    if 11 <= saat < 17:
+        return "İyi günler"
+    if 17 <= saat < 22:
+        return "İyi akşamlar"
+    return "İyi geceler"
+
+
+def hizmet_karti_html(simge_adi: str, baslik: str, aciklama: str, yakinda: bool) -> str:
+    return (f'<div class="cp-hizmet">{rozet() if yakinda else ""}<div class="cp-simge">{simge(simge_adi)}</div>'
+            f'<b>{escape(baslik)}</b><small>{escape(aciklama)}</small></div>')
+
+
+def tarla_isleri(bolge: str, ay: int) -> tuple[list[str], bool]:
+    """Takvimden 'Ekim: Buğday (Kışlık), Arpa' biçiminde, işlem başına bir satır + içinde ÖRNEK VERİ var mı."""
+    try:
+        tablo, _ = takvim.takvimi_oku()
+    except FileNotFoundError:
+        return [], False
+    isler = takvim.bu_ay_isleri(tablo, bolge, ay)
+    satirlar = []
+    for islem in dict.fromkeys(i["islem"] for i in isler):
+        urunler = ", ".join(takvim.satir_adi(i) for i in isler if i["islem"] == islem)
+        satirlar.append(f"{islem}: {urunler}")
+    return satirlar, any(i["kaynak"] == ORNEK_VERI for i in isler)
+
+
+simdi = datetime.now(TURKIYE)
+ust_bant("Çiftçi Asistanı", "Fiyat, hava, takvim ve bitki sağlığı · ücretsiz", geri=False)
+st.markdown(f"### {selam(simdi.hour)}")
+st.caption(f"{simdi.day} {AY_ADLARI[simdi.month - 1]} {simdi.year} {GUNLER[simdi.weekday()]}")
+
+# --- Teşhis kartı (fotoğrafla teşhis hazırlanıyor; şimdilik rehbere yönlendirir) ---
+st.html(f'<div class="cp-one"><div class="cp-simge">{simge("kamera", 30)}</div><div>'
+        f'<b>Hastalık ve zararlı teşhisi</b> {rozet()}'
+        '<p>Fotoğrafla teşhis hazırlanıyor. Şimdilik belirtilere bakarak rehberden ürününüzün sorununu bulun.</p>'
+        '</div></div>')
+with st.container(key="ana_dugme"):
+    st.page_link("sayfalar/rehber.py", label="Rehberde ara", icon=":material/search:", width="stretch",
+                 query_params={"bolum": "Hastalık-zararlı"})
+
+# --- Hizmetler ---
+bolum_basligi("Hizmetler")
+with st.container(key="hizmetler"):
+    for sira, (simge_adi, baslik, aciklama, sayfa, bolum) in enumerate(HIZMETLER):
+        with st.container(key=f"kart_{sira}" if sayfa else f"yakinda_{sira}"):
+            st.html(hizmet_karti_html(simge_adi, baslik, aciklama, yakinda=sayfa is None))
+            if sayfa:
+                st.page_link(sayfa, label=baslik, query_params={"bolum": bolum} if bolum else None)
+
+# --- Bu ay tarlada (takvimden) ---
+bolge = st.session_state.get("secili_bolge", VARSAYILAN_BOLGE)
+bolum_basligi(f"{AY_ADLARI[simdi.month - 1]} ayında tarlada", bolge)
+isler, ornek = tarla_isleri(bolge, simdi.month)
+if isler:
+    satirlar = "".join(f'<div><span class="cp-no">{n}</span><span>{escape(metin)}</span></div>'
+                       for n, metin in enumerate(isler[:TARLA_SATIR_SAYISI], start=1))
+    st.html(f'<div class="cp-liste">{satirlar}</div>')
+    st.caption(("**ÖRNEK VERİ** — uzman kontrolünden geçmedi. " if ornek else "")
+               + "Bölgeyi Takvim sayfasında değiştirebilirsiniz.")
+else:
+    st.caption("Bu ay için takvimde kayıt yok.")
