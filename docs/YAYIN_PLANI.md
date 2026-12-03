@@ -17,7 +17,7 @@
 
 ## Adımlar
 1. ✅ Hazırlık (bu bilgisayarda): gece görevi, açılışta indirme, `--yalniz-yeni`, testler.
-2. Proje sahibi + Claude: GitHub'da depo açılır (**herkese açık** önerilir: Actions ücretsiz). Kod gönderilir (`git push`, onayla). Sırlar zaten git dışında.
-3. Bir kerelik: `gh release create veri veri/islenmis/ciftci.db.gz` (önce `gzip -9 -k`). Sonra "Run workflow" ile gece görevi bir kez elle denenir.
-4. share.streamlit.io → GitHub ile giriş → depo, dal `main`, dosya `uygulama.py`. Python sürümü 3.15 seçilir (yoksa en yakın — doğrulanmadı). "Secrets": `VT_ADRESI = "https://github.com/<kullanıcı>/<depo>/releases/download/veri/ciftci.db.gz"`.
+2. ✅ (3 Ara 2026) Proje sahibi + Claude: GitHub'da depo açılır (**herkese açık** önerilir: Actions ücretsiz). Kod gönderilir (`git push`, onayla). Sırlar zaten git dışında.
+3. ✅ (3 Ara 2026; gece görevi elle denendi, başarılı) Bir kerelik: `gh release create veri veri/islenmis/ciftci.db.gz` (önce `gzip -9 -k`). Sonra "Run workflow" ile gece görevi bir kez elle denenir.
+4. ⏳ Proje sahibi (bkz. `docs/BENIM_ISLERIM.md`): share.streamlit.io → GitHub ile giriş → depo, dal `main`, dosya `uygulama.py`. Python sürümü 3.15 seçilir (yoksa en yakın — doğrulanmadı). "Secrets": `VT_ADRESI = "https://github.com/<kullanıcı>/<depo>/releases/download/veri/ciftci.db.gz"`.
 5. Yayın öncesi son kontrol: proje sahibinin içerikleri (B3 takvim, C1 rehber, tarımsal değerler, ithal muz), `/kontrol-et`, telefonda her sayfa, sitede reklam/abonelik yok (Open-Meteo şartı).
