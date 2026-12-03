@@ -6,18 +6,22 @@
 import streamlit as st
 
 from ortak.tasarim import genel_stil
-from ortak.vt_indir import veritabanini_hazirla
+from ortak.vt_indir import modeli_hazirla, veritabanini_hazirla
 
 st.set_page_config(page_title="Çiftçi Asistanı", page_icon="🌾", layout="centered")
 
 
 @st.cache_data(ttl=3600, show_spinner="Veriler hazırlanıyor…")
 def veriyi_hazirla() -> None:
-    """Yalnız sunucuda (VT_ADRESI tanımlıysa) çalışır; saatte en çok bir kez kontrol eder."""
+    """Yalnız sunucuda (VT_ADRESI / MODEL_ADRESI tanımlıysa) çalışır; saatte en çok bir kez kontrol eder."""
     try:
         veritabanini_hazirla()
     except Exception as hata:  # indirme olmazsa eldeki veritabanıyla devam edilir
         print("Veritabanı indirilemedi:", hata)
+    try:
+        modeli_hazirla()
+    except Exception as hata:  # model yoksa fotoğraf bölümü "yakında" der
+        print("Fotoğraf modeli indirilemedi:", hata)
 
 
 veriyi_hazirla()
