@@ -50,3 +50,20 @@ Biyolojik mücadele yaygın değildir.
 
 ### Ne zaman uzmana gidilmeli
 Belirtiler yayılıyorsa ya da emin değilseniz il/ilçe tarım müdürlüğüne veya ziraat mühendisine danışın.
+
+## Verticillium solgunluğu
+- tür: Hastalık (fungal)
+- belirtiler: dal_kuruma, solgunluk, yaprak_dokum
+- kaynak: ÖRNEK VERİ — Claude taslağı, uzman kontrolü bekliyor
+
+### Belirtiler
+İlkbahar–yaz başında bazı dallarda ani solma ve kuruma; kuruyan yapraklar çoğu zaman dalda asılı kalır. Dal kesitinde kahverengi halka.
+
+### Kültürel önlemler
+Hastalık topraktadır. Zeytinliğe ya da yakınına pamuk, domates, patlıcan gibi hassas ürün ekmeyin; aşırı sulama ve azottan kaçının; kuruyan dalları kesip bahçeden çıkarın; dikimde sağlıklı fidan kullanın.
+
+### Biyolojik mücadele
+Etkili bir biyolojik yöntem yaygın değildir.
+
+### Ne zaman uzmana gidilmeli
+Kuruma her yıl artıyorsa danışın. Belirtiler yayılıyorsa ya da emin değilseniz il/ilçe tarım müdürlüğüne veya ziraat mühendisine danışın.

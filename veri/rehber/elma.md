@@ -67,3 +67,20 @@ Uğur böceği, altın göz gibi doğal düşmanlar korunmalı.
 
 ### Ne zaman uzmana gidilmeli
 Belirtiler yayılıyorsa ya da emin değilseniz il/ilçe tarım müdürlüğüne veya ziraat mühendisine danışın.
+
+## Ateş yanıklığı
+- tür: Hastalık (bakteriyel)
+- belirtiler: dal_kuruma, yaprak_kahverengi_leke
+- kaynak: ÖRNEK VERİ — Claude taslağı, uzman kontrolü bekliyor
+
+### Belirtiler
+Çiçek ve sürgünler ateşte yanmış gibi kahverengi–siyah olur ve dalda asılı kalır; sürgün ucu çoban değneği gibi kıvrılır. Nemli havada akıntı görülebilir.
+
+### Kültürel önlemler
+Hastalıklı dalları sağlam kısımdan en az bir karış aşağıdan, kuru havada kesip yakın; her kesimden sonra makası dezenfekte edin. Aşırı azotlu gübreden kaçının.
+
+### Biyolojik mücadele
+Etkili bir biyolojik yöntem yaygın değildir.
+
+### Ne zaman uzmana gidilmeli
+Hızla yayılabilir ve ağacı kurutabilir; ilk belirtide danışın. Belirtiler yayılıyorsa ya da emin değilseniz il/ilçe tarım müdürlüğüne veya ziraat mühendisine danışın.

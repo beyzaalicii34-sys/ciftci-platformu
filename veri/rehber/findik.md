@@ -33,3 +33,20 @@ Etkili bir biyolojik yöntem yaygın değildir.
 
 ### Ne zaman uzmana gidilmeli
 Belirtiler yayılıyorsa ya da emin değilseniz il/ilçe tarım müdürlüğüne veya ziraat mühendisine danışın.
+
+## Kahverengi kokarca
+- tür: Zararlı (böcek)
+- belirtiler: meyve_leke, meyve_dokum
+- kaynak: ÖRNEK VERİ — Claude taslağı, uzman kontrolü bekliyor
+
+### Belirtiler
+Fındığın içinde buruşma, lekelenme ve boşluk; erken dökülme. Ağaçlarda ve evlerde kahverengi, kalkan biçimli kokulu böcekler.
+
+### Kültürel önlemler
+Bölgede yaygın ve yeni bir zararlıdır; ergin sayısını izleyin, tarım müdürlüğünün duyurularını takip edin.
+
+### Biyolojik mücadele
+Bakanlık bu zararlıya karşı doğal düşman (samuray arısı) salımı çalışmaları yapıyor; ayrıntı için il müdürlüğüne danışın (doğrulanmadı).
+
+### Ne zaman uzmana gidilmeli
+Bahçede kokarca görüyorsanız danışın. Belirtiler yayılıyorsa ya da emin değilseniz il/ilçe tarım müdürlüğüne veya ziraat mühendisine danışın.

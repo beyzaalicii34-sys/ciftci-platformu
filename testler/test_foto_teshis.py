@@ -143,8 +143,9 @@ def test_yayindaysa_sayfa_fotograf_yukleme_gosterir(tmp_path, monkeypatch):
     monkeypatch.setattr(foto_teshis, "YAYINDA", True)
     monkeypatch.setattr(foto_teshis, "MODEL_DOSYASI", model)
     sayfa = AppTest.from_file(SAYFA, default_timeout=30).run()
+    sayfa.selectbox[0].set_value("Domates").run()  # model domatesi biliyor
     assert not sayfa.exception
-    assert sayfa.get("file_uploader")  # ilk ürün "Domates"; model domatesi biliyor
+    assert sayfa.get("file_uploader")
 
 
 def test_dogruluk_olcme_betigi(tmp_path):

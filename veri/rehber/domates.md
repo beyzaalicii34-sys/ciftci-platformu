@@ -133,3 +133,54 @@ Biyolojik mücadele gerekmez.
 
 ### Ne zaman uzmana gidilmeli
 Belirtiler yayılıyorsa ya da emin değilseniz il/ilçe tarım müdürlüğüne veya ziraat mühendisine danışın.
+
+## Fusarium solgunluğu
+- tür: Hastalık (fungal)
+- belirtiler: solgunluk, yaprak_sararma
+- kaynak: ÖRNEK VERİ — Claude taslağı, uzman kontrolü bekliyor
+
+### Belirtiler
+Alt yapraklardan başlayan, çoğu zaman bitkinin bir yanında görülen sararma ve solma; su verildiği hâlde toparlanmaz. Gövde kesilince iletim demetlerinde kahverengi renk.
+
+### Kültürel önlemler
+Hastalık toprakta yıllarca kalır. Dayanıklı çeşit ya da dayanıklı anaca aşılı fide kullanın, ekim nöbeti yapın, hastalıklı bitkileri kökleriyle söküp tarladan çıkarın.
+
+### Biyolojik mücadele
+Dayanıklı çeşit ve aşılı fide en etkili yoldur; bazı faydalı mikroorganizmalı ürünler destek olarak kullanılabilir (etkisi koşula göre değişir).
+
+### Ne zaman uzmana gidilmeli
+Aynı tarlada her yıl tekrarlıyorsa toprak ve bitki örneği ile tarım müdürlüğüne başvurun. Belirtiler yayılıyorsa ya da emin değilseniz il/ilçe tarım müdürlüğüne veya ziraat mühendisine danışın.
+
+## Kırmızı örümcek
+- tür: Zararlı (akar)
+- belirtiler: yaprak_nokta_ag, yaprak_sararma, yaprak_dokum
+- kaynak: ÖRNEK VERİ — Claude taslağı, uzman kontrolü bekliyor
+
+### Belirtiler
+Yaprak üstünde sarı–beyaz küçük noktacıklar, yaprak altında çok küçük akarlar ve ince ağ; yapraklar bronzlaşıp kurur. Sıcak ve kuru havada hızla çoğalır.
+
+### Kültürel önlemler
+Tozlu yol kenarlarında artar; tozu azaltın, bitkiyi susuz bırakmayın, yabancı otları temizleyin. Yaprak altlarını düzenli kontrol edin.
+
+### Biyolojik mücadele
+Avcı akarlar ve diğer doğal düşmanlar korunmalı; seralarda avcı akar salımı yapılabilir.
+
+### Ne zaman uzmana gidilmeli
+Ağ ve kuruma yayılıyorsa gecikmeden danışın. Belirtiler yayılıyorsa ya da emin değilseniz il/ilçe tarım müdürlüğüne veya ziraat mühendisine danışın.
+
+## Sarı yaprak kıvırcıklık virüsü (TYLCV)
+- tür: Hastalık (viral)
+- belirtiler: yaprak_kivrilma, yaprak_sararma, beyaz_ucan_bocek
+- kaynak: ÖRNEK VERİ — Claude taslağı, uzman kontrolü bekliyor
+
+### Belirtiler
+Genç yaprakların kenarları sararıp yukarı kıvrılır, yapraklar küçülür; bitki bodur kalır, çiçek dökülür, verim çok düşer. Beyazsinekle taşınır.
+
+### Kültürel önlemler
+Virüsün ilacı yoktur. Temiz fide kullanın, sera açıklıklarına tül takın, beyazsineği izleyin, hastalıklı bitkiyi erkenden söküp poşetleyerek uzaklaştırın, dayanıklı çeşit seçin.
+
+### Biyolojik mücadele
+Beyazsineğin doğal düşmanları korunmalı (bkz. Beyazsinek).
+
+### Ne zaman uzmana gidilmeli
+İlk belirtili bitkiyi görünce danışın. Belirtiler yayılıyorsa ya da emin değilseniz il/ilçe tarım müdürlüğüne veya ziraat mühendisine danışın.
