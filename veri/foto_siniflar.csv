@@ -1,0 +1,24 @@
+sinif,urun,durum,kontrol
+apple_apple_scab,Elma,Karaleke,kontrol edilmedi
+apple_black_rot,Elma,Siyah çürüklük,kontrol edilmedi
+apple_cedar_apple_rust,Elma,Elma pası (sedir pası),kontrol edilmedi
+apple_healthy,Elma,Sağlıklı görünüyor,kontrol edilmedi
+grape_black_rot,Üzüm,Siyah çürüklük,kontrol edilmedi
+grape_esca_black_measles,Üzüm,Kav hastalığı (Esca),kontrol edilmedi
+grape_leaf_blight_isariopsis_leaf_spot,Üzüm,Yaprak lekesi (Isariopsis),kontrol edilmedi
+grape_healthy,Üzüm,Sağlıklı görünüyor,kontrol edilmedi
+pepper_bell_bacterial_spot,Biber,Bakteriyel leke,kontrol edilmedi
+pepper_bell_healthy,Biber,Sağlıklı görünüyor,kontrol edilmedi
+potato_early_blight,Patates,Erken yanıklık (Alternaria),kontrol edilmedi
+potato_late_blight,Patates,Mildiyö (geç yanıklık),kontrol edilmedi
+potato_healthy,Patates,Sağlıklı görünüyor,kontrol edilmedi
+tomato_bacterial_spot,Domates,Bakteriyel leke,kontrol edilmedi
+tomato_early_blight,Domates,Erken yanıklık (Alternaria),kontrol edilmedi
+tomato_late_blight,Domates,Mildiyö (geç yanıklık),kontrol edilmedi
+tomato_leaf_mold,Domates,Yaprak küfü,kontrol edilmedi
+tomato_septoria_leaf_spot,Domates,Septoria yaprak lekesi,kontrol edilmedi
+tomato_spider_mites_two_spotted_spider_mite,Domates,Kırmızı örümcek,kontrol edilmedi
+tomato_target_spot,Domates,Hedef leke (Corynespora),kontrol edilmedi
+tomato_tomato_yellow_leaf_curl_virus,Domates,Sarı yaprak kıvırcıklık virüsü (TYLCV),kontrol edilmedi
+tomato_tomato_mosaic_virus,Domates,Domates mozaik virüsü (ToMV),kontrol edilmedi
+tomato_healthy,Domates,Sağlıklı görünüyor,kontrol edilmedi

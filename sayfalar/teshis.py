@@ -1,13 +1,13 @@
 """Hastalık teşhisi (belirtiden ön teşhis): ürün seç → belirtileri işaretle → "Teşhis et" → olası hastalık/zararlılar.
 
-Fotoğrafla teşhis sonraki aşamada (docs/arastirma/C2_ucretsiz_model.md). Hiçbir şey kaydedilmez.
+Fotoğrafla teşhis: model hazır ve yayına açıksa (ortak/foto_teshis.py) 3. adımda görünür. Hiçbir şey kaydedilmez.
 """
 
 from html import escape
 
 import streamlit as st
 
-from ortak import rehber, teshis
+from ortak import foto_teshis, rehber, teshis
 from ortak.tasarim import bolum_basligi, rozet, ust_bant
 from ortak.urun_adlari import anahtar
 from ortak.veri_okuma import ORNEK_VERI
@@ -15,6 +15,44 @@ from ortak.veri_okuma import ORNEK_VERI
 GOSTERILEN_BOLUMLER = ["Belirtiler", "Kültürel önlemler", "Biyolojik mücadele", "Ne zaman uzmana gidilmeli"]
 
 ust_bant("Hastalık teşhisi", "Belirtilerden ön teşhis")
+
+
+@st.cache_resource(show_spinner="Fotoğraf modeli yükleniyor…")
+def _foto_modeli():
+    return foto_teshis.model_yukle()
+
+
+def _fotograf_bolumu(urun: str) -> None:
+    """Fotoğraf yükle → seçilen ürünün en olası 3 durumu. Fotoğraf saklanmaz."""
+    try:
+        yapi, agirliklar = _foto_modeli()
+        siniflar = foto_teshis.siniflari_oku()
+    except Exception:
+        st.warning("Fotoğraf modeli şu an açılamadı. Belirtilere göre ön teşhis yapabilirsiniz.")
+        return
+    if not foto_teshis.urun_siniflari(yapi, siniflar, urun):
+        st.caption(f"{urun} için fotoğrafla teşhis henüz yok. Belirtilere göre ön teşhis yapılır.")
+        return
+    st.caption("Tek yaprağı gün ışığında, yakından çekin. Fotoğraf kaydedilmez.")
+    dosya = st.file_uploader("Yaprak fotoğrafı", type=["jpg", "jpeg", "png", "webp"], key=f"foto_{anahtar(urun)}",
+                             label_visibility="collapsed")
+    if dosya is None:
+        return
+    try:
+        sonuclar = foto_teshis.fotograftan_teshis(dosya.getvalue(), yapi, agirliklar, siniflar, urun)
+    except foto_teshis.FotografHatasi as hata:
+        st.error(str(hata))
+        return
+    st.warning("Fotoğraftan **ön teşhistir, kesin değildir.** Emin değilseniz il/ilçe tarım müdürlüğüne ya da "
+               "ziraat mühendisine danışın. " + rehber.ILAC_UYARISI)
+    if sonuclar and sonuclar[0]["olasilik"] < foto_teshis.GUVEN_ESIGI:
+        st.info("Model bu fotoğraftan emin olamadı. Başka açıdan, daha yakından bir fotoğraf deneyin.")
+    for sonuc in sonuclar:
+        st.progress(sonuc["olasilik"], text=f"**{sonuc['durum']}** · %{sonuc['olasilik'] * 100:.0f}")
+    st.caption("Model laboratuvar ve internet fotoğraflarıyla eğitildi; tarlada yanılabilir. Eğitim verisi: "
+               "[PlantVillage](https://github.com/spMohanty/PlantVillage-Dataset) (CC0 1.0). "
+               f"Model notu: {yapi.get('not', '—')}")
+
 
 katalog = teshis.belirtileri_oku()
 adlar = dict(zip(katalog["kod"], katalog["ad"]))
@@ -46,10 +84,14 @@ with st.container(border=True):
                              key=f"belirti_{anahtar(urun)}_{anahtar(kisim)}")
             secilenler.update(secim or [])
 
-# --- 3 · Fotoğraf (yakında) ---
+# --- 3 · Fotoğraf (model hazır değilse "yakında") ---
 with st.container(border=True):
-    st.html(f'<b>3 · Fotoğraf ekle</b> {rozet()}<br><small>Fotoğrafla teşhis hazırlanıyor. '
-            'Şimdilik belirtilere göre ön teşhis yapılır.</small>')
+    if foto_teshis.hazir_mi():
+        st.markdown(":material/photo_camera: **3 · Fotoğrafla dene** (isteğe bağlı)")
+        _fotograf_bolumu(urun)
+    else:
+        st.html(f'<b>3 · Fotoğraf ekle</b> {rozet()}<br><small>Fotoğrafla teşhis hazırlanıyor. '
+                'Şimdilik belirtilere göre ön teşhis yapılır.</small>')
 
 if st.button("Teşhis et", icon=":material/search:", type="primary", width="stretch", disabled=not secilenler):
     st.session_state["teshis_yapildi"] = True
