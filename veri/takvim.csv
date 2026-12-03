@@ -7,3 +7,119 @@ Domates,Tarla,Ege,Fide dikimi,4,5,,ÖRNEK VERİ
 Domates,Tarla,Ege,Hasat,6,10,,ÖRNEK VERİ
 Pamuk,,Ege,Ekim,4,5,,ÖRNEK VERİ
 Pamuk,,Ege,Hasat,9,10,,ÖRNEK VERİ
+Buğday,Kışlık,Marmara,Ekim,10,11,,ÖRNEK VERİ
+Buğday,Kışlık,Marmara,Hasat,7,7,,ÖRNEK VERİ
+Ayçiçeği,,Marmara,Ekim,4,5,,ÖRNEK VERİ
+Ayçiçeği,,Marmara,Hasat,8,9,,ÖRNEK VERİ
+Çeltik,,Marmara,Ekim,5,5,Trakya (Edirne),ÖRNEK VERİ
+Çeltik,,Marmara,Hasat,9,10,,ÖRNEK VERİ
+Şeker pancarı,,Marmara,Ekim,3,4,,ÖRNEK VERİ
+Şeker pancarı,,Marmara,Hasat,9,11,,ÖRNEK VERİ
+Domates,Tarla,Marmara,Fide dikimi,4,5,,ÖRNEK VERİ
+Domates,Tarla,Marmara,Hasat,7,9,,ÖRNEK VERİ
+Biber,Tarla,Marmara,Fide dikimi,5,5,,ÖRNEK VERİ
+Biber,Tarla,Marmara,Hasat,7,10,,ÖRNEK VERİ
+Zeytin,,Marmara,Hasat,10,12,"Gemlik, Edremit körfezi",ÖRNEK VERİ
+Şeftali,,Marmara,Hasat,6,8,,ÖRNEK VERİ
+Kiraz,,Marmara,Hasat,5,6,,ÖRNEK VERİ
+Lahana,,Marmara,Fide dikimi,7,8,,ÖRNEK VERİ
+Lahana,,Marmara,Hasat,10,1,,ÖRNEK VERİ
+Arpa,,Ege,Ekim,11,12,,ÖRNEK VERİ
+Arpa,,Ege,Hasat,5,6,,ÖRNEK VERİ
+Mısır,Ana ürün,Ege,Ekim,4,5,,ÖRNEK VERİ
+Mısır,Ana ürün,Ege,Hasat,8,9,,ÖRNEK VERİ
+Mısır,İkinci ürün,Ege,Ekim,6,6,Buğday hasadından sonra,ÖRNEK VERİ
+Mısır,İkinci ürün,Ege,Hasat,9,10,,ÖRNEK VERİ
+Biber,Tarla,Ege,Fide dikimi,4,5,,ÖRNEK VERİ
+Biber,Tarla,Ege,Hasat,6,10,,ÖRNEK VERİ
+Karpuz,,Ege,Fide dikimi,4,5,,ÖRNEK VERİ
+Karpuz,,Ege,Hasat,6,8,,ÖRNEK VERİ
+Kavun,,Ege,Fide dikimi,4,5,,ÖRNEK VERİ
+Kavun,,Ege,Hasat,7,8,,ÖRNEK VERİ
+Patates,Erkenci,Ege,Ekim,2,3,Yumru dikimi,ÖRNEK VERİ
+Patates,Erkenci,Ege,Hasat,6,7,,ÖRNEK VERİ
+Tütün,,Ege,Fide dikimi,4,5,,ÖRNEK VERİ
+Tütün,,Ege,Hasat,7,8,Kırım (yaprak toplama),ÖRNEK VERİ
+Üzüm,,Ege,Hasat,8,9,,ÖRNEK VERİ
+İncir,,Ege,Hasat,8,9,,ÖRNEK VERİ
+Zeytin,,Ege,Hasat,10,1,,ÖRNEK VERİ
+Buğday,Kışlık,Akdeniz,Ekim,11,12,,ÖRNEK VERİ
+Buğday,Kışlık,Akdeniz,Hasat,5,6,,ÖRNEK VERİ
+Pamuk,,Akdeniz,Ekim,3,4,,ÖRNEK VERİ
+Pamuk,,Akdeniz,Hasat,9,10,,ÖRNEK VERİ
+Mısır,İkinci ürün,Akdeniz,Ekim,6,6,Buğday hasadından sonra,ÖRNEK VERİ
+Mısır,İkinci ürün,Akdeniz,Hasat,9,10,,ÖRNEK VERİ
+Yerfıstığı,,Akdeniz,Ekim,4,5,,ÖRNEK VERİ
+Yerfıstığı,,Akdeniz,Hasat,9,10,,ÖRNEK VERİ
+Domates,Sera (güz dikimi),Akdeniz,Fide dikimi,8,9,,ÖRNEK VERİ
+Domates,Sera (güz dikimi),Akdeniz,Hasat,10,1,,ÖRNEK VERİ
+Domates,Sera (bahar dikimi),Akdeniz,Fide dikimi,1,2,,ÖRNEK VERİ
+Domates,Sera (bahar dikimi),Akdeniz,Hasat,4,6,,ÖRNEK VERİ
+Karpuz,,Akdeniz,Fide dikimi,3,4,,ÖRNEK VERİ
+Karpuz,,Akdeniz,Hasat,5,7,,ÖRNEK VERİ
+Çilek,,Akdeniz,Fide dikimi,8,9,,ÖRNEK VERİ
+Çilek,,Akdeniz,Hasat,3,5,,ÖRNEK VERİ
+Portakal,,Akdeniz,Hasat,11,4,Çeşide göre değişir,ÖRNEK VERİ
+Limon,,Akdeniz,Hasat,10,4,Çeşide göre değişir,ÖRNEK VERİ
+Arpa,,İç Anadolu,Ekim,10,11,,ÖRNEK VERİ
+Arpa,,İç Anadolu,Hasat,7,7,,ÖRNEK VERİ
+Şeker pancarı,,İç Anadolu,Ekim,3,4,,ÖRNEK VERİ
+Şeker pancarı,,İç Anadolu,Hasat,9,11,,ÖRNEK VERİ
+Patates,,İç Anadolu,Ekim,4,5,"Yumru dikimi; Niğde, Nevşehir",ÖRNEK VERİ
+Patates,,İç Anadolu,Hasat,9,10,,ÖRNEK VERİ
+Nohut,,İç Anadolu,Ekim,3,4,,ÖRNEK VERİ
+Nohut,,İç Anadolu,Hasat,7,7,,ÖRNEK VERİ
+Mercimek,Yeşil,İç Anadolu,Ekim,3,4,,ÖRNEK VERİ
+Mercimek,Yeşil,İç Anadolu,Hasat,7,7,,ÖRNEK VERİ
+Ayçiçeği,,İç Anadolu,Ekim,4,5,,ÖRNEK VERİ
+Ayçiçeği,,İç Anadolu,Hasat,9,9,,ÖRNEK VERİ
+Kuru fasulye,,İç Anadolu,Ekim,5,5,,ÖRNEK VERİ
+Kuru fasulye,,İç Anadolu,Hasat,8,9,,ÖRNEK VERİ
+Yonca,,İç Anadolu,Ekim,3,4,Kuruluş yılı,ÖRNEK VERİ
+Yonca,,İç Anadolu,Hasat,5,9,Biçimler,ÖRNEK VERİ
+Elma,,İç Anadolu,Hasat,9,10,"Niğde, Karaman",ÖRNEK VERİ
+Fındık,,Karadeniz,Hasat,8,9,,ÖRNEK VERİ
+Çay,,Karadeniz,Hasat,5,10,Üç sürgün dönemi,ÖRNEK VERİ
+Mısır,,Karadeniz,Ekim,4,5,,ÖRNEK VERİ
+Mısır,,Karadeniz,Hasat,9,10,,ÖRNEK VERİ
+Çeltik,,Karadeniz,Ekim,5,5,"Bafra, Çarşamba ovası",ÖRNEK VERİ
+Çeltik,,Karadeniz,Hasat,9,10,,ÖRNEK VERİ
+Buğday,Kışlık,Karadeniz,Ekim,10,11,,ÖRNEK VERİ
+Buğday,Kışlık,Karadeniz,Hasat,7,7,,ÖRNEK VERİ
+Tütün,,Karadeniz,Fide dikimi,5,5,,ÖRNEK VERİ
+Tütün,,Karadeniz,Hasat,7,9,,ÖRNEK VERİ
+Kivi,,Karadeniz,Hasat,10,11,,ÖRNEK VERİ
+Lahana,Kara lahana,Karadeniz,Fide dikimi,6,7,,ÖRNEK VERİ
+Lahana,Kara lahana,Karadeniz,Hasat,10,3,,ÖRNEK VERİ
+Buğday,Kışlık,Doğu Anadolu,Ekim,9,10,,ÖRNEK VERİ
+Buğday,Kışlık,Doğu Anadolu,Hasat,7,8,,ÖRNEK VERİ
+Buğday,Yazlık,Doğu Anadolu,Ekim,4,5,,ÖRNEK VERİ
+Buğday,Yazlık,Doğu Anadolu,Hasat,8,9,,ÖRNEK VERİ
+Arpa,,Doğu Anadolu,Ekim,9,10,,ÖRNEK VERİ
+Arpa,,Doğu Anadolu,Hasat,7,8,,ÖRNEK VERİ
+Şeker pancarı,,Doğu Anadolu,Ekim,4,5,,ÖRNEK VERİ
+Şeker pancarı,,Doğu Anadolu,Hasat,10,10,,ÖRNEK VERİ
+Patates,,Doğu Anadolu,Ekim,4,5,Yumru dikimi,ÖRNEK VERİ
+Patates,,Doğu Anadolu,Hasat,9,10,,ÖRNEK VERİ
+Yonca,,Doğu Anadolu,Ekim,4,5,Kuruluş yılı,ÖRNEK VERİ
+Yonca,,Doğu Anadolu,Hasat,6,9,Biçimler,ÖRNEK VERİ
+Kayısı,,Doğu Anadolu,Hasat,6,7,Malatya,ÖRNEK VERİ
+Elma,,Doğu Anadolu,Hasat,9,10,,ÖRNEK VERİ
+Buğday,Makarnalık,Güneydoğu Anadolu,Ekim,11,12,,ÖRNEK VERİ
+Buğday,Makarnalık,Güneydoğu Anadolu,Hasat,5,6,,ÖRNEK VERİ
+Arpa,,Güneydoğu Anadolu,Ekim,11,12,,ÖRNEK VERİ
+Arpa,,Güneydoğu Anadolu,Hasat,5,6,,ÖRNEK VERİ
+Mercimek,Kırmızı,Güneydoğu Anadolu,Ekim,11,12,,ÖRNEK VERİ
+Mercimek,Kırmızı,Güneydoğu Anadolu,Hasat,5,6,,ÖRNEK VERİ
+Nohut,,Güneydoğu Anadolu,Ekim,2,3,,ÖRNEK VERİ
+Nohut,,Güneydoğu Anadolu,Hasat,6,6,,ÖRNEK VERİ
+Pamuk,,Güneydoğu Anadolu,Ekim,4,5,,ÖRNEK VERİ
+Pamuk,,Güneydoğu Anadolu,Hasat,9,11,,ÖRNEK VERİ
+Mısır,İkinci ürün,Güneydoğu Anadolu,Ekim,6,6,Buğday hasadından sonra,ÖRNEK VERİ
+Mısır,İkinci ürün,Güneydoğu Anadolu,Hasat,10,11,,ÖRNEK VERİ
+Biber,İsot,Güneydoğu Anadolu,Fide dikimi,5,5,,ÖRNEK VERİ
+Biber,İsot,Güneydoğu Anadolu,Hasat,8,10,,ÖRNEK VERİ
+Karpuz,,Güneydoğu Anadolu,Ekim,4,5,,ÖRNEK VERİ
+Karpuz,,Güneydoğu Anadolu,Hasat,7,8,,ÖRNEK VERİ
+Antep fıstığı,,Güneydoğu Anadolu,Hasat,8,9,,ÖRNEK VERİ
+Üzüm,,Güneydoğu Anadolu,Hasat,8,10,,ÖRNEK VERİ

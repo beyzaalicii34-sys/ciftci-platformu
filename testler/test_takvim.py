@@ -104,3 +104,11 @@ def test_gercek_takvim_dosyasi_hatasiz():
     """Depodaki veri/takvim.csv'nin bütün satırları okunabilmeli."""
     _, hatalar = takvimi_oku()
     assert hatalar == []
+
+
+def test_gercek_takvim_dosyasi_duzgun():
+    """veri/takvim.csv: hatalı satır yok, her bölgede içerik var, aynı iş iki kez yazılmamış."""
+    tablo, hatalar = takvimi_oku(takvim.TAKVIM_DOSYASI)
+    assert hatalar == []
+    assert set(tablo["bolge"]) == set(takvim.BOLGELER)
+    assert not tablo.duplicated(["urun", "tur", "bolge", "islem"]).any()
