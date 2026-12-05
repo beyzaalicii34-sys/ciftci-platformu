@@ -61,7 +61,7 @@ def tarla_isleri(bolge: str, ay: int) -> tuple[list[str], bool]:
 
 
 simdi = datetime.now(TURKIYE)
-ust_bant("Çiftçi Asistanı", "Hava, takvim ve bitki sağlığı · ücretsiz", geri=False)
+ust_bant("Tarım Cebimde", "Hava, takvim ve bitki sağlığı · ücretsiz", geri=False)
 st.markdown(f"### {selam(simdi.hour)}")
 st.caption(f"{simdi.day} {AY_ADLARI[simdi.month - 1]} {simdi.year} {GUNLER[simdi.weekday()]}")
 
