@@ -19,7 +19,8 @@ HIZMETLER = [
     # ("etiket", "Hal fiyatları", "Bugün halde fiyat ne?", "sayfalar/hal_fiyatlari.py", None),  # 5 Ara 2026: gizli (uygulama.py ile birlikte açılır)
     ("bulut", "Hava ve don", "Don, aşırı sıcak uyarısı", "sayfalar/hava.py", None),
     ("hesap", "Kâr hesabı", "Masraf, verim, fiyat → kâr", "sayfalar/hesaplayici.py", None),
-    ("takvim", "Ekim takvimi", "Bölgende bu ay ne ekilir?", "sayfalar/takvim.py", None),
+    # 5 Ara 2026: takvim kaynak bekliyor, gizli (uygulama.py ile birlikte açılır)
+    # ("takvim", "Ekim takvimi", "Bölgende bu ay ne ekilir?", "sayfalar/takvim.py", None),
     ("yaprak", "Hastalık rehberi", "Belirti, önlem, uzmana ne zaman", "sayfalar/rehber.py", "Hastalık-zararlı"),
     ("yasak", "Yasaklı ilaç", "İlacım yasaklı mı?", "sayfalar/rehber.py", "Yasaklı ilaç"),
     ("dag", "Arazi kartı", "Tarlam ne kadar eğimli?", "sayfalar/arazi.py", None),
@@ -83,13 +84,11 @@ with st.container(key="hizmetler"):
 
 # --- Bu ay tarlada (takvimden) ---
 bolge = st.session_state.get("secili_bolge", VARSAYILAN_BOLGE)
-bolum_basligi(f"{AY_ADLARI[simdi.month - 1]} ayında tarlada", bolge)
 isler, ornek = tarla_isleri(bolge, simdi.month)
-if isler:
+if isler:  # kaynaklı takvim satırı yoksa bölüm hiç görünmez (5 Ara 2026: takvim kaynak bekliyor)
+    bolum_basligi(f"{AY_ADLARI[simdi.month - 1]} ayında tarlada", bolge)
     satirlar = "".join(f'<div><span class="cp-no">{n}</span><span>{escape(metin)}</span></div>'
                        for n, metin in enumerate(isler[:TARLA_SATIR_SAYISI], start=1))
     st.html(f'<div class="cp-liste">{satirlar}</div>')
     st.caption(("**ÖRNEK VERİ** — uzman kontrolünden geçmedi. " if ornek else "")
                + "Bölgeyi Takvim sayfasında değiştirebilirsiniz.")
-else:
-    st.caption("Bu ay için takvimde kayıt yok.")

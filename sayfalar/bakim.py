@@ -44,14 +44,12 @@ if bolge:
         satirlar = tablo.loc[tablo["bolge"].eq(bolge) & tablo["urun"].map(anahtar).eq(anahtar(urun))]
     except FileNotFoundError:
         satirlar = None
-    with st.container(border=True, key="bakim_takvim"):
-        st.markdown(f":material/calendar_month: **{bolge} bölgesinde takvim**")
-        if satirlar is not None and not satirlar.empty:
+    if satirlar is not None and not satirlar.empty:  # kaynaklı kayıt yoksa kutu hiç görünmez
+        with st.container(border=True, key="bakim_takvim"):
+            st.markdown(f":material/calendar_month: **{bolge} bölgesinde takvim**")
             for s in satirlar.to_dict("records"):
                 st.markdown(f"- {takvim.satir_adi(s)} · {s['islem']}: "
                             f"**{takvim.donem_metni(s['baslangic_ay'], s['bitis_ay'])}**")
-        else:
-            st.caption("Bu ürün için bu bölgede takvim kaydı yok.")
 
 for sira, baslik in enumerate(bakim.BOLUMLER):
     metin = rehber["bolumler"].get(baslik)

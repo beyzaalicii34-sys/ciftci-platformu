@@ -31,7 +31,7 @@ SAYFALAR = [
     ("sayfalar/ana_sayfa.py", "Ana sayfa", ":material/home:", True),
     # ("sayfalar/hal_fiyatlari.py", "Fiyat", ":material/sell:", True),  # 5 Ara 2026: sahip kararıyla gizli (81 il verisi yok); açmak için # silinir
     ("sayfalar/hava.py", "Hava", ":material/partly_cloudy_day:", True),
-    ("sayfalar/takvim.py", "Takvim", ":material/calendar_month:", True),
+    # ("sayfalar/takvim.py", "Takvim", ":material/calendar_month:", True),  # 5 Ara 2026: takvim kaynak bekliyor, gizli; açmak için # silinir
     ("sayfalar/rehber.py", "Rehber", ":material/menu_book:", True),
     ("sayfalar/hesaplayici.py", "Kâr", ":material/calculate:", False),
     ("sayfalar/arazi.py", "Arazi", ":material/landscape:", False),
