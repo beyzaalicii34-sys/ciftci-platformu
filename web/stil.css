@@ -1,0 +1,21 @@
+/* Sitenin görünüşü: telefona göre, büyük yazı ve dokunma alanları. Renkler eski siteyle aynı. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Roboto, sans-serif; font-size: 18px; line-height: 1.55;
+       color: #202420; background: #EEF0EE; }
+header { background: #1F5130; padding: 14px 16px; }
+.logo { color: #fff; font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+main { max-width: 720px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.5rem; line-height: 1.25; color: #1F5130; }
+h3 { font-size: 1.05rem; margin: 18px 0 6px; color: #1F5130; }
+a { color: #1F5130; }
+.not { background: #FBF1DE; color: #6E4A12; padding: 10px 12px; border-radius: 6px; font-size: 0.95rem; }
+.kartlar { list-style: none; padding: 0; display: grid; gap: 10px; }
+.kart { display: block; background: #fff; border: 1px solid #DEDED8; border-radius: 8px; padding: 16px;
+        font-size: 1.15rem; font-weight: 600; text-decoration: none; }
+.kart span { display: block; font-size: 0.9rem; font-weight: 400; color: #555; }
+.kayit { background: #fff; border: 1px solid #DEDED8; border-radius: 8px; margin: 10px 0; padding: 0 14px; }
+.kayit summary { cursor: pointer; padding: 14px 0; font-size: 1.1rem; font-weight: 600; }
+.kayit .tur { display: block; font-size: 0.85rem; font-weight: 400; color: #555; }
+.kaynak { font-size: 0.85rem; color: #555; word-break: break-word; border-top: 1px solid #DEDED8; padding-top: 8px; }
+footer { max-width: 720px; margin: 24px auto; padding: 0 16px; font-size: 0.85rem; color: #555; }
+@media (min-width: 560px) { .kartlar { grid-template-columns: 1fr 1fr; } }

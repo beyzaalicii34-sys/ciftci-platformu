@@ -1,0 +1,28 @@
+"""Düz HTML site üreticisinin testleri."""
+
+from web import uret
+
+
+def test_md_html_liste_ve_kacis():
+    sonuc = uret.md_html("Giriş <b>\n- bir\n- iki")
+    assert "&lt;b&gt;" in sonuc and "<ul><li>bir</li><li>iki</li></ul>" in sonuc
+
+
+def test_baglanti_ve_kalin():
+    sonuc = uret.satir_ici("**dikkat** https://ornek.gov.tr/a.pdf")
+    assert "<strong>dikkat</strong>" in sonuc and 'href="https://ornek.gov.tr/a.pdf"' in sonuc
+
+
+def test_kaynaksiz_ve_dozlu_kayit_yayimlanmaz():
+    kaynakli = {"kaynak": "T.C. Tarım ve Orman Bakanlığı https://x", "bolumler": {"Belirtiler": "leke"}}
+    dozlu = {"kaynak": "T.C. Tarım ve Orman Bakanlığı https://x", "bolumler": {"Belirtiler": "50 ml/da uygula"}}
+    ornek = {"kaynak": "ÖRNEK VERİ", "bolumler": {"Belirtiler": "leke"}}
+    assert uret.yayimlanacak_kayitlar([kaynakli, dozlu, ornek]) == [kaynakli]
+
+
+def test_site_uretilir(tmp_path):
+    liste = uret.uret(tmp_path)
+    assert (tmp_path / "index.html").exists() and (tmp_path / "rehber" / "index.html").exists()
+    assert liste and all((tmp_path / "rehber" / dosya).exists() for _, dosya, _ in liste)
+    ana = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert '<html lang="tr">' in ana and 'name="viewport"' in ana

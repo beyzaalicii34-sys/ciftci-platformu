@@ -26,3 +26,6 @@ desktop.ini
 
 # Claude'un kişisel ayarları
 .claude/settings.local.json
+
+# Üretilen düz HTML site (her seferinde yeniden üretilir)
+web/cikti/
