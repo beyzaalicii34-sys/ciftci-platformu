@@ -9,10 +9,10 @@ from sayfalar.ana_sayfa import selam
 PROJE_KOKU = Path(__file__).resolve().parent.parent
 
 # Arayüz değişse de kaybolmaması gereken özellikler (sayfa bağlantısının yazısı)
-OZELLIKLER = {"Hal fiyatları", "Hava ve don", "Kâr hesabı", "Ekim takvimi", "Hastalık rehberi", "Yasaklı ilaç",
+OZELLIKLER = {"Hava ve don", "Kâr hesabı", "Ekim takvimi", "Hastalık rehberi", "Yasaklı ilaç",
               "Arazi kartı", "Yakın bayiler", "Bakım rehberi",
               "Teşhise başla"}  # Çiftçi sohbeti 5 Ara 2026 sahip kararıyla gizli
-ALT_MENU = ["Ana sayfa", "Fiyat", "Hava", "Takvim", "Rehber"]
+ALT_MENU = ["Ana sayfa", "Hava", "Takvim", "Rehber"]
 
 
 def _ac() -> AppTest:
@@ -23,7 +23,7 @@ def test_ana_sayfa_aciliyor_tum_ozellikler_yerinde():
     uygulama = _ac()
     assert not uygulama.exception
     yazilar = [str(b.proto.label) for b in uygulama.get("page_link")]
-    assert yazilar[:5] == ALT_MENU
+    assert yazilar[:len(ALT_MENU)] == ALT_MENU  # Hal fiyatları ve Sohbet 5 Ara 2026 sahip kararıyla gizli
     assert OZELLIKLER <= set(yazilar), OZELLIKLER - set(yazilar)
 
 

@@ -29,7 +29,7 @@ veriyi_hazirla()
 # (dosya, başlık, Material simge, alt menüde mi)
 SAYFALAR = [
     ("sayfalar/ana_sayfa.py", "Ana sayfa", ":material/home:", True),
-    ("sayfalar/hal_fiyatlari.py", "Fiyat", ":material/sell:", True),
+    # ("sayfalar/hal_fiyatlari.py", "Fiyat", ":material/sell:", True),  # 5 Ara 2026: sahip kararıyla gizli (81 il verisi yok); açmak için # silinir
     ("sayfalar/hava.py", "Hava", ":material/partly_cloudy_day:", True),
     ("sayfalar/takvim.py", "Takvim", ":material/calendar_month:", True),
     ("sayfalar/rehber.py", "Rehber", ":material/menu_book:", True),

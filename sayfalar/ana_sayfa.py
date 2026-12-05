@@ -16,7 +16,7 @@ TARLA_SATIR_SAYISI = 5
 
 # (simge, başlık, açıklama, sayfa ya da None = yakında, rehberde açılacak bölüm)
 HIZMETLER = [
-    ("etiket", "Hal fiyatları", "Bugün halde fiyat ne?", "sayfalar/hal_fiyatlari.py", None),
+    # ("etiket", "Hal fiyatları", "Bugün halde fiyat ne?", "sayfalar/hal_fiyatlari.py", None),  # 5 Ara 2026: gizli (uygulama.py ile birlikte açılır)
     ("bulut", "Hava ve don", "Don, aşırı sıcak uyarısı", "sayfalar/hava.py", None),
     ("hesap", "Kâr hesabı", "Masraf, verim, fiyat → kâr", "sayfalar/hesaplayici.py", None),
     ("takvim", "Ekim takvimi", "Bölgende bu ay ne ekilir?", "sayfalar/takvim.py", None),
@@ -60,7 +60,7 @@ def tarla_isleri(bolge: str, ay: int) -> tuple[list[str], bool]:
 
 
 simdi = datetime.now(TURKIYE)
-ust_bant("Çiftçi Asistanı", "Fiyat, hava, takvim ve bitki sağlığı · ücretsiz", geri=False)
+ust_bant("Çiftçi Asistanı", "Hava, takvim ve bitki sağlığı · ücretsiz", geri=False)
 st.markdown(f"### {selam(simdi.hour)}")
 st.caption(f"{simdi.day} {AY_ADLARI[simdi.month - 1]} {simdi.year} {GUNLER[simdi.weekday()]}")
 
