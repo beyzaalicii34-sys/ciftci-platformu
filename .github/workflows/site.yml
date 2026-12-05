@@ -1,0 +1,45 @@
+# Düz HTML siteyi (web/uret.py) üretir ve GitHub Pages'te yayımlar. main'e her gönderimde çalışır.
+name: Siteyi yayımla
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}   # GitHub'da "Run workflow" düğmesiyle elle de çalışır
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Testler
+        run: pytest -q testler/test_web_uret.py
+      - name: Sayfaları üret
+        run: python -m web.uret
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/cikti
+  yayimla:
+    needs: uret
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - id: yayin
+        uses: actions/deploy-pages@v4
