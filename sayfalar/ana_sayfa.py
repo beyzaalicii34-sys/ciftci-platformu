@@ -25,7 +25,7 @@ HIZMETLER = [
     ("dag", "Arazi kartı", "Tarlam ne kadar eğimli?", "sayfalar/arazi.py", None),
     ("konum", "Yakın bayiler", "Ziraat bayisi ve fidanlık", "sayfalar/bayiler.py", None),
     ("kitap", "Bakım rehberi", "Sulama, gübre, budama", "sayfalar/bakim.py", None),
-    ("sohbet", "Çiftçi sohbeti", "Sor, cevapla, tecrübe paylaş", "sayfalar/sohbet.py", None),
+    # ("sohbet", "Çiftçi sohbeti", "Sor, cevapla, tecrübe paylaş", "sayfalar/sohbet.py", None),  # 5 Ara 2026: gizli (uygulama.py ile birlikte açılır)
 ]
 
 
