@@ -6,6 +6,7 @@ header { background: #1F5130; padding: 14px 16px; }
 .logo { color: #fff; font-size: 1.25rem; font-weight: 700; text-decoration: none; }
 main { max-width: 720px; margin: 0 auto; padding: 16px; }
 h1 { font-size: 1.5rem; line-height: 1.25; color: #1F5130; }
+h2 { font-size: 1.2rem; margin: 22px 0 6px; color: #1F5130; }
 h3 { font-size: 1.05rem; margin: 18px 0 6px; color: #1F5130; }
 a { color: #1F5130; }
 .not { background: #FBF1DE; color: #6E4A12; padding: 10px 12px; border-radius: 6px; font-size: 0.95rem; }

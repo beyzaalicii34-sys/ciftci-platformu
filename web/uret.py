@@ -9,12 +9,13 @@ import re
 import shutil
 from pathlib import Path
 
-from ortak import rehber
+from ortak import bakim, rehber
 from ortak.veri_okuma import kaynakli_mi
 
 KOK = Path(__file__).resolve().parent
 CIKTI = KOK / "cikti"
 SITE_ADI = "Çiftçi Asistanı"  # geçici ad; yeni ad seçilince yalnızca burası değişir
+SITE_ADRESI = "https://beyzaalicii34-sys.github.io/ciftci-platformu/"  # Google site haritası için
 _BAGLANTI = re.compile(r"(https?://[^\s<>\"')]+)")
 _KALIN = re.compile(r"\*\*(.+?)\*\*")
 
@@ -104,19 +105,51 @@ def rehber_uret(hedef: Path) -> list[tuple[str, str, int]]:
     return liste
 
 
-def rehber_dizini(liste: list[tuple[str, str, int]]) -> str:
-    kartlar = "\n".join(f'<li><a class="kart" href="{d}">{html.escape(u)}<span>{n} kayıt</span></a></li>'
-                        for u, d, n in liste)
-    govde = f'<h1>Hastalık ve zararlı rehberi</h1>\n<p>Ürününüzü seçin.</p>\n<ul class="kartlar">{kartlar}</ul>'
-    return sayfa("Hastalık ve zararlı rehberi", "Ürün ürün hastalık ve zararlılar, belirtileri ve önlemleri.", govde, "../")
+def dizin(baslik: str, aciklama: str, kartlar: list[tuple[str, str, str]]) -> str:
+    """Ürün listesi sayfası; kartlar: (ad, dosya, alt yazı)."""
+    ogeler = "\n".join(f'<li><a class="kart" href="{d}">{html.escape(a)}<span>{html.escape(alt)}</span></a></li>'
+                       for a, d, alt in kartlar)
+    govde = f'<h1>{html.escape(baslik)}</h1>\n<p>Ürününüzü seçin.</p>\n<ul class="kartlar">{ogeler}</ul>'
+    return sayfa(baslik, aciklama, govde, "../")
+
+
+def bakim_sayfasi(bilgi: dict) -> str:
+    urun = bilgi["urun"]
+    bolumler = "".join(f"<h2>{html.escape(ad)}</h2>\n{md_html(m)}" for ad, m in bilgi["bolumler"].items())
+    govde = (f'<p><a href="index.html">← Bütün ürünler</a></p>\n<h1>{html.escape(urun)} yetiştiriciliği</h1>\n'
+             f'{bolumler}\n<p class="kaynak">Kaynak: {satir_ici(bilgi["kaynak"])}</p>')
+    aciklama = f"{urun} yetiştiriciliği: iklim ve toprak, sulama, gübreleme, budama, hasat. Bakanlık kaynaklı."
+    return sayfa(f"{urun} yetiştiriciliği", aciklama, govde, "../")
+
+
+def bakim_uret(hedef: Path) -> list[tuple[str, str]]:
+    """Kaynağı belli, doz içermeyen bakım sayfalarını yazar; (ürün, dosya) listesi döner."""
+    (hedef / "bakim").mkdir(parents=True, exist_ok=True)
+    liste = []
+    for yol in bakim.urun_dosyalari():
+        bilgi = bakim.bakim_oku(yol)
+        dozlu = any(rehber.doz_bul(m) for m in bilgi["bolumler"].values())
+        if kaynakli_mi(bilgi["kaynak"]) and bilgi["bolumler"] and not dozlu:
+            (hedef / "bakim" / f"{yol.stem}.html").write_text(bakim_sayfasi(bilgi), encoding="utf-8")
+            liste.append((bilgi["urun"], f"{yol.stem}.html"))
+    return liste
+
+
+def site_haritasi(yollar: list[str]) -> str:
+    """Google'a sayfaları bildiren sitemap.xml."""
+    ogeler = "".join(f"<url><loc>{html.escape(SITE_ADRESI + y)}</loc></url>" for y in yollar)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{ogeler}</urlset>\n')
 
 
 def ana_sayfa() -> str:
     govde = ("<h1>Çiftçiye ücretsiz bilgi</h1>\n<p>Hastalık ve zararlıları tanıyın, önlemleri öğrenin. "
              "Bütün bilgiler Tarım ve Orman Bakanlığı yayınlarından.</p>\n"
              '<ul class="kartlar"><li><a class="kart" href="rehber/index.html">🍄 Hastalık ve zararlı rehberi'
-             "<span>Ürün seçin, belirtilere bakın</span></a></li></ul>")
-    return sayfa(SITE_ADI, "Çiftçiler için ücretsiz hastalık-zararlı rehberi. Bakanlık kaynaklı bilgiler.", govde)
+             "<span>Ürün seçin, belirtilere bakın</span></a></li>"
+             '<li><a class="kart" href="bakim/index.html">🌱 Bakım rehberi'
+             "<span>Toprak, sulama, gübre, budama, hasat</span></a></li></ul>")
+    return sayfa(SITE_ADI, "Çiftçiler için ücretsiz hastalık-zararlı ve bakım rehberi. Bakanlık kaynaklı bilgiler.", govde)
 
 
 def uret(hedef: Path = CIKTI) -> list[tuple[str, str, int]]:
@@ -126,8 +159,17 @@ def uret(hedef: Path = CIKTI) -> list[tuple[str, str, int]]:
     hedef.mkdir(parents=True)
     shutil.copy(KOK / "stil.css", hedef / "stil.css")
     liste = rehber_uret(hedef)
-    (hedef / "rehber" / "index.html").write_text(rehber_dizini(liste), encoding="utf-8")
+    (hedef / "rehber" / "index.html").write_text(dizin(
+        "Hastalık ve zararlı rehberi", "Ürün ürün hastalık ve zararlılar, belirtileri ve önlemleri.",
+        [(u, d, f"{n} kayıt") for u, d, n in liste]), encoding="utf-8")
+    bakimlar = bakim_uret(hedef)
+    (hedef / "bakim" / "index.html").write_text(dizin(
+        "Bakım rehberi", "Ürün ürün yetiştiricilik: iklim, toprak, sulama, gübreleme, budama, hasat.",
+        [(u, d, "Toprak, sulama, gübre, budama, hasat") for u, d in bakimlar]), encoding="utf-8")
     (hedef / "index.html").write_text(ana_sayfa(), encoding="utf-8")
+    yollar = ["", "rehber/", "bakim/"] + [f"rehber/{d}" for _, d, _ in liste] + [f"bakim/{d}" for _, d in bakimlar]
+    (hedef / "sitemap.xml").write_text(site_haritasi(yollar), encoding="utf-8")
+    (hedef / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_ADRESI}sitemap.xml\n", encoding="utf-8")
     return liste
 
 

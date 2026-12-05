@@ -26,3 +26,11 @@ def test_site_uretilir(tmp_path):
     assert liste and all((tmp_path / "rehber" / dosya).exists() for _, dosya, _ in liste)
     ana = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert '<html lang="tr">' in ana and 'name="viewport"' in ana
+
+
+def test_bakim_ve_site_haritasi(tmp_path):
+    uret.uret(tmp_path)
+    assert (tmp_path / "bakim" / "index.html").exists()
+    harita = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
+    assert uret.SITE_ADRESI + "rehber/" in harita and "bakim/" in harita
+    assert "Sitemap:" in (tmp_path / "robots.txt").read_text(encoding="utf-8")
