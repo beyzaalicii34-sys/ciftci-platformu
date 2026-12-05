@@ -34,7 +34,6 @@
 ### E. Siteyi herkese açmak (5 dk)
 - [ ] Siteyi aç → sağ üst **Share** → "Who can view this app" → **This app is public and searchable** seç.
 - [ ] Gizli (tarayıcının özel penceresi) bir pencereden ya da telefondan, giriş yapmadan site adresini aç. Açılıyorsa herkese açık demektir.
-- [ ] (İsteğe bağlı) Adresi yeni ada uydur: share.streamlit.io → uygulamanın yanındaki ⋮ → **Settings → General → App URL** → `tarimcebimde` → Save. (Eski adres çalışmayabilir — doğrulanmadı.)
 - [ ] Site adresini Claude'a yaz (kayda geçsin).
 
 ## 1. Siteyi açmak (Streamlit Cloud) — ✅ 3 Ara 2026 açıldı (aşağıdaki adımlar kayıt için)

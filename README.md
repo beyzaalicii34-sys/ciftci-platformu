@@ -1,4 +1,4 @@
-# Tarım Cebimde (Çiftçi Platformu)
+# Çiftçi Platformu
 
 Çiftçiler için hal fiyatları paneli ve maliyet–kâr hesaplayıcı (yapım aşamasında).
 

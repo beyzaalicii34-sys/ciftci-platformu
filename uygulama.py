@@ -1,4 +1,4 @@
-"""Tarım Cebimde — giriş dosyası: sayfa ayarları, ortak stil ve alttaki sabit menü.
+"""Çiftçi Asistanı — giriş dosyası: sayfa ayarları, ortak stil ve alttaki sabit menü.
 
 Çalıştırmak için: streamlit run uygulama.py
 """
@@ -8,7 +8,7 @@ import streamlit as st
 from ortak.tasarim import genel_stil
 from ortak.vt_indir import modeli_hazirla, veritabanini_hazirla
 
-st.set_page_config(page_title="Tarım Cebimde", page_icon="🌾", layout="centered")
+st.set_page_config(page_title="Çiftçi Asistanı", page_icon="🌾", layout="centered")
 
 
 @st.cache_data(ttl=3600, show_spinner="Veriler hazırlanıyor…")
