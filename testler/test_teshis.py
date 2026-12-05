@@ -1,5 +1,6 @@
 """ortak/teshis.py, belirti kodları ve Teşhis sayfası testleri."""
 
+import pytest
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -11,6 +12,13 @@ SAYFA = str(Path(__file__).resolve().parent.parent / "sayfalar" / "teshis.py")
 
 def _kayit(ad, kodlar):
     return {"ad": ad, "tur": "Hastalık", "kaynak": "", "belirtiler": kodlar, "bolumler": {}}
+
+
+@pytest.fixture
+def her_kaynak_gecerli(monkeypatch):
+    """Sayfa mekaniğini gerçek veriyle denemek için kaynak kuralını geçici olarak kapatır."""
+    from ortak import veri_okuma
+    monkeypatch.setattr(veri_okuma, "kaynakli_mi", lambda kaynak: True)
 
 
 def test_cok_uyan_once_esitlikte_orani_yuksek_once():
@@ -37,7 +45,7 @@ def test_gercek_kodlarin_hepsi_belirti_listesinde():
     assert sum(bool(k["belirtiler"]) for k in kayitlar) >= 15
 
 
-def test_sayfa_belirti_secip_teshis():
+def test_sayfa_belirti_secip_teshis(her_kaynak_gecerli):
     sayfa = AppTest.from_file(SAYFA, default_timeout=30).run()
     assert not sayfa.exception
     assert sayfa.button[0].disabled  # belirti seçilmeden teşhis yok

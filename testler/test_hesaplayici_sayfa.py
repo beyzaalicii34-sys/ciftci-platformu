@@ -1,4 +1,4 @@
-"""Hesaplayıcı sayfası: açılıyor mu, ÖRNEK VERİ görünüyor mu, sulu/kuru, destekler, senaryolar ve hal fiyatı çalışıyor mu?
+"""Hesaplayıcı sayfası: açılıyor mu, kaynaksız değerler boş mu, sulu/kuru, destekler, senaryolar ve hal fiyatı çalışıyor mu?
 
 Testler gerçek hal veritabanına bağlı değildir: ya veritabanı yok sayılır ya da küçük sahte bir veritabanı kullanılır.
 """
@@ -22,6 +22,13 @@ def hal_verisi_yok(tmp_path, monkeypatch):
     st.cache_data.clear()
 
 
+@pytest.fixture
+def her_kaynak_gecerli(monkeypatch):
+    """Sayfa mekaniğini gerçek veriyle denemek için kaynak kuralını geçici olarak kapatır."""
+    from ortak import veri_okuma
+    monkeypatch.setattr(veri_okuma, "kaynakli_mi", lambda kaynak: True)
+
+
 def sayfayi_ac() -> AppTest:
     return AppTest.from_file(SAYFA, default_timeout=30).run()
 
@@ -35,20 +42,21 @@ def test_sayfa_aciliyor_ve_tek_not_kutusu_var():
     sayfa = sayfayi_ac()
     assert not sayfa.exception
     assert len(sayfa.warning) == 1  # sarı kutu kalabalığı yok: tek not
-    assert "ÖRNEK VERİ" in sayfa.warning[0].value
+    assert "doğrulanmadığı için boş geldi" in sayfa.warning[0].value
 
 
-def test_ornek_degerlerin_etiketinde_ornek_yazar():
+def test_kaynaksiz_degerler_bos_gelir_ve_etiket_uyarir():
     sayfa = sayfayi_ac()
     sayfa.selectbox[0].select("Mısır").run()
-    assert "ÖRNEK" in sayfa.number_input(key="verim_Mısır_sulu").label
-    assert "ÖRNEK" in sayfa.number_input(key="fiyat_Mısır_sulu").label
+    for ad in ("verim_Mısır_sulu", "fiyat_Mısır_sulu"):
+        assert "kendiniz yazın" in sayfa.number_input(key=ad).label
+        assert sayfa.number_input(key=ad).value == 0
 
 
 def test_kaynakli_degerin_etiketinde_ornek_yazmaz():
     sayfa = sayfayi_ac()  # Buğday, kuru: verim TEPGE, fiyat TMO
-    assert "ÖRNEK" not in sayfa.number_input(key="verim_Buğday_kuru").label
-    assert "ÖRNEK" not in sayfa.number_input(key="fiyat_Buğday_kuru").label
+    assert "kendiniz yazın" not in sayfa.number_input(key="verim_Buğday_kuru").label
+    assert "kendiniz yazın" not in sayfa.number_input(key="fiyat_Buğday_kuru").label
 
 
 def test_her_urun_secilebiliyor():
@@ -58,13 +66,12 @@ def test_her_urun_secilebiliyor():
         assert not sayfa.exception, urun
 
 
-def test_sulu_secilince_verim_ve_masraf_degisir():
+def test_sulu_secilince_verim_ve_masraf_degisir(her_kaynak_gecerli):
     sayfa = sayfayi_ac()
     assert sayfa.number_input(key="verim_Buğday_kuru").value == 300
     sayfa.button_group(key="sulama_Buğday").set_value("Sulu").run()
     assert not sayfa.exception
     assert sayfa.number_input(key="verim_Buğday_sulu").value == 550
-    assert "ÖRNEK" in sayfa.number_input(key="verim_Buğday_sulu").label  # sulu verim kaynaksız
     assert any("7.700 TL / dönüm" in m.value for m in sayfa.markdown)   # 6.900 + 800 sulama
 
 
@@ -94,7 +101,7 @@ def test_desteksiz_urunde_tek_basabas_fiyati():
     assert "Destek (kg başına)" not in ozet_metni(sayfa)
 
 
-def test_senaryo_tablosu():
+def test_senaryo_tablosu(her_kaynak_gecerli):
     sayfa = sayfayi_ac()
     ozet = ozet_metni(sayfa)
     for durum in ("Şu anki değerlerle", "Fiyat %20 düşerse", "Verim %20 düşerse", "İkisi birden", "Masraf %20 artarsa"):
@@ -124,7 +131,7 @@ def test_sifir_verimde_cokmez():
     assert any(m.value == "Hesaplanamaz" for m in sayfa.metric)
 
 
-def test_kar_yesil_zarar_kirmizi():
+def test_kar_yesil_zarar_kirmizi(her_kaynak_gecerli):
     sayfa = sayfayi_ac()
     sayfa.number_input(key="fiyat_Buğday_kuru").set_value(0.0).run()
     assert not sayfa.exception

@@ -86,7 +86,7 @@ def test_sayfa(dosya):
     assert not sayfa.exception
     assert sayfa.selectbox[0].value == "Ege"
     assert any("Marul" in m.value for m in sayfa.markdown)          # 'bu ay' kartı (Marul her ay)
-    assert "ÖRNEK VERİ" in sayfa.warning[0].value
+    assert not any("Buğday" in m.value for m in sayfa.markdown)     # kaynaksız (ÖRNEK VERİ) satır gizli
     assert any("Okunamayan satırlar (3)" in e.label for e in sayfa.expander)
 
 
@@ -94,7 +94,7 @@ def test_sayfa_bos_bolge_ve_arama(dosya):
     sayfa = sayfayi_ac()
     sayfa.selectbox[0].select("Karadeniz").run()
     assert not sayfa.exception
-    assert any("henüz ürün yok" in m.value for m in sayfa.markdown)
+    assert any("takvim kaydı henüz yok" in m.value for m in sayfa.markdown)
     sayfa.selectbox[0].select("Ege").run()
     sayfa.text_input[0].input("ıspanak yok").run()
     assert any("Aramaya uyan ürün yok" in m.value for m in sayfa.markdown)

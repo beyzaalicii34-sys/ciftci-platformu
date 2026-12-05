@@ -83,6 +83,13 @@ def _jpg(genislik=60, yukseklik=40) -> bytes:
 SINIFLAR = ["tomato_early_blight", "tomato_healthy", "apple_apple_scab", "tomato_late_blight"]
 
 
+@pytest.fixture
+def her_kaynak_gecerli(monkeypatch):
+    """Sayfa mekaniğini gerçek veriyle denemek için kaynak kuralını geçici olarak kapatır."""
+    from ortak import veri_okuma
+    monkeypatch.setattr(veri_okuma, "kaynakli_mi", lambda kaynak: True)
+
+
 def test_model_yukle_kendini_sinar(tmp_path):
     yapi, agirliklar = foto_teshis.model_yukle(_sahte_model(tmp_path / "m.npz", SINIFLAR))
     assert yapi["siniflar"] == SINIFLAR and "son_w" in agirliklar
@@ -138,7 +145,7 @@ def test_yayinda_degilse_sayfa_yakinda_der():
     assert not sayfa.exception and not sayfa.get("file_uploader")
 
 
-def test_yayindaysa_sayfa_fotograf_yukleme_gosterir(tmp_path, monkeypatch):
+def test_yayindaysa_sayfa_fotograf_yukleme_gosterir(tmp_path, monkeypatch, her_kaynak_gecerli):
     model = _sahte_model(tmp_path / "m.npz", SINIFLAR)
     monkeypatch.setattr(foto_teshis, "YAYINDA", True)
     monkeypatch.setattr(foto_teshis, "MODEL_DOSYASI", model)

@@ -1,6 +1,6 @@
 """Ekim–hasat takvimi: bölge seç → bu ay yapılacak işler ve yıllık takvim ızgarası.
 
-İçerik: veri/takvim.csv (proje sahibi yazar). Kaynağı olmayan satırlar 'ÖRNEK VERİ' olarak işaretlenir.
+İçerik: veri/takvim.csv. Kaynağı yazılmamış (ÖRNEK VERİ) satırlar gösterilmez.
 """
 
 from datetime import date
@@ -9,7 +9,7 @@ import streamlit as st
 
 from ortak import takvim
 from ortak.tasarim import ust_bant
-from ortak.veri_okuma import ORNEK_VERI
+from ortak.veri_okuma import kaynakli_mi
 
 BASLANGIC_BOLGESI = "Ege"
 
@@ -20,6 +20,7 @@ try:
 except FileNotFoundError:
     st.info("Takvim içeriği henüz hazırlanmadı (veri/takvim.csv).")
     st.stop()
+tablo = tablo.loc[tablo["kaynak"].map(kaynakli_mi)]
 
 simdiki_ay = date.today().month
 
@@ -49,14 +50,12 @@ with st.container(border=True):
 st.caption("Yıllık takvim")
 with st.container(border=True):
     if bolge_tablosu.empty:
-        st.markdown(f"{bolge} için takvimde henüz ürün yok." if not arama.strip() else "Aramaya uyan ürün yok.")
+        st.markdown(f"{bolge} için kaynağı doğrulanmış takvim kaydı henüz yok." if not arama.strip()
+                    else "Aramaya uyan ürün yok.")
     else:
         st.html(takvim.izgara_html(bolge_tablosu, simdiki_ay))
 
 # --- Not, okunamayan satırlar, kaynak ---
-if (bolge_tablosu["kaynak"] == ORNEK_VERI).any():
-    st.warning(f"**{ORNEK_VERI}:** Bu bölgedeki takvim satırlarının bazıları örnektir, gerçek değil; "
-               "proje sahibi tarafından kontrol edilecek.")
 if hatalar:
     with st.expander(f"Okunamayan satırlar ({len(hatalar)})"):
         for hata in hatalar:

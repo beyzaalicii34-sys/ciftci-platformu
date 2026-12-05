@@ -8,6 +8,15 @@ VERI_KLASORU = Path(__file__).resolve().parent.parent / "veri"
 ORNEK_VERI = "ÖRNEK VERİ"
 
 
+def kaynakli_mi(kaynak) -> bool:
+    """Bilginin kaynağı yazılmış mı? Boş, '[...]' şablonu ya da ÖRNEK VERİ ise hayır.
+
+    Sahip kararı (5 Ara 2026): kaynağı olmayan bilgi sitede gösterilmez; dosyada durur, kaynak bulununca açılır.
+    """
+    metin = kaynak.strip() if isinstance(kaynak, str) else ""
+    return bool(metin) and not metin.startswith(ORNEK_VERI) and not metin.startswith("[")
+
+
 def urunleri_oku() -> pd.DataFrame:
     """Ürün başına varsayılan verim, satış fiyatı ve kaynakları."""
     return pd.read_csv(VERI_KLASORU / "urunler.csv", encoding="utf-8")

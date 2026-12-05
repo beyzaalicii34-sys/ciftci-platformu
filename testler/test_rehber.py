@@ -28,9 +28,15 @@ bu metin hiçbir bölüme girmemeli
 
 ## Beyaz sinek
 - tur: Zararlı (böcek)
+- kaynak: Ders notu
 
 ### Biyolojik mücadele
 Doğal düşmanlar 50 ml/da uygulanır.
+"""
+TASLAK = """
+## Taslak kayıt
+- tür: Hastalık
+- kaynak: ÖRNEK VERİ — taslak
 """
 
 
@@ -127,3 +133,10 @@ def test_adresle_yasakli_bolumu_acilir():
     sayfa.run()
     assert not sayfa.exception
     assert sayfa.session_state["rehber_bolum"] == "Yasaklı ilaç"
+
+
+def test_kaynaksiz_kayit_sayfada_gorunmez(klasor):
+    (klasor / "domates.md").write_text(ORNEK + TASLAK, encoding="utf-8")
+    sayfa = sayfayi_ac()
+    assert any("Mildiyö" in e.label for e in sayfa.expander)
+    assert not any("Taslak kayıt" in e.label for e in sayfa.expander)

@@ -1,5 +1,6 @@
 """ortak/bakim.py, veri/bakim/*.md, veri/il_bolge.csv ve Bakım rehberi sayfası testleri."""
 
+import pytest
 from pathlib import Path
 
 import pandas as pd
@@ -9,6 +10,13 @@ from ortak import bakim, takvim
 from ortak.rehber import doz_bul
 
 SAYFA = str(Path(__file__).resolve().parent.parent / "sayfalar" / "bakim.py")
+
+
+@pytest.fixture
+def her_kaynak_gecerli(monkeypatch):
+    """Sayfa mekaniğini gerçek veriyle denemek için kaynak kuralını geçici olarak kapatır."""
+    from ortak import veri_okuma
+    monkeypatch.setattr(veri_okuma, "kaynakli_mi", lambda kaynak: True)
 
 
 def test_dosya_okunur_bilinmeyen_baslik_hata(tmp_path):
@@ -40,7 +48,7 @@ def test_81_il_bolgeye_eslenir_ve_konumlarla_ayni_yazim():
     assert set(il_bolge) == konum_illeri
 
 
-def test_sayfa_il_secince_bolge_takvimi_gorunur():
+def test_sayfa_il_secince_bolge_takvimi_gorunur(her_kaynak_gecerli):
     sayfa = AppTest.from_file(SAYFA, default_timeout=30).run()
     assert not sayfa.exception
     sayfa.selectbox[0].select("Fındık").run()
@@ -49,4 +57,13 @@ def test_sayfa_il_secince_bolge_takvimi_gorunur():
     yazilar = " ".join(m.value for m in sayfa.markdown)
     assert "Karadeniz bölgesinde takvim" in yazilar
     assert "Ağustos–Eylül" in yazilar
-    assert "ÖRNEK VERİ" in sayfa.warning[0].value
+    assert not sayfa.info  # kaynaklıysa "doğrulanıyor" notu çıkmaz
+
+
+def test_kaynaksiz_bakim_metni_gosterilmez(monkeypatch):
+    from ortak import veri_okuma
+    monkeypatch.setattr(veri_okuma, "kaynakli_mi", lambda kaynak: False)
+    sayfa = AppTest.from_file(SAYFA, default_timeout=30).run()
+    assert not sayfa.exception
+    assert "doğrulanıyor" in sayfa.info[0].value
+    assert not any(k.key and str(k.key).startswith("bakim_") and k.key != "bakim_takvim" for k in sayfa.get("flex_container"))

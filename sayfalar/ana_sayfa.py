@@ -6,7 +6,7 @@ from html import escape
 import streamlit as st
 
 from ortak import takvim
-from ortak.veri_okuma import ORNEK_VERI
+from ortak.veri_okuma import kaynakli_mi
 from ortak.tasarim import AY_ADLARI, bolum_basligi, rozet, simge, ust_bant
 
 TURKIYE = timezone(timedelta(hours=3))  # Türkiye 2016'dan beri yaz-kış saati uygulamıyor; sunucu UTC olabilir
@@ -45,17 +45,18 @@ def hizmet_karti_html(simge_adi: str, baslik: str, aciklama: str, yakinda: bool)
 
 
 def tarla_isleri(bolge: str, ay: int) -> tuple[list[str], bool]:
-    """Takvimden 'Ekim: Buğday (Kışlık), Arpa' biçiminde, işlem başına bir satır + içinde ÖRNEK VERİ var mı."""
+    """Takvimden 'Ekim: Buğday (Kışlık), Arpa' biçiminde, işlem başına bir satır (yalnız kaynaklı satırlar)."""
     try:
         tablo, _ = takvim.takvimi_oku()
     except FileNotFoundError:
         return [], False
+    tablo = tablo.loc[tablo["kaynak"].map(kaynakli_mi)]
     isler = takvim.bu_ay_isleri(tablo, bolge, ay)
     satirlar = []
     for islem in dict.fromkeys(i["islem"] for i in isler):
         urunler = ", ".join(takvim.satir_adi(i) for i in isler if i["islem"] == islem)
         satirlar.append(f"{islem}: {urunler}")
-    return satirlar, any(i["kaynak"] == ORNEK_VERI for i in isler)
+    return satirlar, False
 
 
 simdi = datetime.now(TURKIYE)

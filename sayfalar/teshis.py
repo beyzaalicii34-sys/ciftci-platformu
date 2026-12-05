@@ -10,7 +10,7 @@ import streamlit as st
 from ortak import foto_teshis, rehber, teshis
 from ortak.tasarim import bolum_basligi, rozet, ust_bant
 from ortak.urun_adlari import anahtar
-from ortak.veri_okuma import ORNEK_VERI
+from ortak.veri_okuma import ORNEK_VERI, kaynakli_mi
 
 GOSTERILEN_BOLUMLER = ["Belirtiler", "Kültürel önlemler", "Biyolojik mücadele", "Ne zaman uzmana gidilmeli"]
 
@@ -59,7 +59,7 @@ adlar = dict(zip(katalog["kod"], katalog["ad"]))
 # Yalnız belirti kodu yazılmış kayıtları olan ürünler
 urunler = {}
 for urun_adi, yol in rehber.urun_dosyalari().items():
-    kayitlar = [k for k in rehber.rehberi_oku(yol)[1] if k["belirtiler"]]
+    kayitlar = [k for k in rehber.rehberi_oku(yol)[1] if k["belirtiler"] and kaynakli_mi(k["kaynak"])]
     if kayitlar:
         urunler[urun_adi] = kayitlar
 if not urunler:

@@ -6,7 +6,7 @@ from ortak import bakim, takvim
 from ortak.rehber import doz_bul
 from ortak.tasarim import bolum_basligi, ust_bant
 from ortak.urun_adlari import anahtar
-from ortak.veri_okuma import ORNEK_VERI
+from ortak.veri_okuma import kaynakli_mi
 
 SECILMEDI = "Seçilmedi"
 
@@ -31,15 +31,16 @@ rehber = rehberler[urun]
 bolge = il_bolge.get(il)
 bolum_basligi(urun, il if bolge else "")
 
-ornek = rehber["kaynak"].startswith(ORNEK_VERI)
-if ornek:
-    st.warning(f"**{ORNEK_VERI}:** Bu metin taslaktır, uzman kontrolünden geçmedi. Kendi koşullarınız için "
-               "ziraat mühendisine danışın.")
+kaynakli = kaynakli_mi(rehber["kaynak"])
+if not kaynakli:
+    st.info("Bu ürünün bakım bilgisi resmî kaynaktan doğrulanıyor; doğrulanınca burada yayımlanacak. "
+            "Bu arada il/ilçe tarım müdürlüğünüze danışabilirsiniz.")
 
 # --- İlin bölgesine göre ekim/hasat ayları (takvimden) ---
 if bolge:
     try:
         tablo, _ = takvim.takvimi_oku()
+        tablo = tablo.loc[tablo["kaynak"].map(kaynakli_mi)]
         satirlar = tablo.loc[tablo["bolge"].eq(bolge) & tablo["urun"].map(anahtar).eq(anahtar(urun))]
     except FileNotFoundError:
         satirlar = None
@@ -54,7 +55,7 @@ if bolge:
 
 for sira, baslik in enumerate(bakim.BOLUMLER):
     metin = rehber["bolumler"].get(baslik)
-    if not metin:
+    if not metin or not kaynakli:
         continue
     with st.container(border=True, key=f"bakim_{sira}"):
         st.markdown(f"{bakim.SIMGELER[baslik]} **{baslik}**")

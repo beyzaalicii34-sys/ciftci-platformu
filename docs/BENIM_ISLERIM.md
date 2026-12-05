@@ -5,7 +5,7 @@
 ## ⭐ HAFTA SONU (5–6 Aralık 2026) — sırayla
 
 ### A. Siteyi güncelle (10 dk)
-- [ ] VS Code'da Claude sohbetine `! git push origin main` yaz. (Bilgisayarda bekleyen bütün kayıtlar GitHub'a gider.)
+- [x] ✅ 4 Ara 2026 — Claude push etti (`405681d`). (Bilgisayarda bekleyen bütün kayıtlar GitHub'a gider.)
 - [ ] 2 dk bekle → sitede sağ alt **Manage app → ⋮ → Reboot app**. (Teşhis sayfasındaki KeyError hatası bununla gitmeli.)
 - [ ] Telefondan siteye gir: ana sayfa kartlarına tıkla, sayfalar açılıyor mu? Simgeler düzgün mü (yazı değil)?
 

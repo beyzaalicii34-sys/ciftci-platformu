@@ -15,9 +15,9 @@ from ortak.hesaplama import (
     basabas_fiyati, basabas_piyasa_fiyati, basabas_verimi, gelir, iscilik_dekar, kar, senaryolar, toplam_maliyet,
 )
 from ortak.tasarim import ANA_YESIL, isaretli_tl, ozet_satirlari, tl, ust_bant
-from ortak.veri_okuma import ORNEK_VERI, maliyetleri_oku, urunleri_oku, yevmiyeleri_oku
+from ortak.veri_okuma import kaynakli_mi, maliyetleri_oku, urunleri_oku, yevmiyeleri_oku
 
-ORNEK_ETIKETI = " · ÖRNEK"
+ORNEK_ETIKETI = " · kendiniz yazın"
 HAL_KAYNAGI = "izmir_bb"
 
 
@@ -118,10 +118,13 @@ with st.container(border=True):
 urun_bilgisi = next(s for s in urunler.to_dict("records") if s["urun"] == urun and s["sulama"] == sulama)
 anahtar = f"{urun}_{sulama}"  # kutular ürün ve sulama değişince kendi varsayılanlarıyla yeniden dolsun
 maliyet_tablosu = maliyetleri_oku(urun, sulama)
-maliyet_kaynaklari = maliyet_tablosu["kaynak"].unique().tolist()
-maliyet_ornek = ORNEK_VERI in maliyet_kaynaklari
-verim_ornek = urun_bilgisi["verim_kaynagi"] == ORNEK_VERI
-fiyat_ornek = urun_bilgisi["fiyat_kaynagi"] == ORNEK_VERI
+# Kaynağı olmayan hazır değerler gösterilmez (0 gelir); çiftçi kendi rakamını yazar.
+maliyet_kaynakli = maliyet_tablosu["kaynak"].map(kaynakli_mi)
+maliyet_tablosu.loc[~maliyet_kaynakli, "tutar_tl_dekar"] = 0
+maliyet_kaynaklari = maliyet_tablosu.loc[maliyet_kaynakli, "kaynak"].unique().tolist()
+maliyet_ornek = not maliyet_kaynakli.all()
+verim_ornek = not kaynakli_mi(urun_bilgisi["verim_kaynagi"])
+fiyat_ornek = not kaynakli_mi(urun_bilgisi["fiyat_kaynagi"])
 
 # --- 2 · Masraflar ---
 with st.container(border=True):
@@ -153,12 +156,12 @@ with st.container(border=True):
     sol, sag = st.columns(2)
     verim = sol.number_input(
         etiket("Verim (kg/da)", verim_ornek), min_value=0.0, step=10.0,
-        value=float(urun_bilgisi["verim_kg_dekar"]), key=f"verim_{anahtar}",
+        value=0.0 if verim_ornek else float(urun_bilgisi["verim_kg_dekar"]), key=f"verim_{anahtar}",
     )
     fiyat_anahtari = f"fiyat_{anahtar}"
     fiyat = sag.number_input(
         etiket("Fiyat (TL/kg)", fiyat_ornek), min_value=0.0, step=0.5,
-        value=float(urun_bilgisi["satis_fiyati_tl_kg"]), key=fiyat_anahtari,
+        value=0.0 if fiyat_ornek else float(urun_bilgisi["satis_fiyati_tl_kg"]), key=fiyat_anahtari,
     )
 
     # Hal fiyatından al: yalnız halde işlem gören ürünlerde ve hal verisi indirilmişse.
@@ -267,8 +270,8 @@ ornek_olanlar = [ad for ad, ornek in [
 not_satirlari = []
 if ornek_olanlar:
     not_satirlari.append(
-        f"**{ORNEK_VERI}:** {sulama} {urun.lower()} için hazır gelen {', '.join(ornek_olanlar)} örnektir, "
-        "gerçek değil. Kendi değerlerinizi yazın."
+        f"{sulama.capitalize()} {urun.lower()} için {', '.join(ornek_olanlar)} henüz resmî kaynaktan "
+        "doğrulanmadığı için boş geldi. Kendi değerlerinizi yazın."
     )
 if dolu_mu(urun_bilgisi["not"]):
     not_satirlari.append(str(urun_bilgisi["not"]))
@@ -278,9 +281,9 @@ if not_satirlari:
 # --- Kaynaklar ---
 kaynak_satirlari = [
     f"**Kaynaklar ({int(urun_bilgisi['yil'])}):**",
-    f"Satış fiyatı: {kaynak_baglantisi(str(urun_bilgisi['fiyat_kaynagi']))}",
-    f"Verim: {kaynak_baglantisi(str(urun_bilgisi['verim_kaynagi']))}",
-    f"Masraflar: {', '.join(maliyet_kaynaklari)}",
+    f"Satış fiyatı: {'—' if fiyat_ornek else kaynak_baglantisi(str(urun_bilgisi['fiyat_kaynagi']))}",
+    f"Verim: {'—' if verim_ornek else kaynak_baglantisi(str(urun_bilgisi['verim_kaynagi']))}",
+    f"Masraflar: {', '.join(maliyet_kaynaklari) or '—'}",
 ]
 if dolu_mu(urun_bilgisi["destek_kaynagi"]):
     kaynak_satirlari.append(f"TMO desteği: {kaynak_baglantisi(str(urun_bilgisi['destek_kaynagi']))}")

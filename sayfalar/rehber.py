@@ -7,6 +7,7 @@ import streamlit as st
 
 from ortak import rehber, yasakli_aktif
 from ortak.tasarim import ust_bant
+from ortak.veri_okuma import kaynakli_mi
 
 
 
@@ -59,6 +60,7 @@ with st.container(border=True):
     arama = st.text_input("Hastalık / zararlı ara", placeholder="ör. mildiyö")
 
 _, kayitlar, hatalar = rehber.rehberi_oku(dosyalar[urun])
+kayitlar = [k for k in kayitlar if kaynakli_mi(k["kaynak"])]  # kaynaksız kayıt gösterilmez
 if arama.strip():
     aranan = arama.strip().lower()
     kayitlar = [k for k in kayitlar if aranan in k["ad"].lower() or aranan in k["tur"].lower()]
@@ -66,7 +68,7 @@ if arama.strip():
 st.warning(rehber.ILAC_UYARISI)
 
 if not kayitlar:
-    st.markdown("Aramaya uyan kayıt yok." if arama.strip() else f"{urun} için henüz kayıt yok.")
+    st.markdown("Aramaya uyan kayıt yok." if arama.strip() else f"{urun} için kaynağı doğrulanmış kayıt henüz yok.")
 
 for kayit in kayitlar:
     simge = rehber.tur_simgesi(kayit["tur"])
