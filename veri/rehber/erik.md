@@ -361,7 +361,7 @@ Erginler 2–5 mm, saçaklı kanatlı küçük kelebeklerdir. Larvalar yaprağı
 Kaynakta biyolojik mücadele yöntemi verilmemiştir.
 
 ### Ne zaman uzmana gidilmeli
-Nisan ortasından itibaren en az 5 ağaçtan 20'şer yaprakta canlı larva sayılır; yaprak başına ortalama 4 ya da fazla larva varsa ve parazitlenme düşükse ilaçlama yapılır. Son ilaçlama ile hasat arası en az 25 gün olmalıdır. İlaç ve dozunu il/ilçe tarım müdürlüğü ya da reçete yazma yetkisi olan kişi belirler.
+Nisan ortasından itibaren en az 5 ağaçtan 20'şer yaprakta canlı larva sayılır; yaprak başına ortalama 4 ya da fazla larva varsa ve parazitlenme düşükse ilaçlama yapılır. İlaç ve dozunu il/ilçe tarım müdürlüğü ya da reçete yazma yetkisi olan kişi belirler.
 
 ## Ağaç sarıkurdu
 - tür: Zararlı (böcek)
