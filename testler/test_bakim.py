@@ -36,7 +36,8 @@ def test_gercek_dosyalar_eksiksiz_ve_dozsuz():
         sonuc = bakim.bakim_oku(yol)
         assert sonuc["hatalar"] == [], yol.name
         assert sonuc["kaynak"], yol.name
-        assert set(sonuc["bolumler"]) == set(bakim.BOLUMLER), yol.name
+        # kaynakta anlatılmayan bölüm uydurulmaz, boş kalır (sitede görünmez); en az 3 bölüm dolu olmalı
+        assert set(sonuc["bolumler"]) <= set(bakim.BOLUMLER) and len(sonuc["bolumler"]) >= 3, yol.name
         assert not doz_bul(" ".join(sonuc["bolumler"].values())), yol.name
 
 
