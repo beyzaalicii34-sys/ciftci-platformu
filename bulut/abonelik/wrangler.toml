@@ -1,0 +1,8 @@
+# Cloudflare Worker ayarı (abonelik deposu). Kurulum: bulut/abonelik/KURULUM.md
+name = "ciftci-abonelik"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "ABONELER"
+id = "8293f117d24b4ee086840233ff60c47b"  # abone deposunun kimliği (gizli değil)

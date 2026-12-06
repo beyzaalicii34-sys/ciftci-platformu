@@ -5,17 +5,18 @@ Yalnızca kaynağı belli kayıtlar yayımlanır; doz gibi görünen ifade içer
 """
 
 import html
+import json
 import re
 import shutil
 from pathlib import Path
 
-from ortak import bakim, rehber
+from ortak import anlik_bildirim, bakim, hava, rehber
 from ortak.veri_okuma import kaynakli_mi
 
 KOK = Path(__file__).resolve().parent
 CIKTI = KOK / "cikti"
 SITE_ADI = "Çiftçi Asistanı"  # geçici ad; yeni ad seçilince yalnızca burası değişir
-SITE_ADRESI = "https://beyzaalicii34-sys.github.io/ciftci-platformu/"  # Google site haritası için
+SITE_ADRESI = anlik_bildirim.SITE_ADRESI  # Google site haritası için
 _BAGLANTI = re.compile(r"(https?://[^\s<>\"')]+)")
 _KALIN = re.compile(r"\*\*(.+?)\*\*")
 
@@ -54,6 +55,8 @@ def sayfa(baslik: str, aciklama: str, govde: str, kok_yolu: str = "") -> str:
 <title>{html.escape(tam_baslik)}</title>
 <meta name="description" content="{html.escape(aciklama)}">
 <link rel="stylesheet" href="{kok_yolu}stil.css">
+<link rel="manifest" href="{kok_yolu}manifest.webmanifest">
+<meta name="theme-color" content="#1F5130">
 </head>
 <body>
 <header><a class="logo" href="{kok_yolu}index.html">🌾 {html.escape(SITE_ADI)}</a></header>
@@ -148,8 +151,52 @@ def ana_sayfa() -> str:
              '<ul class="kartlar"><li><a class="kart" href="rehber/index.html">🍄 Hastalık ve zararlı rehberi'
              "<span>Ürün seçin, belirtilere bakın</span></a></li>"
              '<li><a class="kart" href="bakim/index.html">🌱 Bakım rehberi'
-             "<span>Toprak, sulama, gübre, budama, hasat</span></a></li></ul>")
+             "<span>Toprak, sulama, gübre, budama, hasat</span></a></li>"
+             '<li><a class="kart" href="bildirim/index.html">🔔 Telefona uyarı alın'
+             "<span>Don, zirai uyarı ve duyurular sabah telefonunuza gelsin</span></a></li></ul>")
     return sayfa(SITE_ADI, "Çiftçiler için ücretsiz hastalık-zararlı ve bakım rehberi. Bakanlık kaynaklı bilgiler.", govde)
+
+
+def bildirim_sayfasi() -> str:
+    """İl/ilçe seçip telefona bildirim açma sayfası (düğmeler bildirim.js ile çalışır)."""
+    govde = f"""<h1>Telefona uyarı alın</h1>
+<p>İlinizi ve ilçenizi seçin. Her sabah, söylenecek bir şey varsa telefonunuza kısa bir bildirim gelir:
+don ve sıcak uyarısı, tarım müdürlüğünün zirai uyarıları (ilaçlama/gübreleme için uygun zamanla), duyurular.</p>
+<div id="bildirim" data-vapid="{html.escape(anlik_bildirim.VAPID_ACIK_ANAHTAR)}" data-adres="{html.escape(anlik_bildirim.ABONE_ADRESI)}">
+<div id="secim" hidden>
+<label for="il">İl</label><select id="il"></select>
+<label for="ilce">İlçe</label><select id="ilce"></select>
+<button id="ac" type="button">Bildirimleri aç</button>
+<button id="kapat" type="button" hidden>Bildirimleri kapat</button>
+</div>
+<p id="durum" role="status"></p>
+</div>
+<div id="iphone" hidden>
+<h2>iPhone kullanıyorsanız</h2>
+<ol><li>Bu sayfayı Safari ile açın.</li><li>Alttaki paylaş düğmesine (kare ve yukarı ok) dokunun.</li>
+<li>"Ana Ekrana Ekle"yi seçin.</li><li>Ana ekrandaki simgeden siteyi açıp bu sayfaya gelin.</li></ol>
+</div>
+<h2>Hangi bilgiler saklanır?</h2>
+<p>Adınız, telefon numaranız ya da e-postanız <strong>alınmaz</strong>. Yalnızca seçtiğiniz il/ilçe ve
+telefonunuzun tarayıcısının bildirim için verdiği kod saklanır. "Bildirimleri kapat"a basınca bu kayıt silinir.</p>
+<p>Hava tahmini: Open-Meteo (CC BY 4.0). Uyarılar bilgilendirme amaçlıdır; ilaç etiketine ve tarım müdürlüğüne uyun.</p>
+<script src="../bildirim.js" defer></script>"""
+    return sayfa("Telefona uyarı alın", "Don, zirai uyarı ve duyuruları telefonunuza bildirim olarak alın. Ücretsiz.",
+                 govde, "../")
+
+
+def bildirim_dosyalari(hedef: Path) -> None:
+    """Bildirim sayfası + service worker + il/ilçe listesi + uygulama tanımı (iPhone'da Ana Ekrana ekleme için)."""
+    (hedef / "bildirim").mkdir()
+    (hedef / "bildirim" / "index.html").write_text(bildirim_sayfasi(), encoding="utf-8")
+    konumlar = hava.konumlari_oku()
+    iller = {il: sorted(grup["ilce"].tolist(), key=str.casefold) for il, grup in konumlar.groupby("il", sort=False)}
+    (hedef / "bildirim" / "konumlar.json").write_text(json.dumps(iller, ensure_ascii=False), encoding="utf-8")
+    for ad in ("sw.js", "bildirim.js"):
+        shutil.copy(KOK / ad, hedef / ad)
+    tanim = {"name": SITE_ADI, "short_name": SITE_ADI, "lang": "tr", "start_url": "./", "scope": "./",
+             "display": "standalone", "background_color": "#ffffff", "theme_color": "#1F5130"}
+    (hedef / "manifest.webmanifest").write_text(json.dumps(tanim, ensure_ascii=False), encoding="utf-8")
 
 
 def uret(hedef: Path = CIKTI) -> list[tuple[str, str, int]]:
@@ -167,7 +214,8 @@ def uret(hedef: Path = CIKTI) -> list[tuple[str, str, int]]:
         "Bakım rehberi", "Ürün ürün yetiştiricilik: iklim, toprak, sulama, gübreleme, budama, hasat.",
         [(u, d, "Toprak, sulama, gübre, budama, hasat") for u, d in bakimlar]), encoding="utf-8")
     (hedef / "index.html").write_text(ana_sayfa(), encoding="utf-8")
-    yollar = ["", "rehber/", "bakim/"] + [f"rehber/{d}" for _, d, _ in liste] + [f"bakim/{d}" for _, d in bakimlar]
+    bildirim_dosyalari(hedef)
+    yollar = ["", "rehber/", "bakim/", "bildirim/"] + [f"rehber/{d}" for _, d, _ in liste] + [f"bakim/{d}" for _, d in bakimlar]
     (hedef / "sitemap.xml").write_text(site_haritasi(yollar), encoding="utf-8")
     (hedef / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_ADRESI}sitemap.xml\n", encoding="utf-8")
     return liste

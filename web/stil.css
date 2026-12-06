@@ -20,3 +20,12 @@ a { color: #1F5130; }
 .kaynak { font-size: 0.85rem; color: #555; word-break: break-word; border-top: 1px solid #DEDED8; padding-top: 8px; }
 footer { max-width: 720px; margin: 24px auto; padding: 0 16px; font-size: 0.85rem; color: #555; }
 @media (min-width: 560px) { .kartlar { grid-template-columns: 1fr 1fr; } }
+#bildirim { background: #fff; border: 1px solid #DEDED8; border-radius: 8px; padding: 16px; }
+#bildirim label { display: block; font-weight: 600; margin-top: 8px; }
+#bildirim select, #bildirim button { display: block; width: 100%; font-size: 1.1rem; padding: 12px; margin-top: 6px;
+  border-radius: 8px; box-sizing: border-box; }
+#bildirim select { border: 1px solid #B8BDB8; background: #fff; }
+#bildirim button { margin-top: 14px; border: 0; background: #1F5130; color: #fff; font-weight: 700; cursor: pointer; }
+#bildirim #kapat { background: #fff; color: #1F5130; border: 2px solid #1F5130; }
+#durum { font-weight: 600; margin-bottom: 0; }
+[hidden] { display: none !important; }

@@ -29,3 +29,6 @@ desktop.ini
 
 # Üretilen düz HTML site (her seferinde yeniden üretilir)
 web/cikti/
+
+# Cloudflare (wrangler) geçici dosyaları
+.wrangler/
