@@ -4,6 +4,7 @@ Ekrandan bağımsızdır: tahmini indirir, tabloya çevirir, eşik dosyasına g�
 Eşikler: veri/hava_esikleri.csv (proje sahibi değiştirebilir).
 """
 
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -19,19 +20,28 @@ GUNLUK_ALANLAR = {
     "precipitation_probability_max": "yagis_olasiligi",
     "wind_speed_10m_max": "ruzgar_kmsa",
 }
+SAATLIK_ALANLAR = {
+    "temperature_2m": "sicaklik",
+    "relative_humidity_2m": "nem",
+    "precipitation": "yagis_mm",
+    "precipitation_probability": "yagis_olasiligi",
+    "wind_speed_10m": "ruzgar_kmsa",
+    "wind_gusts_10m": "hamle_kmsa",
+    "is_day": "gunduz",
+}
 ESIK_DOSYASI = Path(__file__).resolve().parent.parent / "veri" / "hava_esikleri.csv"
 GUN_KISA = ["Pzt", "Sal", "Çar", "Prş", "Cum", "Cmt", "Paz"]
 GUN_UZUN = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 
 
 def tahmin_getir(enlem: float, boylam: float, gun_sayisi: int = 7) -> dict:
-    """Open-Meteo'dan günlük tahmini indirir (JSON). Hata olursa requests istisnası fırlatır."""
+    """Open-Meteo'dan günlük ve saatlik tahmini tek istekte indirir (JSON). Hata olursa requests istisnası fırlatır."""
     windows_sertifikalarini_kullan()
     cevap = requests.get(
         API_ADRESI,
         params={
             "latitude": round(enlem, 4), "longitude": round(boylam, 4),
-            "daily": ",".join(GUNLUK_ALANLAR), "timezone": "Europe/Istanbul", "forecast_days": gun_sayisi,
+            "daily": ",".join(GUNLUK_ALANLAR), "hourly": ",".join(SAATLIK_ALANLAR), "timezone": "Europe/Istanbul", "forecast_days": gun_sayisi,
         },
         headers={"User-Agent": "ciftci-platformu/0.1"},
         timeout=30,
@@ -47,6 +57,21 @@ def tahmini_oku(veri: dict) -> pd.DataFrame:
     for api_adi, bizim_adi in GUNLUK_ALANLAR.items():
         tablo[bizim_adi] = pd.to_numeric(pd.Series(gunluk.get(api_adi, [None] * len(tablo))), errors="coerce")
     return tablo
+
+
+def saatlik_oku(veri: dict) -> pd.DataFrame:
+    """API cevabının saatlik kısmını tabloya çevirir: zaman + SAATLIK_ALANLAR. Saatlik kısım yoksa boş tablo."""
+    saatlik = veri.get("hourly") or {}
+    tablo = pd.DataFrame({"zaman": pd.to_datetime(saatlik.get("time", []))})
+    for api_adi, bizim_adi in SAATLIK_ALANLAR.items():
+        tablo[bizim_adi] = pd.to_numeric(pd.Series(saatlik.get(api_adi, [None] * len(tablo))), errors="coerce")
+    return tablo
+
+
+def yerel_simdi(veri: dict) -> datetime:
+    """Konumun yerel saati (API'nin verdiği UTC farkıyla; yoksa Türkiye saati UTC+3). Saat dilimi tablosu gerektirmez."""
+    fark = veri.get("utc_offset_seconds", 3 * 3600)
+    return (datetime.now(timezone.utc) + timedelta(seconds=fark)).replace(tzinfo=None)
 
 
 def esikleri_oku(dosya: Path = ESIK_DOSYASI) -> pd.DataFrame:

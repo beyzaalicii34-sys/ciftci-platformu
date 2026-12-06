@@ -61,3 +61,8 @@
 
 ## 3. Sonra (acelesi yok)
 - [ ] A2 reel fiyat: TÜİK TÜFE Excel dosyasını `veri/ham/` klasörüne koy.
+
+## Akıllı tarım takvimi (6 Ara 2026)
+- [ ] `veri/tarim_esikleri.csv` eşiklerini kontrol et (hepsi "doğrulanmadı"); boş olanlar (rüzgâr hamlesi, yağış olasılığı) istersen doldur.
+- [ ] Resmî bildirimleri gir: `$env:CIFTCI_YONETICI="1"; streamlit run uygulama.py` → Hava → "Bildirim yönetimi". Ekle → "yayında" yap → /guvenli-kayit.
+- [ ] 5. aşama (otomatik duyuru çekme, e-posta/Telegram) için karar ver.

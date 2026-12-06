@@ -1,6 +1,8 @@
-"""Hava durumu: il/ilçe seç → don ve aşırı sıcak uyarıları, günlük tahmin listesi ve sıcaklık grafiği.
+"""Hava ve akıllı tarım takvimi: il/ilçe ve ürün seç → yapılacaklar kartları (resmî bildirim + hava),
+7 günlük ilaçlama/gübreleme şeridi, don ve aşırı sıcak uyarıları, günlük tahmin listesi ve sıcaklık grafiği.
 
 Veri: Open-Meteo (CC BY 4.0; ücretsiz sürüm yalnız ticari olmayan kullanım). Konumlar: veri/konumlar.csv (GeoNames).
+Kurallar: ortak/tarim_kurallari.py (eşikler veri/tarim_esikleri.csv). Bildirimler: veri/zirai_bildirimler.csv.
 """
 
 from datetime import datetime
@@ -11,15 +13,21 @@ import requests
 import streamlit as st
 
 from ortak import hava
+from ortak import tarim_kurallari as tk
+from ortak import zirai_bildirimler as zb
 from ortak.tasarim import SERI_RENKLERI, grafik_duzeni, ozet_satirlari, ust_bant
 from ortak.urun_adlari import anahtar
 
 BASLANGIC_ILI = "İzmir"
+URUN_DOSYASI = hava.KONUM_DOSYASI.parent / "urunler.csv"
+DURUM_SIMGESI = {tk.UYGUN: "✅", tk.RISKLI: "⚠️", tk.UYGUN_DEGIL: "⛔"}
+ONCELIK_KUTUSU = {tk.ACIL: st.error, tk.BU_HAFTA: st.warning, tk.BILGI: st.info}
+ONCELIK_ETIKETI = {tk.ACIL: "🔴 Acil", tk.BU_HAFTA: "🟡 Bu hafta", tk.BILGI: "🔵 Bilgi"}
 
 
-@st.cache_data(ttl=3 * 3600, show_spinner="Tahmin alınıyor…")
+@st.cache_data(ttl=3600, show_spinner="Tahmin alınıyor…")
 def tahmini_getir(enlem: float, boylam: float, gun_sayisi: int) -> tuple[dict, str]:
-    """Aynı ilçe için 3 saat boyunca yeniden sormaz (günlük istek sınırının çok altında kalır)."""
+    """Aynı ilçe için 1 saat boyunca yeniden sormaz (günlük istek sınırının çok altında kalır)."""
     return hava.tahmin_getir(enlem, boylam, gun_sayisi), datetime.now().strftime("%d.%m.%Y %H:%M")
 
 
@@ -38,7 +46,36 @@ def sicaklik_grafigi(tahmin) -> go.Figure:
     return grafik_duzeni(sekil, "°C", yukseklik=300)
 
 
-ust_bant("Hava durumu", "Don ve aşırı sıcak uyarılı günlük tahmin")
+def urun_listesi(bildirimler) -> list[str]:
+    """Hesaplayıcı ürünleri + bildirimlerde geçen ürünler, Türkçe sıralı."""
+    try:
+        urunler = set(pd.read_csv(URUN_DOSYASI, encoding="utf-8")["urun"])
+    except (FileNotFoundError, KeyError):
+        urunler = set()
+    return sorted(urunler | set(bildirimler["urun"]), key=anahtar)
+
+
+def oneri_karti(oneri: dict, etiket: str = "") -> None:
+    """Önceliğe göre renkli kutu: başlık, öneri metni, kaçınılacak günler, gerekçe, kaynak, bilgilendirme notu."""
+    with st.container(border=True):
+        ONCELIK_KUTUSU[oneri["oncelik"]](f"**{ONCELIK_ETIKETI[oneri['oncelik']]} · {etiket}{oneri['baslik']}**  \n"
+                                         f"{oneri['metin']}")
+        if oneri["kacinilacak"]:
+            st.markdown("**Kaçının:** " + ", ".join(oneri["kacinilacak"]))
+        if oneri["gerekce"]:
+            st.caption("Neden: " + oneri["gerekce"])
+        if oneri["kaynak_linki"]:
+            st.markdown(f"[Resmî duyuruyu aç]({oneri['kaynak_linki']})")
+        st.caption(tk.UYARI_NOTU)
+
+
+def durum_metni(durum: str) -> str:
+    return f"{DURUM_SIMGESI[durum]} {durum}"
+
+
+ust_bant("Hava ve tarım takvimi", "İlaçlama, gübreleme zamanı ve don uyarısı")
+yonetici = zb.yonetici_modu_acik()
+bildirim_tablosu, bildirim_sorunlari = zb.bildirimleri_oku()
 
 try:
     konumlar = hava.konumlari_oku()
@@ -56,6 +93,8 @@ with st.container(border=True):
     ilce = st.selectbox("İlçe", sorted(ilceler["ilce"].tolist(), key=anahtar), key=f"ilce_{il}")
     secim = st.segmented_control("Süre", ["7 gün", "16 gün"], default="7 gün", key="sure") or "7 gün"
     gun_sayisi = 16 if secim == "16 gün" else 7
+    urunler = st.multiselect("Ürünleriniz (isteğe bağlı)", urun_listesi(bildirim_tablosu), key="urunler",
+                             placeholder="Ürün seçin ya da yazın")
 
 konum = ilceler.loc[ilceler["ilce"].eq(ilce)].iloc[0]
 try:
@@ -66,9 +105,61 @@ except requests.RequestException:
 
 tahmin = hava.tahmini_oku(ham)
 uyarilar = hava.uyarilari_bul(tahmin, hava.esikleri_oku())
+simdi = hava.yerel_simdi(ham)
+esik = tk.esikleri_oku()
+saatlik_d = tk.saatlik_ilac_durumu(hava.saatlik_oku(ham), esik)
+ozet = tk.gunluk_ozet(tahmin, saatlik_d, esik)
+bildirimler = zb.ilgili_bildirimler(bildirim_tablosu, il, ilce, urunler, simdi.date(), gun_sayisi, tumu=yonetici)
 
-# --- Uyarılar ---
+# --- Yapılacaklar ---
 st.caption(f"{ilce} / {il} · önümüzdeki {gun_sayisi} gün")
+st.markdown("**Bugün ve bu hafta yapmanız gerekenler**")
+oneriler = [(tk.bildirim_onerisi(b, ozet, saatlik_d, simdi, esik),
+             "[ÖRNEK] " if zb.ornek_mi(b) else "" if zb.yayinlanabilir_mi(b) else "[ONAY BEKLİYOR] ")
+            for b in bildirimler]
+don = tk.don_onerisi(tahmin, simdi, esik)
+if don:
+    oneriler.append((don, ""))
+for oneri, etiket in sorted(oneriler, key=lambda o: tk.ONCELIK_SIRASI[o[0]["oncelik"]]):
+    oneri_karti(oneri, etiket)
+if not bildirimler:
+    kapsam = f" ({', '.join(urunler)})" if urunler else ""
+    st.info(f"{ilce} / {il}{kapsam} için şu an girilmiş resmî zirai bildirim yok. "
+            "İl/İlçe Tarım ve Orman Müdürlüğünün tahmin ve erken uyarı duyurularını da takip edin.")
+
+# --- 7 günlük şerit ---
+st.caption("7 günlük ilaçlama ve gübreleme uygunluğu")
+ilk_hafta = ozet.head(7).to_dict("records")
+with st.container(border=True):
+    ozet_satirlari([(hava.gun_etiketi(g["tarih"]),
+                     f"İlaç {durum_metni(g['ilac_durum'])} · Gübre {durum_metni(g['gubre_durum'])}", False)
+                    for g in ilk_hafta])
+    with st.expander("Nedenleri göster"):
+        for g in ilk_hafta:
+            nedenler = [f"ilaç: {g['ilac_neden']}" if g["ilac_neden"] else "",
+                        f"gübre: {g['gubre_neden']}" if g["gubre_neden"] else ""]
+            st.markdown(f"**{hava.gun_etiketi(g['tarih'], uzun=True)}** — " + " · ".join(n for n in nedenler if n))
+    st.caption("✅ uygun · ⚠️ riskli · ⛔ uygun değil. Eşikler henüz resmî kaynakla doğrulanmadı; "
+               "ilaç etiketindeki koşullar önceliklidir.")
+
+# --- Aktif resmî bildirimler ---
+if bildirimler:
+    st.caption("Aktif zirai bildirimler")
+    with st.container(border=True):
+        for b in bildirimler:
+            tarih = f"{hava.gun_etiketi(b['baslangic'])} – {hava.gun_etiketi(b['bitis'])}"
+            link = f" · [Kaynak]({b['kaynak_linki']})" if b["kaynak_linki"] else ""
+            yer = b["ilce"] or "il geneli"
+            st.markdown(f"**{b['urun']} · {b['zararli']}** ({b['islem_turu']}, {yer})  \n"
+                        f"{tarih}{link}  \n{b['aciklama']}")
+if yonetici:
+    st.page_link("sayfalar/bildirim_yonetimi.py", label="Bildirim yönetimi (yalnız sizde görünür)",
+                 icon=":material/admin_panel_settings:")
+    for sorun in bildirim_sorunlari:
+        st.warning(f"veri/zirai_bildirimler.csv — {sorun}")
+
+# --- Uyarılar (önceki hava görünümü) ---
+st.caption("Don ve sıcak uyarıları")
 with st.container(border=True):
     if uyarilar:
         st.markdown("**Uyarılar**")
@@ -106,7 +197,9 @@ st.caption(
     "**Hava durumu verisi:** [Weather data by Open-Meteo.com](https://open-meteo.com/) · "
     "Lisans: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr); "
     "don ve sıcak uyarıları bu veriden bizim hesabımızdır · "
-    "**Konumlar:** [GeoNames](https://www.geonames.org/) (CC BY 4.0)  \n"
+    "**Konumlar:** [GeoNames](https://www.geonames.org/) (CC BY 4.0) · "
+    "**Zirai bildirimler:** İl/İlçe Tarım ve Orman Müdürlüklerinin duyuruları (her bildirimde kaynak linki); "
+    "ilaçlama/gübreleme uygunluğu bu verilerden kural tabanlı bizim hesabımızdır  \n"
     f"Tahmin {alinma_zamani} itibarıyla alındı. İlçe merkezi için hesaplanır; tarlanızdaki değer farklı olabilir. "
     "Tahmindir, kesin değildir."
 )

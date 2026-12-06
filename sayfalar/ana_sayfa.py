@@ -17,7 +17,7 @@ TARLA_SATIR_SAYISI = 5
 # (simge, başlık, açıklama, sayfa ya da None = yakında, rehberde açılacak bölüm)
 HIZMETLER = [
     # ("etiket", "Hal fiyatları", "Bugün halde fiyat ne?", "sayfalar/hal_fiyatlari.py", None),  # 5 Ara 2026: gizli (uygulama.py ile birlikte açılır)
-    ("bulut", "Hava ve don", "Don, aşırı sıcak uyarısı", "sayfalar/hava.py", None),
+    ("bulut", "Hava ve don", "İlaçlama, gübre zamanı ve don uyarısı", "sayfalar/hava.py", None),
     ("hesap", "Kâr hesabı", "Masraf, verim, fiyat → kâr", "sayfalar/hesaplayici.py", None),
     # 5 Ara 2026: takvim kaynak bekliyor, gizli (uygulama.py ile birlikte açılır)
     # ("takvim", "Ekim takvimi", "Bölgende bu ay ne ekilir?", "sayfalar/takvim.py", None),

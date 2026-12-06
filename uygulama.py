@@ -6,6 +6,7 @@
 import streamlit as st
 
 from ortak.tasarim import genel_stil
+from ortak.zirai_bildirimler import yonetici_modu_acik
 from ortak.vt_indir import modeli_hazirla, veritabanini_hazirla
 
 st.set_page_config(page_title="Çiftçi Asistanı", page_icon="🌾", layout="centered")
@@ -40,6 +41,8 @@ SAYFALAR = [
     ("sayfalar/teshis.py", "Teşhis", ":material/photo_camera:", False),
     # ("sayfalar/sohbet.py", "Sohbet", ":material/forum:", False),  # 5 Ara 2026: sahip kararıyla gizli; açmak için başındaki # silinir
 ]
+if yonetici_modu_acik():  # yalnız sahibin bilgisayarında (CIFTCI_YONETICI=1); sunucuda hiç yüklenmez
+    SAYFALAR.append(("sayfalar/bildirim_yonetimi.py", "Bildirim yönetimi", ":material/admin_panel_settings:", False))
 
 sayfalar = [st.Page(dosya, title=baslik, icon=simge_adi, default=(sira == 0))
             for sira, (dosya, baslik, simge_adi, _) in enumerate(SAYFALAR)]
