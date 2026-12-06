@@ -108,16 +108,23 @@ def aralik_metni(aralik: tuple[datetime, datetime]) -> str:
 # --- Gün gün özet (7 günlük şerit) ---
 
 def _gubre_degerlendir(gun: dict, ertesi: dict | None, esik: dict) -> tuple[str, str]:
-    """Gübreleme: hafif yağış öncesi uygun; sağanak öncesi ve donmuş zeminde uygun değil."""
-    if not _bos(gun.get("en_dusuk")) and gun["en_dusuk"] <= esik["don_esigi"]:
-        return UYGUN_DEGIL, "don, zemin donmuş olabilir"
+    """Gübreleme: hafif yağış öncesi uygun; sağanak öncesi ve gündüz de donan zeminde uygun değil.
+
+    Nitrat Kodu (RG 11.02.2017/29976): yalnız yüzeyi donup 24 saatte çözülen arazide gübre uygulanabilir
+    → gece don + gündüz çözülme = riskli; gündüz de don eşiğinde/altında = uygun değil.
+    """
+    don = not _bos(gun.get("en_dusuk")) and gun["en_dusuk"] <= esik["don_esigi"]
+    if don and (_bos(gun.get("en_yuksek")) or gun["en_yuksek"] <= esik["don_esigi"]):
+        return UYGUN_DEGIL, "gündüz de don, toprak donmuş kalır"
     if not _bos(gun.get("yagis_mm")) and gun["yagis_mm"] > esik["gubre_saganak"]:
         return UYGUN_DEGIL, "sağanak"
-    if ertesi is None or _bos(ertesi.get("yagis_mm")):
-        return RISKLI, "ertesi günün tahmini yok"
-    yarin = ertesi["yagis_mm"]
-    if yarin > esik["gubre_saganak"]:
+    yarin = None if ertesi is None or _bos(ertesi.get("yagis_mm")) else ertesi["yagis_mm"]
+    if yarin is not None and yarin > esik["gubre_saganak"]:
         return UYGUN_DEGIL, "ertesi gün sağanak"
+    if don:
+        return RISKLI, "gece yüzey donu (gündüz çözülür)"
+    if yarin is None:
+        return RISKLI, "ertesi günün tahmini yok"
     if esik["gubre_hafif_yagis_en_az"] <= yarin <= esik["gubre_hafif_yagis_en_fazla"]:
         return UYGUN, f"ertesi gün hafif yağış ({yarin:.1f} mm)".replace(".", ",")
     return RISKLI, "ertesi gün hafif yağış beklenmiyor"

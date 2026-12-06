@@ -1,16 +1,16 @@
 ad,deger,birim,aciklama,kaynak,durum
-ilac_ruzgar_uygun,10,km/sa,Bu hıza kadar rüzgâr ilaçlama için uygun,Proje sahibinin isteği (10–15 km/sa),doğrulanmadı
-ilac_ruzgar_riskli,15,km/sa,Uygun sınır ile bu değer arası riskli; üstü uygun değil,Proje sahibinin isteği (10–15 km/sa),doğrulanmadı
+ilac_ruzgar_uygun,10,km/sa,Bu hıza kadar rüzgâr ilaçlama için uygun,"Proje sahibinin isteği (10–15 km/sa); genel ilke: Konya İl Tarım ve Orman Müdürlüğü ilaçlama broşürü (rüzgârsız, aşırı sıcak olmayan hava; yağmur ihtimalinde iptal; öğle güneşinde yapılmaz — sayı vermiyor; dosya şu an açılmıyor) https://konya.tarimorman.gov.tr/BelgelerArsiv/liflet/ilaclama_makine.pdf",doğrulanmadı
+ilac_ruzgar_riskli,15,km/sa,Uygun sınır ile bu değer arası riskli; üstü uygun değil,"Proje sahibinin isteği (10–15 km/sa); genel ilke: Konya İl Tarım ve Orman Müdürlüğü ilaçlama broşürü (rüzgârsız, aşırı sıcak olmayan hava; yağmur ihtimalinde iptal; öğle güneşinde yapılmaz — sayı vermiyor; dosya şu an açılmıyor) https://konya.tarimorman.gov.tr/BelgelerArsiv/liflet/ilaclama_makine.pdf",doğrulanmadı
 ilac_hamle_en_fazla,,km/sa,Rüzgâr hamlesi bunun üstündeyse riskli; boş = kural kapalı,Değer verilmedi,doğrulanmadı
 ilac_sicaklik_en_az,10,°C,Bunun altında ilaçlama uygun değil,Proje sahibinin isteği (yaklaşık 10–28 °C),doğrulanmadı
-ilac_sicaklik_en_fazla,28,°C,Bunun üstünde ilaçlama uygun değil (aşırı sıcak öğle saatleri),Proje sahibinin isteği (yaklaşık 10–28 °C),doğrulanmadı
-ilac_yagissiz_saat,6,saat,Uygulamadan sonra en az bu kadar saat yağış beklenmemeli,Proje sahibinin isteği,doğrulanmadı
+ilac_sicaklik_en_fazla,28,°C,Bunun üstünde ilaçlama uygun değil (aşırı sıcak öğle saatleri),"Proje sahibinin isteği (yaklaşık 10–28 °C); genel ilke: Konya İl Tarım ve Orman Müdürlüğü ilaçlama broşürü (rüzgârsız, aşırı sıcak olmayan hava; yağmur ihtimalinde iptal; öğle güneşinde yapılmaz — sayı vermiyor; dosya şu an açılmıyor) https://konya.tarimorman.gov.tr/BelgelerArsiv/liflet/ilaclama_makine.pdf",doğrulanmadı
+ilac_yagissiz_saat,6,saat,Uygulamadan sonra en az bu kadar saat yağış beklenmemeli,"Proje sahibinin isteği; genel ilke: Konya İl Tarım ve Orman Müdürlüğü ilaçlama broşürü (rüzgârsız, aşırı sıcak olmayan hava; yağmur ihtimalinde iptal; öğle güneşinde yapılmaz — sayı vermiyor; dosya şu an açılmıyor) https://konya.tarimorman.gov.tr/BelgelerArsiv/liflet/ilaclama_makine.pdf",doğrulanmadı
 yagis_var_mm,0.1,mm/saat,Saatlik yağış bu değer ve üstüyse o saat yağışlı sayılır,Open-Meteo ölçüm adımı (0.1 mm),doğrulanmadı
 yagis_olasiligi_en_fazla,,%,Saatlik yağış olasılığı bunun üstündeyse yağışlı sayılır; boş = kural kapalı,Değer verilmedi,doğrulanmadı
 gubre_hafif_yagis_en_az,2,mm/gün,Ertesi gün bu aralıkta yağış varsa gübreleme uygun,Proje sahibinin isteği (2–10 mm),doğrulanmadı
 gubre_hafif_yagis_en_fazla,10,mm/gün,Ertesi gün bu aralıkta yağış varsa gübreleme uygun,Proje sahibinin isteği (2–10 mm),doğrulanmadı
-gubre_saganak,20,mm/gün,Aynı gün ya da ertesi gün bunun üstünde yağış varsa gübreleme uygun değil,Proje sahibinin isteği (>20 mm/gün),doğrulanmadı
-don_esigi,0,°C,Gece en düşük bu değer ve altıysa don uyarısı; gübrede donmuş zemin sayılır,Proje sahibinin isteği (≤0 °C),doğrulanmadı
+gubre_saganak,20,mm/gün,Aynı gün ya da ertesi gün bunun üstünde yağış varsa gübreleme uygun değil,"Kural resmî, sayı değil: 'Kuvvetli yağış bekleniyorsa gübre uygulaması yapılmamalıdır.' — Nitrat İyi Tarım Uygulamaları Kodu (Resmî Gazete 11.02.2017/29976) https://faolex.fao.org/docs/pdf/tur171418.pdf; 20 mm sınırı proje sahibinin isteği",doğrulanmadı
+don_esigi,0,°C,Gece en düşük bu değer ve altıysa don uyarısı. Gübre: gündüz de bu değerin altında kalırsa uygun değil; gündüz çözülürse riskli,Gübre: 'donmuş ya da karla kaplı topraklarda' uygulama yarar sağlamaz; AMA 'Sadece toprak yüzeyi donan ve 24 saat içinde donma ve çözülme olan arazilerde tüm gübre tipleri uygulanabilir' — Nitrat İyi Tarım Uygulamaları Kodu (Resmî Gazete 11.02.2017/29976) https://faolex.fao.org/docs/pdf/tur171418.pdf; 0 °C proje sahibinin isteği,doğrulanmadı
 yagisli_gun_mm,1,mm/gün,Günlük yağış bu değer ve üstüyse gün yağışlı sayılır (öne çekme uyarısı için),Claude önerisi,doğrulanmadı
 acil_gun,3,gün,Bildirim bitişi ya da pencere içi yağış bu kadar gün içindeyse öncelik acil,Claude önerisi,doğrulanmadı
 bu_hafta_gun,7,gün,Bildirim bu kadar gün içinde başlıyorsa öncelik bu hafta; daha sonraysa bilgi,Claude önerisi,doğrulanmadı

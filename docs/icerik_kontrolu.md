@@ -54,3 +54,8 @@ Hepsi ÖRNEK VERİ; kendi bölgendeki rakamla değiştir.
 ## 5. Fotoğraf sınıfları (`veri/foto_siniflar.csv`)
 
 23 sınıfın Türkçe adları uygun görünüyor. Tek öneri: "Kırmızı örümcek" → **"İki noktalı kırmızı örümcek"** (rehberdeki adla eşleşmesi için öyle bırakılabilir de).
+
+## Gübre–don kuralı (6 Ara 2026, sahip onayıyla değişti)
+- Eski: gece en düşük ≤ 0 °C ise gübre "uygun değil".
+- Yeni: gece ≤ 0 °C ama gündüz en yüksek > 0 °C ise "riskli" (yüzey donu); gündüz de ≤ 0 °C ise "uygun değil".
+- Kaynak: Nitrat İyi Tarım Uygulamaları Kodu, RG 11.02.2017/29976 — "Sadece toprak yüzeyi donan ve 24 saat içinde donma ve çözülme olan arazilerde tüm gübre tipleri uygulanabilir."

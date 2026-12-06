@@ -100,13 +100,27 @@ def test_sicaklik_sinirlari():
     assert ozet.loc[0, "ilac_durum"] == tk.UYGUN_DEGIL and ozet.loc[0, "ilac_neden"] == "sıcak"
 
 
-def test_don_karti_ve_gubre_uygun_degil():
+def test_don_karti_ve_yuzey_donunda_gubre_riskli():
     tablo = gunluk(en_dusukler=[5, 5, 5, 5, -2.0, 5, 5])
     don = tk.don_onerisi(tablo, SIMDI, ESIK)
     assert don is not None and "Cuma 11 Ara (−2,0 °C)" in don["metin"]
     assert don["oncelik"] == tk.BU_HAFTA  # 4 gün sonra (acil sınırı 3 gün)
     ozet = tk.gunluk_ozet(tablo, tk.saatlik_ilac_durumu(saatlik(), ESIK), ESIK)
-    assert ozet.loc[4, "gubre_durum"] == tk.UYGUN_DEGIL
+    assert ozet.loc[4, "gubre_durum"] == tk.RISKLI  # gündüz 20 °C: yüzey donu çözülür (Nitrat Kodu)
+    assert "yüzey donu" in ozet.loc[4, "gubre_neden"]
+
+
+def test_gunduz_de_donarsa_gubre_uygun_degil():
+    tablo = gunluk(en_dusukler=[-6, 5, 5, 5, 5, 5, 5], yagislar=[0, 5, 0, 0, 0, 0, 0])
+    tablo.loc[0, "en_yuksek"] = -1.0
+    ozet = tk.gunluk_ozet(tablo, tk.saatlik_ilac_durumu(saatlik(), ESIK), ESIK)
+    assert ozet.loc[0, "gubre_durum"] == tk.UYGUN_DEGIL  # ertesi gün hafif yağış olsa da
+
+
+def test_yuzey_donunda_saganak_yine_uygun_degil():
+    ozet = tk.gunluk_ozet(gunluk(en_dusukler=[-1, 5, 5, 5, 5, 5, 5], yagislar=[0, 30, 0, 0, 0, 0, 0]),
+                          tk.saatlik_ilac_durumu(saatlik(), ESIK), ESIK)
+    assert ozet.loc[0, "gubre_durum"] == tk.UYGUN_DEGIL
 
 
 def test_don_yoksa_kart_yok():
