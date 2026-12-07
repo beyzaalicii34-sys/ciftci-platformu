@@ -9,10 +9,10 @@ from sayfalar.ana_sayfa import selam
 PROJE_KOKU = Path(__file__).resolve().parent.parent
 
 # Arayüz değişse de kaybolmaması gereken özellikler (sayfa bağlantısının yazısı)
-OZELLIKLER = {"Kâr hesabı", "Hastalık rehberi", "Yasaklı ilaç",
+OZELLIKLER = {"Hava ve don", "Kâr hesabı", "Hastalık rehberi", "Yasaklı ilaç",
               "Arazi kartı", "Yakın bayiler", "Bakım rehberi",
               "Teşhise başla"}  # Çiftçi sohbeti 5 Ara 2026 sahip kararıyla gizli
-ALT_MENU = ["Ana sayfa", "Rehber"]  # Takvim 5 Ara, Hava 7 Ara 2026 gizli
+ALT_MENU = ["Ana sayfa", "Hava", "Rehber"]  # Takvim 5 Ara 2026 gizli
 
 
 def _ac() -> AppTest:
