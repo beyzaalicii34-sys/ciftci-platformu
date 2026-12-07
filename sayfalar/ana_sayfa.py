@@ -6,6 +6,7 @@ from html import escape
 import streamlit as st
 
 from ortak import takvim
+from ortak.anlik_bildirim import BILDIRIM_SAYFASI
 from ortak.veri_okuma import kaynakli_mi
 from ortak.tasarim import AY_ADLARI, bolum_basligi, rozet, simge, ust_bant
 
@@ -18,6 +19,7 @@ TARLA_SATIR_SAYISI = 5
 HIZMETLER = [
     # ("etiket", "Hal fiyatları", "Bugün halde fiyat ne?", "sayfalar/hal_fiyatlari.py", None),  # 5 Ara 2026: gizli (uygulama.py ile birlikte açılır)
     ("bulut", "Hava ve don", "İlaçlama, gübre zamanı ve don uyarısı", "sayfalar/hava.py", None),
+    ("zil", "Telefona uyarı", "Don ve zirai uyarı sabah telefonuna", BILDIRIM_SAYFASI, None),
     ("hesap", "Kâr hesabı", "Masraf, verim, fiyat → kâr", "sayfalar/hesaplayici.py", None),
     # 5 Ara 2026: takvim kaynak bekliyor, gizli (uygulama.py ile birlikte açılır)
     # ("takvim", "Ekim takvimi", "Bölgende bu ay ne ekilir?", "sayfalar/takvim.py", None),

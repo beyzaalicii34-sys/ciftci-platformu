@@ -13,6 +13,7 @@ import requests
 import streamlit as st
 
 from ortak import hava
+from ortak.anlik_bildirim import BILDIRIM_SAYFASI
 from ortak import tarim_kurallari as tk
 from ortak import zirai_bildirimler as zb
 from ortak.tasarim import SERI_RENKLERI, grafik_duzeni, ozet_satirlari, ust_bant
@@ -74,6 +75,7 @@ def durum_metni(durum: str) -> str:
 
 
 ust_bant("Hava ve tarım takvimi", "İlaçlama, gübreleme zamanı ve don uyarısı")
+st.link_button("🔔 Uyarılar her sabah telefonuma gelsin", BILDIRIM_SAYFASI, type="primary", width="stretch")
 yonetici = zb.yonetici_modu_acik()
 bildirim_tablosu, bildirim_sorunlari = zb.bildirimleri_oku()
 

@@ -82,7 +82,7 @@ _CSS = f"""
 _SIMGELER = {
     "kamera": "photo_camera", "kitap": "menu_book", "etiket": "sell", "bulut": "partly_cloudy_day",
     "hesap": "calculate", "takvim": "calendar_month", "yaprak": "eco", "yasak": "block", "dag": "landscape",
-    "sohbet": "forum", "konum": "location_on",
+    "sohbet": "forum", "konum": "location_on", "zil": "notifications_active",
 }
 
 

@@ -15,6 +15,7 @@ from ortak import zirai_bildirimler as zb
 
 # Açık (gizli olmayan) ayarlar — site ve gönderici ikisi de buradan okur. Boşsa bildirim hizmeti kapalıdır.
 SITE_ADRESI = "https://beyzaalicii34-sys.github.io/ciftci-platformu/"
+BILDIRIM_SAYFASI = SITE_ADRESI + "bildirim/"  # il/ilçe seçip bildirimi açma sayfası
 ABONE_ADRESI = "https://ciftci-abonelik.ciftci-platformu.workers.dev"  # Cloudflare Worker adresi (bulut/abonelik/KURULUM.md 4. adım)
 VAPID_ACIK_ANAHTAR = "BHCuA5bkCT-Si6MpNd6hYegxgV3d5MQaCE8ALszYLAp57-HnkNTc5p754QeD8ym-g1aio6ouxcZWOa6cH2wj3KY"  # python bulut/kur.py anahtar  komutunun yazdığı açık anahtar
 
