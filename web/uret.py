@@ -145,16 +145,27 @@ def site_haritasi(yollar: list[str]) -> str:
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{ogeler}</urlset>\n')
 
 
+UYGULAMA_ADRESI = "https://ciftci-platformu-zbf5zsxfg9kjcsgq3dftyl.streamlit.app/"
+
+
 def ana_sayfa() -> str:
-    govde = ("<h1>Çiftçiye ücretsiz bilgi</h1>\n<p>Hastalık ve zararlıları tanıyın, önlemleri öğrenin. "
-             "Bütün bilgiler Tarım ve Orman Bakanlığı yayınlarından.</p>\n"
-             '<ul class="kartlar"><li><a class="kart" href="rehber/index.html">🍄 Hastalık ve zararlı rehberi'
-             "<span>Ürün seçin, belirtilere bakın</span></a></li>"
-             '<li><a class="kart" href="bakim/index.html">🌱 Bakım rehberi'
-             "<span>Toprak, sulama, gübre, budama, hasat</span></a></li>"
-             '<li><a class="kart" href="bildirim/index.html">🔔 Telefona uyarı alın'
-             "<span>Don, zirai uyarı ve duyurular sabah telefonunuza gelsin</span></a></li></ul>")
-    return sayfa(SITE_ADI, "Çiftçiler için ücretsiz hastalık-zararlı ve bakım rehberi. Bakanlık kaynaklı bilgiler.", govde)
+    """7 Ara 2026 sahip kararı: ana adres eski arayüze (Streamlit uygulaması) yönlendirir."""
+    adres = html.escape(UYGULAMA_ADRESI)
+    return f"""<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(SITE_ADI)}</title>
+<meta http-equiv="refresh" content="0; url={adres}">
+<link rel="canonical" href="{adres}">
+<link rel="manifest" href="manifest.webmanifest">
+<script>location.replace("{adres}");</script>
+</head>
+<body><p><a href="{adres}">{html.escape(SITE_ADI)} açılıyor… Açılmazsa buraya dokunun.</a></p></body>
+</html>
+"""
+
 
 
 def bildirim_sayfasi() -> str:
@@ -194,7 +205,7 @@ def bildirim_dosyalari(hedef: Path) -> None:
     (hedef / "bildirim" / "konumlar.json").write_text(json.dumps(iller, ensure_ascii=False), encoding="utf-8")
     for ad in ("sw.js", "bildirim.js"):
         shutil.copy(KOK / ad, hedef / ad)
-    tanim = {"name": SITE_ADI, "short_name": SITE_ADI, "lang": "tr", "start_url": "./", "scope": "./",
+    tanim = {"name": SITE_ADI, "short_name": SITE_ADI, "lang": "tr", "start_url": "bildirim/", "scope": "./",
              "display": "standalone", "background_color": "#ffffff", "theme_color": "#1F5130"}
     (hedef / "manifest.webmanifest").write_text(json.dumps(tanim, ensure_ascii=False), encoding="utf-8")
 
