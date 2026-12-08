@@ -10,10 +10,12 @@ import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
+import pandas as pd
 import requests
 from pywebpush import WebPushException, webpush
 
 from ortak import anlik_bildirim as ab
+from ortak import gonderim_gunlugu as gg
 from ortak import hava
 from ortak import zirai_bildirimler as zb
 
@@ -30,7 +32,7 @@ def _yetki(anahtar: str) -> dict:
 
 
 def aboneleri_getir(adres: str, anahtar: str) -> list[dict]:
-    """[{anahtar, abonelik:{endpoint, keys}, il, ilce, urunler}, ...] (eski kayıtlarda urunler yok)"""
+    """[{anahtar, abonelik:{endpoint, keys}, il, ilce, urunler, tarih}, ...] (eski kayıtlarda urunler/tarih yok)"""
     cevap = requests.get(f"{adres}/aboneler", headers=_yetki(anahtar), timeout=30)
     cevap.raise_for_status()
     return cevap.json()
@@ -72,24 +74,65 @@ def gonder(abone: dict, mesaj: dict, ozel_anahtar: str) -> bool:
     return True
 
 
+def gecmis_al(konumlar, il: str, ilce: str) -> pd.DataFrame:
+    """İlçe merkezinin son 7 günlük hava kaydı; alınamazsa boş tablo (özet yine gider, yalnız 'kayıtlara göre' satırı olmaz)."""
+    satir = konumlar[(konumlar["il"] == il) & (konumlar["ilce"] == ilce)]
+    if satir.empty:
+        return pd.DataFrame()
+    try:
+        return hava.tahmini_oku(hava.gecmis_getir(float(satir.iloc[0]["enlem"]), float(satir.iloc[0]["boylam"])))
+    except requests.RequestException:
+        return pd.DataFrame()
+
+
+def ozetleri_gonder(aboneler: list[dict], konumlar, ozel_anahtar: str, bugun: date, gunluk: pd.DataFrame) -> tuple[int, list[str]]:
+    """Pazar sabahı: son 7 günde uyarı alan her aboneye kendi özeti. (gönderilen, silinecek anahtarlar)"""
+    gonderilen, silinecek = 0, []
+    gecmisler: dict[tuple[str, str], pd.DataFrame] = {}
+    for abone in aboneler:
+        il, ilce = abone["il"], abone["ilce"]
+        bas = gg.ozet_araligi(bugun, abone.get("tarih"))
+        olaylar = gg.yerin_olaylari(gunluk, il, ilce, abone.get("urunler"), bas, bugun)
+        if not olaylar:
+            continue
+        if (il, ilce) not in gecmisler:
+            gecmisler[(il, ilce)] = gecmis_al(konumlar, il, ilce)
+        mesaj = gg.ozet_mesaji(olaylar, gecmisler[(il, ilce)], ilce or il)
+        if mesaj is None:
+            continue
+        if gonder(abone, mesaj | {"adres": ab.SITE_ADRESI}, ozel_anahtar):
+            gonderilen += 1
+        else:
+            silinecek.append(abone["anahtar"])
+    return gonderilen, silinecek
+
+
 def calistir(adres: str, anahtar: str, ozel_anahtar: str, bugun: date) -> tuple[int, int]:
     """(gönderilen, silinen) sayısı. Kişiye ait bilgi yazdırılmaz; yalnız sayılar."""
     konumlar = hava.konumlari_oku()
     zirai, _ = zb.bildirimleri_oku()
     duyurular = ab.duyurulari_oku()
-    gonderilen, silinecek = 0, []
+    aboneler = aboneleri_getir(adres, anahtar)
+    gonderilen, silinecek, olaylar = 0, [], []
     tahminler: dict[tuple[str, str], dict | None] = {}  # her ilçe için tek hava isteği
-    for (il, ilce, urunler), grup in grupla(aboneleri_getir(adres, anahtar)).items():
+    for (il, ilce, urunler), grup in grupla(aboneler).items():
         if (il, ilce) not in tahminler:
             tahminler[(il, ilce)] = tahmin_al(konumlar, il, ilce)
-        mesaj = ab.gunun_mesaji(il, ilce, bugun, tahminler[(il, ilce)], zirai, duyurular, list(urunler))
+        mesaj, yeni_olaylar = ab.gunun_paketi(il, ilce, bugun, tahminler[(il, ilce)], zirai, duyurular, list(urunler))
         if not mesaj:
             continue
+        olaylar += yeni_olaylar
         for abone in grup:
             if gonder(abone, mesaj, ozel_anahtar):
                 gonderilen += 1
             else:
                 silinecek.append(abone["anahtar"])
+    gg.ekle(olaylar)
+    if gg.ozet_zamani_mi(bugun):
+        gecerli = [a for a in aboneler if a["anahtar"] not in set(silinecek)]
+        ozet_sayisi, ozet_silinecek = ozetleri_gonder(gecerli, konumlar, ozel_anahtar, bugun, gg.oku())
+        gonderilen += ozet_sayisi
+        silinecek += ozet_silinecek
     abonelikleri_sil(adres, anahtar, silinecek)
     return gonderilen, len(silinecek)
 

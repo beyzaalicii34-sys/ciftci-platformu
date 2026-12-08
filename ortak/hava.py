@@ -50,6 +50,20 @@ def tahmin_getir(enlem: float, boylam: float, gun_sayisi: int = 7) -> dict:
     return cevap.json()
 
 
+def gecmis_getir(enlem: float, boylam: float, gun_sayisi: int = 7) -> dict:
+    """Son günlerin hava kaydı (Open-Meteo past_days; istasyon ölçümü değil, modelin geçmiş kaydı). tahmini_oku ile okunur."""
+    windows_sertifikalarini_kullan()
+    cevap = requests.get(
+        API_ADRESI,
+        params={"latitude": round(enlem, 4), "longitude": round(boylam, 4), "daily": ",".join(GUNLUK_ALANLAR),
+                "timezone": "Europe/Istanbul", "past_days": gun_sayisi, "forecast_days": 1},
+        headers={"User-Agent": "ciftci-platformu/0.1"},
+        timeout=30,
+    )
+    cevap.raise_for_status()
+    return cevap.json()
+
+
 def tahmini_oku(veri: dict) -> pd.DataFrame:
     """API cevabını günlük tabloya çevirir: tarih, en_dusuk, en_yuksek, yagis_mm, yagis_olasiligi, ruzgar_kmsa."""
     gunluk = veri.get("daily") or {}

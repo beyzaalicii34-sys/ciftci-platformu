@@ -1,6 +1,6 @@
 // Abonelik deposu (Cloudflare Worker + KV). Sitede "Bildirimleri aç" denince telefonun abonelik kodu ve
 // seçilen il/ilçe burada saklanır. Ad, telefon, e-posta ALINMAZ. Gönderici listeyi gizli anahtarla okur.
-//   POST /abone   {abonelik, il, ilce, urunler?}   (site; urunler: en fazla 3 ürün adı)
+//   POST /abone   {abonelik, il, ilce, urunler?}   (site; urunler: en fazla 3 ürün adı; ilk abonelik günü de saklanır)
 //   POST /iptal   {endpoint}             (site)
 //   GET  /aboneler                       (gönderici, Authorization: Bearer ABONE_ANAHTARI)
 //   POST /sil     {anahtarlar: [...]}    (gönderici, aynı anahtar)
@@ -74,13 +74,20 @@ async function abone(istek, env) {
     || !urunler.every((u) => typeof u === "string" && YER_ADI.test(u))) {
     return cevap({ hata: "geçersiz abonelik" }, 400);
   }
+  const kayit = await kayitAnahtari(v.abonelik.endpoint);
   const meta = { e: v.abonelik.endpoint, k: { p256dh: v.abonelik.keys.p256dh, auth: v.abonelik.keys.auth },
-    il: v.il, ilce: v.ilce, u: [...new Set(urunler)] };
+    il: v.il, ilce: v.ilce, u: [...new Set(urunler)], t: await ilkTarih(env, kayit) };
   if (new TextEncoder().encode(JSON.stringify(meta)).length > EN_FAZLA_META) {
     return cevap({ hata: "abonelik çok uzun" }, 400);
   }
-  await env.ABONELER.put(await kayitAnahtari(meta.e), "1", { metadata: meta });
+  await env.ABONELER.put(kayit, "1", { metadata: meta });
   return cevap({ tamam: true });
+}
+
+// Abonelik günü (haftalık özet bu günden önceye gitmez). Yer/ürün değiştirmek günü sıfırlamaz.
+async function ilkTarih(env, anahtar) {
+  const eski = await env.ABONELER.getWithMetadata(anahtar);
+  return (eski.metadata && eski.metadata.t) || new Date().toISOString().slice(0, 10);
 }
 
 async function iptal(istek, env) {
@@ -106,7 +113,7 @@ async function aboneler(istek, env) {
     for (const k of sayfa.keys) {
       if (!k.metadata) continue;
       liste.push({ anahtar: k.name, abonelik: { endpoint: k.metadata.e, keys: k.metadata.k },
-        il: k.metadata.il, ilce: k.metadata.ilce, urunler: k.metadata.u || [] });
+        il: k.metadata.il, ilce: k.metadata.ilce, urunler: k.metadata.u || [], tarih: k.metadata.t || "" });
     }
     imlec = sayfa.list_complete ? undefined : sayfa.cursor;
   } while (imlec);

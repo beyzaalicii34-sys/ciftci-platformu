@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from ortak import gonderim_gunlugu as gg
 from ortak import hava
 from ortak import tarim_kurallari as tk
 from ortak import zirai_bildirimler as zb
@@ -81,10 +82,14 @@ def urune_gore_suz(bildirimler: list[dict], urunler: list[str] | None) -> list[d
     return [b for b in bildirimler if anahtar(str(b.get("urun", ""))) in secili]
 
 
-def hava_satirlari(uyarilar: list[dict], bugun: date) -> list[str]:
+def yakin_uyarilar(uyarilar: list[dict], bugun: date) -> list[dict]:
     """Yalnız bugün ve yarın için hava uyarıları (öbür günler sonraki sabahlarda gelir)."""
     gunler = {bugun, bugun + timedelta(days=1)}
-    return [hava.uyari_metni(u) for u in uyarilar if pd.Timestamp(u["tarih"]).date() in gunler]
+    return [u for u in uyarilar if pd.Timestamp(u["tarih"]).date() in gunler]
+
+
+def hava_satirlari(uyarilar: list[dict], bugun: date) -> list[str]:
+    return [hava.uyari_metni(u) for u in yakin_uyarilar(uyarilar, bugun)]
 
 
 def zirai_satirlari(bildirimler: list[dict], ham_tahmin: dict | None) -> list[str]:
@@ -117,10 +122,16 @@ def mesaj_olustur(yer: str, satirlar: list[str]) -> dict | None:
 def gunun_mesaji(il: str, ilce: str, bugun: date, ham_tahmin: dict | None,
                  zirai_tablo: pd.DataFrame, duyurular: list[dict], urunler: list[str] | None = None) -> dict | None:
     """Bir il/ilçe için bütün parçaları birleştirir. ham_tahmin None ise (tahmin alınamadı) hava kısmı atlanır."""
-    satirlar = []
-    if ham_tahmin:
-        satirlar += hava_satirlari(hava.uyarilari_bul(hava.tahmini_oku(ham_tahmin), hava.esikleri_oku()), bugun)
+    return gunun_paketi(il, ilce, bugun, ham_tahmin, zirai_tablo, duyurular, urunler)[0]
+
+
+def gunun_paketi(il: str, ilce: str, bugun: date, ham_tahmin: dict | None, zirai_tablo: pd.DataFrame,
+                 duyurular: list[dict], urunler: list[str] | None = None) -> tuple[dict | None, list[dict]]:
+    """(mesaj, gönderim günlüğü satırları). Mesaj None ise günlüğe de bir şey yazılmaz."""
+    uyarilar = yakin_uyarilar(hava.uyarilari_bul(hava.tahmini_oku(ham_tahmin), hava.esikleri_oku()), bugun)         if ham_tahmin else []
     zirai = urune_gore_suz(yeni_zirai_bildirimler(zirai_tablo, il, ilce, bugun), urunler)
-    satirlar += zirai_satirlari(zirai, ham_tahmin)
-    satirlar += gunun_duyurulari(duyurular, il, ilce, bugun)
-    return mesaj_olustur(ilce or il, satirlar)
+    satirlar = [hava.uyari_metni(u) for u in uyarilar] + zirai_satirlari(zirai, ham_tahmin)         + gunun_duyurulari(duyurular, il, ilce, bugun)
+    mesaj = mesaj_olustur(ilce or il, satirlar)
+    if mesaj is None:
+        return None, []
+    return mesaj, gg.hava_olaylari(uyarilar, il, ilce, bugun) + gg.zirai_olaylari(zirai, il, ilce, bugun)

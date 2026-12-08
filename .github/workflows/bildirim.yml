@@ -1,4 +1,4 @@
-# Her sabah aboneli telefonlara günün uyarılarını gönderir (ortak/bildirim_gonderici.py).
+# Her sabah aboneli telefonlara günün uyarılarını gönderir (ortak/bildirim_gonderici.py); pazar günleri haftalık özet de.
 # Sırlar GitHub Secrets'ta: VAPID_OZEL_ANAHTAR, ABONE_ANAHTARI. Hizmet açılmadıysa hiçbir şey yapmadan biter.
 name: Günlük bildirim
 
@@ -8,7 +8,7 @@ on:
   workflow_dispatch: {}   # GitHub'da "Run workflow" düğmesiyle elle de çalışır
 
 permissions:
-  contents: read
+  contents: write  # yalnız gönderim günlüğünü "veri" sürümüne yüklemek için (kişisel bilgi içermez)
 
 jobs:
   gonder:
@@ -21,8 +21,27 @@ jobs:
           python-version: "3.15"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Gönderim günlüğünü indir (haftalık özet için; ilk seferde yoktur)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p veri/islenmis
+          # Dosya sürümde varsa indirilmeli; indirilemezse dur (yarım günlük eskisinin üstüne yazılmasın)
+          if gh release view veri --json assets -q '.assets[].name' | grep -qx gonderim_gunlugu.csv; then
+            gh release download veri -p gonderim_gunlugu.csv -D veri/islenmis
+          else
+            echo "Günlük henüz yok."
+          fi
       - name: Bildirimleri gönder
         env:
           VAPID_OZEL_ANAHTAR: ${{ secrets.VAPID_OZEL_ANAHTAR }}
           ABONE_ANAHTARI: ${{ secrets.ABONE_ANAHTARI }}
         run: python -m ortak.bildirim_gonderici
+      - name: Gönderim günlüğünü yükle
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f veri/islenmis/gonderim_gunlugu.csv ]; then
+            gh release upload veri veri/islenmis/gonderim_gunlugu.csv --clobber
+          fi
