@@ -12,7 +12,7 @@ import pandas as pd
 from ortak import hava
 from ortak import tarim_kurallari as tk
 from ortak import zirai_bildirimler as zb
-from ortak.urun_adlari import anahtar
+from ortak.urun_adlari import anahtar, tr_kucuk
 
 # Açık (gizli olmayan) ayarlar — site ve gönderici ikisi de buradan okur. Boşsa bildirim hizmeti kapalıdır.
 SITE_ADRESI = "https://beyzaalicii34-sys.github.io/ciftci-platformu/"
@@ -24,13 +24,14 @@ DUYURU_DOSYASI = Path(__file__).resolve().parent.parent / "veri" / "duyurular.cs
 DUYURU_SUTUNLARI = ["no", "il", "ilce", "baslik", "metin", "gonderim_tarihi", "durum"]
 TUM_ILLER = "Tümü"
 EN_FAZLA_SATIR = 3  # telefon bildirimi kısa olmalı; fazlası "+N uyarı daha" olur
+_ALFABE = " abcçdefgğhıijklmnoöprsştuüvyz"  # Türkçe sıralama için
 EN_FAZLA_URUN = 3  # bildirim sayfasında çiftçinin seçebileceği ürün sayısı
 # Bildirim sayfasındaki ürün listesi (hesaplayıcı + bakım rehberi ürünleri). Proje sahibi kontrol edecek.
 URUNLER = sorted([
     "Arpa", "Ayçiçeği", "Badem", "Biber", "Buğday", "Ceviz", "Çay", "Çilek", "Domates", "Elma", "Erik", "Fındık",
-    "Havuç", "Hıyar", "Kanola", "Karpuz", "Kavun", "Kayısı", "Kiraz", "Kuru fasulye", "Mercimek", "Mısır", "Nohut",
-    "Pamuk", "Patates", "Patlıcan", "Soğan", "Şeftali", "Şeker pancarı", "Üzüm", "Vişne", "Yonca", "Zeytin",
-], key=anahtar)
+    "Havuç", "Hıyar", "İncir", "Kanola", "Karpuz", "Kavun", "Kayısı", "Kiraz", "Kuru fasulye", "Mercimek", "Mısır", "Nohut",
+    "Pamuk", "Patates", "Patlıcan", "Soğan", "Şeftali", "Şeker pancarı", "Trabzon hurması", "Turunçgil", "Üzüm", "Vişne", "Yonca", "Zeytin",
+], key=lambda ad: [_ALFABE.find(h) for h in tr_kucuk(ad)])
 
 
 def hizmet_acik_mi() -> bool:

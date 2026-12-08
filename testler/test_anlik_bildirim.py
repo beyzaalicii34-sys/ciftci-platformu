@@ -126,6 +126,8 @@ def test_urun_secen_yalniz_kendi_urununun_uyarisini_alir(tmp_path):
 def test_urun_listesi_tekrarsiz_ve_sirali():
     assert len(ab.URUNLER) == len(set(ab.URUNLER))
     assert ab.URUNLER.index("Çilek") < ab.URUNLER.index("Domates")
+    assert ab.URUNLER.index("Ceviz") < ab.URUNLER.index("Çay")  # Türkçe alfabe sırası
+    assert ab.URUNLER.index("Soğan") < ab.URUNLER.index("Şeftali")
 
 
 @pytest.mark.parametrize("durum,beklenen", [(410, False), (404, False), (500, True), (None, True)])
