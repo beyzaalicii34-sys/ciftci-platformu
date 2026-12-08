@@ -125,3 +125,15 @@ def test_yonetim_sayfasinda_aday_uyarilar_il_ile_suzulur(monkeypatch):
     secim.select("Manisa").run()
     assert not sayfa.exception
     assert list(sayfa.dataframe[-1].value["il"]) == ["Manisa"]
+
+
+def test_yayindaki_kartta_whatsapp_paylas_dugmesi():
+    from urllib.parse import unquote
+    sayfa = ac()
+    assert not sayfa.exception
+    linkler = [unquote(d.proto.url) for d in sayfa.get("link_button")]
+    paylasimlar = [l for l in linkler if l.startswith("https://wa.me/?text=")]
+    elma = [l for l in paylasimlar if "Elma · Elma içkurdu — ilaçlama" in l]
+    assert len(elma) == 1 and "Resmî duyuru: https://izmir.tarimorman.gov.tr/d" in elma[0]
+    assert any("Hava uyarısı" in l for l in paylasimlar)  # don/sıcak kutusu da paylaşılır
+    assert "Üst gübre" not in " ".join(paylasimlar)

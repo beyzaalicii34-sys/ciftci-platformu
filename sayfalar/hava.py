@@ -13,6 +13,7 @@ import requests
 import streamlit as st
 
 from ortak import hava
+from ortak import paylas
 from ortak.anlik_bildirim import BILDIRIM_SAYFASI
 from ortak import tarim_kurallari as tk
 from ortak import zirai_bildirimler as zb
@@ -56,8 +57,9 @@ def urun_listesi(bildirimler) -> list[str]:
     return sorted(urunler | set(bildirimler["urun"]), key=anahtar)
 
 
-def oneri_karti(oneri: dict, etiket: str = "") -> None:
-    """Önceliğe göre renkli kutu: başlık, öneri metni, kaçınılacak günler, gerekçe, kaynak, bilgilendirme notu."""
+def oneri_karti(oneri: dict, etiket: str = "", yer: str = "") -> None:
+    """Önceliğe göre renkli kutu: başlık, öneri metni, kaçınılacak günler, gerekçe, kaynak, bilgilendirme notu.
+    Yayındaki kartta (etiketsiz) "WhatsApp'ta paylaş" düğmesi de olur; ÖRNEK / onay bekleyen paylaşılmaz."""
     with st.container(border=True):
         ONCELIK_KUTUSU[oneri["oncelik"]](f"**{ONCELIK_ETIKETI[oneri['oncelik']]} · {etiket}{oneri['baslik']}**  \n"
                                          f"{oneri['metin']}")
@@ -68,6 +70,12 @@ def oneri_karti(oneri: dict, etiket: str = "") -> None:
         if oneri["kaynak_linki"]:
             st.markdown(f"[Resmî duyuruyu aç]({oneri['kaynak_linki']})")
         st.caption(tk.UYARI_NOTU)
+        if not etiket:
+            paylas_dugmesi(paylas.paylasim_metni(yer, oneri["baslik"], oneri["metin"], oneri["kaynak_linki"]))
+
+
+def paylas_dugmesi(metin: str) -> None:
+    st.link_button("📲 WhatsApp'ta paylaş", paylas.whatsapp_linki(metin), width="stretch")
 
 
 def durum_metni(durum: str) -> str:
@@ -123,7 +131,7 @@ don = tk.don_onerisi(tahmin, simdi, esik)
 if don:
     oneriler.append((don, ""))
 for oneri, etiket in sorted(oneriler, key=lambda o: tk.ONCELIK_SIRASI[o[0]["oncelik"]]):
-    oneri_karti(oneri, etiket)
+    oneri_karti(oneri, etiket, f"{ilce} / {il}")
 if not bildirimler:
     kapsam = f" ({', '.join(urunler)})" if urunler else ""
     st.info(f"{ilce} / {il}{kapsam} için şu an girilmiş resmî zirai bildirim yok. "
@@ -167,6 +175,8 @@ with st.container(border=True):
         st.markdown("**Uyarılar**")
         for uyari in uyarilar:
             st.markdown(hava.uyari_metni(uyari))
+        paylas_dugmesi(paylas.paylasim_metni(f"{ilce} / {il}", "Hava uyarısı",
+                                             "\n".join(hava.uyari_metni(u) for u in uyarilar)))
     else:
         st.markdown(f"✅ Önümüzdeki {gun_sayisi} günde don ya da aşırı sıcak beklenmiyor.")
 
