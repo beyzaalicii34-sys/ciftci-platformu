@@ -86,3 +86,17 @@ def test_pazar_gunu_ozet_gonderilir(monkeypatch):
     monkeypatch.setattr(bg, "abonelikleri_sil", lambda *a: None)
     assert bg.calistir("https://ornek", "k", "oz", PAZAR) == (1, 0)
     assert giden[0][0] == "a" * 64 and giden[0][1]["baslik"] == "Bornova: haftalık özet"
+
+
+def test_evet_sayisi_yalniz_aralikta_ve_tekrarsiz():
+    assert gg.evet_sayisi(["2026-12-01", "2026-12-08", "2026-12-08", "2026-12-10"], date(2026, 12, 7), PAZAR) == 2
+    assert gg.evet_sayisi(None, date(2026, 12, 7), PAZAR) == 0
+
+
+def test_ozette_evet_satiri_yalniz_cevap_varsa():
+    olaylar_yaz()
+    olaylar = gg.yerin_olaylari(gg.oku(), "İzmir", "Bornova", None, date(2026, 12, 7), PAZAR)
+    evetli = gg.ozet_mesaji(olaylar, pd.DataFrame(), "Bornova", evet=2)
+    evetsiz = gg.ozet_mesaji(olaylar, pd.DataFrame(), "Bornova")
+    assert evetli is not None and "Uyarılarımızla 2 kez önlem aldınız (sizin cevabınız)." in evetli["metin"]
+    assert evetsiz is not None and "önlem aldınız" not in evetsiz["metin"]

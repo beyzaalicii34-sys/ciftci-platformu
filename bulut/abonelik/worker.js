@@ -2,6 +2,7 @@
 // seçilen il/ilçe burada saklanır. Ad, telefon, e-posta ALINMAZ. Gönderici listeyi gizli anahtarla okur.
 //   POST /abone   {abonelik, il, ilce, urunler?}   (site; urunler: en fazla 3 ürün adı; ilk abonelik günü de saklanır)
 //   POST /iptal   {endpoint}             (site)
+//   POST /geri    {endpoint, tarih, cevap: "evet"}   (bildirimdeki "Evet, yaptım" düğmesi; o gün kaydedilir)
 //   GET  /aboneler                       (gönderici, Authorization: Bearer ABONE_ANAHTARI)
 //   POST /sil     {anahtarlar: [...]}    (gönderici, aynı anahtar)
 
@@ -21,6 +22,7 @@ export default {
     try {
       if (istek.method === "POST" && yol === "/abone") return await abone(istek, env);
       if (istek.method === "POST" && yol === "/iptal") return await iptal(istek, env);
+      if (istek.method === "POST" && yol === "/geri") return await geri(istek, env);
       if (istek.method === "GET" && yol === "/aboneler") return await aboneler(istek, env);
       if (istek.method === "POST" && yol === "/sil") return await sil(istek, env);
     } catch {
@@ -76,7 +78,7 @@ async function abone(istek, env) {
   }
   const kayit = await kayitAnahtari(v.abonelik.endpoint);
   const meta = { e: v.abonelik.endpoint, k: { p256dh: v.abonelik.keys.p256dh, auth: v.abonelik.keys.auth },
-    il: v.il, ilce: v.ilce, u: [...new Set(urunler)], t: await ilkTarih(env, kayit) };
+    il: v.il, ilce: v.ilce, u: [...new Set(urunler)], ...(await korunanlar(env, kayit)) };
   if (new TextEncoder().encode(JSON.stringify(meta)).length > EN_FAZLA_META) {
     return cevap({ hata: "abonelik çok uzun" }, 400);
   }
@@ -84,10 +86,25 @@ async function abone(istek, env) {
   return cevap({ tamam: true });
 }
 
-// Abonelik günü (haftalık özet bu günden önceye gitmez). Yer/ürün değiştirmek günü sıfırlamaz.
-async function ilkTarih(env, anahtar) {
-  const eski = await env.ABONELER.getWithMetadata(anahtar);
-  return (eski.metadata && eski.metadata.t) || new Date().toISOString().slice(0, 10);
+// Abonelik günü ve "Evet" günleri: yer/ürün değiştirmek bunları sıfırlamaz (özet abonelik gününden önceye gitmez).
+async function korunanlar(env, anahtar) {
+  const eski = (await env.ABONELER.getWithMetadata(anahtar)).metadata || {};
+  return { t: eski.t || new Date().toISOString().slice(0, 10), ev: eski.ev || [] };
+}
+
+// "Evet, yaptım" cevabı: yalnız kayıtlı aboneye, gün olarak; son EN_FAZLA_EVET gün tutulur (haftalık özet için).
+const EN_FAZLA_EVET = 14;
+async function geri(istek, env) {
+  const v = await govde(istek);
+  if (!gecerliEndpoint(v.endpoint) || v.cevap !== "evet" || !/^\d{4}-\d{2}-\d{2}$/.test(v.tarih || "")) {
+    return cevap({ hata: "geçersiz" }, 400);
+  }
+  const kayit = await kayitAnahtari(v.endpoint);
+  const eski = await env.ABONELER.getWithMetadata(kayit);
+  if (!eski.metadata) return cevap({ hata: "abone yok" }, 404);
+  const gunler = [...new Set([...(eski.metadata.ev || []), v.tarih])].sort().slice(-EN_FAZLA_EVET);
+  await env.ABONELER.put(kayit, "1", { metadata: { ...eski.metadata, ev: gunler } });
+  return cevap({ tamam: true });
 }
 
 async function iptal(istek, env) {
@@ -113,7 +130,8 @@ async function aboneler(istek, env) {
     for (const k of sayfa.keys) {
       if (!k.metadata) continue;
       liste.push({ anahtar: k.name, abonelik: { endpoint: k.metadata.e, keys: k.metadata.k },
-        il: k.metadata.il, ilce: k.metadata.ilce, urunler: k.metadata.u || [], tarih: k.metadata.t || "" });
+        il: k.metadata.il, ilce: k.metadata.ilce, urunler: k.metadata.u || [], tarih: k.metadata.t || "",
+        evet: k.metadata.ev || [] });
     }
     imlec = sayfa.list_complete ? undefined : sayfa.cursor;
   } while (imlec);

@@ -184,3 +184,12 @@ def test_bildirim_sayfasi_uretilir(tmp_path):
     assert json.loads((tmp_path / "manifest.webmanifest").read_text(encoding="utf-8"))["display"] == "standalone"
     assert 'rel="manifest"' in (tmp_path / "index.html").read_text(encoding="utf-8")
     assert "bildirim/" in (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
+
+
+def test_uyarili_mesajda_evet_hayir_sorusu_yalniz_duyuruda_yok(tmp_path):
+    tablo = zirai_tablo(tmp_path, f"1,İzmir,,Elma,İçkurdu,ilaçlama,2026-12-07,2026-12-14,,{LINK},2026-12-01,yayında,hayır\n")
+    uyarili, olaylar = ab.gunun_paketi("İzmir", "Bornova", BUGUN, None, tablo, [])
+    assert uyarili is not None and len(olaylar) == 1
+    assert uyarili["soru"] is True and uyarili["tarih"] == "2026-12-07" and uyarili["geri"] == ab.ABONE_ADRESI
+    yalniz_duyuru, olaylar = ab.gunun_paketi("İzmir", "Bornova", BUGUN, None, zirai_tablo(tmp_path, ""), [duyuru()])
+    assert yalniz_duyuru is not None and olaylar == [] and "soru" not in yalniz_duyuru

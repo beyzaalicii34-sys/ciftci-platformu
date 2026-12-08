@@ -134,4 +134,7 @@ def gunun_paketi(il: str, ilce: str, bugun: date, ham_tahmin: dict | None, zirai
     mesaj = mesaj_olustur(ilce or il, satirlar)
     if mesaj is None:
         return None, []
-    return mesaj, gg.hava_olaylari(uyarilar, il, ilce, bugun) + gg.zirai_olaylari(zirai, il, ilce, bugun)
+    olaylar = gg.hava_olaylari(uyarilar, il, ilce, bugun) + gg.zirai_olaylari(zirai, il, ilce, bugun)
+    if olaylar:  # yalnız duyuru varsa "harekete geçtiniz mi" sorulmaz
+        mesaj |= {"soru": True, "tarih": bugun.isoformat(), "geri": ABONE_ADRESI}
+    return mesaj, olaylar

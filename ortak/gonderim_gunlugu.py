@@ -88,7 +88,12 @@ def gerceklesen(gecmis: pd.DataFrame, olay: dict) -> float | None:
     return float(satir.iloc[0][olay["olcut"]])
 
 
-def ozet_mesaji(olaylar: list[dict], gecmis: pd.DataFrame, yer: str) -> dict | None:
+def evet_sayisi(evet_gunleri: list[str] | None, bas: date, bit: date) -> int:
+    """Çiftçinin bu aralıkta "Evet, yaptım" dediği gün sayısı."""
+    return sum(bas.isoformat() <= g <= bit.isoformat() for g in set(evet_gunleri or []))
+
+
+def ozet_mesaji(olaylar: list[dict], gecmis: pd.DataFrame, yer: str, evet: int = 0) -> dict | None:
     """Haftalık özet bildirimi. Bu hafta hiç uyarı gitmediyse None (boş özet gönderilmez)."""
     if not olaylar:
         return None
@@ -101,6 +106,8 @@ def ozet_mesaji(olaylar: list[dict], gecmis: pd.DataFrame, yer: str) -> dict | N
         konular = ", ".join(dict.fromkeys(f"{o['urun']} {o['konu']}".strip() for o in zirai))
         parcalar.append(f"{len(zirai)} zirai uyarı ({konular})")
     satirlar = [f"📋 Son {OZET_GUN_SAYISI} günde sizin için: {', '.join(parcalar)}."]
+    if evet:
+        satirlar.append(f"👍 Uyarılarımızla {evet} kez önlem aldınız (sizin cevabınız).")
     for o in olaylar:
         deger = gerceklesen(gecmis, o) if o["tur"] == HAVA else None
         if deger is None:

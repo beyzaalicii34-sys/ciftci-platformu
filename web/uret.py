@@ -200,7 +200,7 @@ don ve sıcak uyarısı, tarım müdürlüğünün zirai uyarıları (ilaçlama/
 </div>
 <h2>Hangi bilgiler saklanır?</h2>
 <p>Adınız, telefon numaranız ya da e-postanız <strong>alınmaz</strong>. Yalnızca seçtiğiniz il/ilçe, ürünler ve
-telefonunuzun tarayıcısının bildirim için verdiği kod saklanır. "Bildirimleri kapat"a basınca bu kayıt silinir.</p>
+telefonunuzun tarayıcısının bildirim için verdiği kod, bildirimleri açtığınız gün ve bildirimdeki "Evet, yaptım" düğmesine bastığınız günler saklanır (haftalık özet için). "Bildirimleri kapat"a basınca bu kayıt silinir.</p>
 <p>Hava tahmini: Open-Meteo (CC BY 4.0). Uyarılar bilgilendirme amaçlıdır; ilaç etiketine ve tarım müdürlüğüne uyun.</p>
 <script src="../bildirim.js" defer></script>"""
     return sayfa("Telefona uyarı alın", "Don, zirai uyarı ve duyuruları telefonunuza bildirim olarak alın. Ücretsiz.",

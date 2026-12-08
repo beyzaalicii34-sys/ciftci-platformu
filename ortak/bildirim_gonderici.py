@@ -32,7 +32,7 @@ def _yetki(anahtar: str) -> dict:
 
 
 def aboneleri_getir(adres: str, anahtar: str) -> list[dict]:
-    """[{anahtar, abonelik:{endpoint, keys}, il, ilce, urunler, tarih}, ...] (eski kayıtlarda urunler/tarih yok)"""
+    """[{anahtar, abonelik:{endpoint, keys}, il, ilce, urunler, tarih, evet}, ...] (eski kayıtlarda bunlar yok)"""
     cevap = requests.get(f"{adres}/aboneler", headers=_yetki(anahtar), timeout=30)
     cevap.raise_for_status()
     return cevap.json()
@@ -97,7 +97,8 @@ def ozetleri_gonder(aboneler: list[dict], konumlar, ozel_anahtar: str, bugun: da
             continue
         if (il, ilce) not in gecmisler:
             gecmisler[(il, ilce)] = gecmis_al(konumlar, il, ilce)
-        mesaj = gg.ozet_mesaji(olaylar, gecmisler[(il, ilce)], ilce or il)
+        mesaj = gg.ozet_mesaji(olaylar, gecmisler[(il, ilce)], ilce or il,
+                               gg.evet_sayisi(abone.get("evet"), bas, bugun))
         if mesaj is None:
             continue
         if gonder(abone, mesaj | {"adres": ab.SITE_ADRESI}, ozel_anahtar):
