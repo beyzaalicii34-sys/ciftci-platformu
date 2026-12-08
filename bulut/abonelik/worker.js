@@ -1,6 +1,6 @@
 // Abonelik deposu (Cloudflare Worker + KV). Sitede "Bildirimleri aç" denince telefonun abonelik kodu ve
 // seçilen il/ilçe burada saklanır. Ad, telefon, e-posta ALINMAZ. Gönderici listeyi gizli anahtarla okur.
-//   POST /abone   {abonelik, il, ilce}   (site)
+//   POST /abone   {abonelik, il, ilce, urunler?}   (site; urunler: en fazla 3 ürün adı)
 //   POST /iptal   {endpoint}             (site)
 //   GET  /aboneler                       (gönderici, Authorization: Bearer ABONE_ANAHTARI)
 //   POST /sil     {anahtarlar: [...]}    (gönderici, aynı anahtar)
@@ -8,6 +8,7 @@
 const SITE = "https://beyzaalicii34-sys.github.io";
 const IZINLI_SUNUCULAR = [/^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/,
   /^web\.push\.apple\.com$/, /\.notify\.windows\.com$/];
+const EN_FAZLA_URUN = 3;
 const YER_ADI = /^[\p{L} .'-]{2,40}$/u;
 const B64URL = /^[A-Za-z0-9_-]+={0,2}$/;
 const EN_FAZLA_GOVDE = 4096;
@@ -67,11 +68,14 @@ function gecerliAbonelik(a) {
 
 async function abone(istek, env) {
   const v = await govde(istek);
-  if (!gecerliAbonelik(v.abonelik) || !YER_ADI.test(v.il || "") || !YER_ADI.test(v.ilce || "")) {
+  const urunler = v.urunler === undefined ? [] : v.urunler;
+  if (!gecerliAbonelik(v.abonelik) || !YER_ADI.test(v.il || "") || !YER_ADI.test(v.ilce || "")
+    || !Array.isArray(urunler) || urunler.length > EN_FAZLA_URUN
+    || !urunler.every((u) => typeof u === "string" && YER_ADI.test(u))) {
     return cevap({ hata: "geçersiz abonelik" }, 400);
   }
   const meta = { e: v.abonelik.endpoint, k: { p256dh: v.abonelik.keys.p256dh, auth: v.abonelik.keys.auth },
-    il: v.il, ilce: v.ilce };
+    il: v.il, ilce: v.ilce, u: [...new Set(urunler)] };
   if (new TextEncoder().encode(JSON.stringify(meta)).length > EN_FAZLA_META) {
     return cevap({ hata: "abonelik çok uzun" }, 400);
   }
@@ -102,7 +106,7 @@ async function aboneler(istek, env) {
     for (const k of sayfa.keys) {
       if (!k.metadata) continue;
       liste.push({ anahtar: k.name, abonelik: { endpoint: k.metadata.e, keys: k.metadata.k },
-        il: k.metadata.il, ilce: k.metadata.ilce });
+        il: k.metadata.il, ilce: k.metadata.ilce, urunler: k.metadata.u || [] });
     }
     imlec = sayfa.list_complete ? undefined : sayfa.cursor;
   } while (imlec);

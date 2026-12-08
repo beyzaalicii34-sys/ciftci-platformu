@@ -8,6 +8,7 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
+from cekiciler import zirai_uyarilar as zu
 from ortak import hava
 from ortak import zirai_bildirimler as zb
 from ortak.tasarim import ust_bant
@@ -77,3 +78,20 @@ gosterim = tablo.copy()
 for sutun in ("baslangic", "bitis"):
     gosterim[sutun] = pd.to_datetime(gosterim[sutun]).dt.strftime("%d.%m.%Y")
 st.dataframe(gosterim, hide_index=True, width="stretch")
+
+# --- Aday uyarılar (cekiciler/zirai_uyarilar.py) ---
+with st.container(border=True):
+    st.markdown("**Müdürlük sitelerinde bulunan aday uyarılar**")
+    st.caption("Yalnız başlık ve link. Linki açıp okuyun; gerçekten zirai uyarıysa yukarıdaki formdan girin. "
+               "Listeyi yenilemek için: `python -m cekiciler.zirai_uyarilar` (81 il, birkaç dakika).")
+    adaylar = zu.adaylari_oku()
+    if adaylar.empty:
+        st.info("Henüz aday yok. Yukarıdaki komutla tarayın.")
+    else:
+        aday_iller = ["(hepsi)"] + sorted(adaylar["il"].unique().tolist(), key=anahtar)
+        secili_il = st.selectbox("İl", aday_iller, key="aday_il")
+        if secili_il != "(hepsi)":
+            adaylar = adaylar[adaylar["il"].eq(secili_il)]
+        st.dataframe(adaylar, hide_index=True, width="stretch",
+                     column_config={"link": st.column_config.LinkColumn("Link", display_text="Aç"),
+                                    "bulunma_tarihi": "Bulunma", "baslik": "Başlık", "il": "İl"})

@@ -3,6 +3,7 @@
 from datetime import datetime
 from pathlib import Path
 
+import pandas as pd
 import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
@@ -108,3 +109,19 @@ def test_yonetim_sayfasinda_ekleme_onay_bekliyor(monkeypatch, sahte_ortam):
     assert "3 numaralı" in sayfa.success[0].value
     assert "3,Ankara,,Kiraz,Kiraz sineği,ilaçlama" in sahte_ortam.read_text(encoding="utf-8")
     assert sahte_ortam.read_text(encoding="utf-8").strip().endswith("onay bekliyor,")
+
+
+def test_yonetim_sayfasinda_aday_uyarilar_il_ile_suzulur(monkeypatch):
+    from cekiciler import zirai_uyarilar as zu
+    monkeypatch.setenv("CIFTCI_YONETICI", "1")
+    monkeypatch.setattr(zu, "adaylari_oku", lambda: pd.DataFrame([
+        {"il": "İzmir", "baslik": "Ureticilerimizin Dikkatine", "link": "https://izmir.tarimorman.gov.tr/a",
+         "bulunma_tarihi": "2026-12-08"},
+        {"il": "Manisa", "baslik": "Bag Mildiyosu Uyarisi", "link": "https://manisa.tarimorman.gov.tr/b",
+         "bulunma_tarihi": "2026-12-08"}]))
+    sayfa = ac(YONETIM)
+    assert not sayfa.exception
+    secim = sayfa.selectbox(key="aday_il")
+    secim.select("Manisa").run()
+    assert not sayfa.exception
+    assert list(sayfa.dataframe[-1].value["il"]) == ["Manisa"]

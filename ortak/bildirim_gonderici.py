@@ -2,7 +2,7 @@
 
 GitHub Actions her sabah çalıştırır (.github/workflows/bildirim.yml). Sırlar yalnız ortam değişkeninden okunur:
 VAPID_OZEL_ANAHTAR, ABONE_ANAHTARI. Denemek için (gönderim ve sır yok):
-    python -m ortak.bildirim_gonderici --deneme İzmir Bornova
+    python -m ortak.bildirim_gonderici --deneme İzmir Bornova [Elma Kiraz]
 """
 
 import json
@@ -30,7 +30,7 @@ def _yetki(anahtar: str) -> dict:
 
 
 def aboneleri_getir(adres: str, anahtar: str) -> list[dict]:
-    """[{anahtar, abonelik:{endpoint, keys}, il, ilce}, ...]"""
+    """[{anahtar, abonelik:{endpoint, keys}, il, ilce, urunler}, ...] (eski kayıtlarda urunler yok)"""
     cevap = requests.get(f"{adres}/aboneler", headers=_yetki(anahtar), timeout=30)
     cevap.raise_for_status()
     return cevap.json()
@@ -41,11 +41,12 @@ def abonelikleri_sil(adres: str, anahtar: str, anahtarlar: list[str]) -> None:
         requests.post(f"{adres}/sil", json={"anahtarlar": anahtarlar}, headers=_yetki(anahtar), timeout=30).raise_for_status()
 
 
-def grupla(aboneler: list[dict]) -> dict[tuple[str, str], list[dict]]:
-    """Aynı il/ilçedekiler tek hava isteği ve tek mesaj paylaşır."""
-    gruplar: dict[tuple[str, str], list[dict]] = {}
+def grupla(aboneler: list[dict]) -> dict[tuple[str, str, tuple[str, ...]], list[dict]]:
+    """Aynı il/ilçe ve aynı ürünleri seçenler tek mesaj paylaşır (ürün seçmeyenlerin ürün kısmı boştur)."""
+    gruplar: dict[tuple[str, str, tuple[str, ...]], list[dict]] = {}
     for abone in aboneler:
-        gruplar.setdefault((abone["il"], abone["ilce"]), []).append(abone)
+        urunler = tuple(sorted(abone.get("urunler") or []))
+        gruplar.setdefault((abone["il"], abone["ilce"], urunler), []).append(abone)
     return gruplar
 
 
@@ -77,8 +78,11 @@ def calistir(adres: str, anahtar: str, ozel_anahtar: str, bugun: date) -> tuple[
     zirai, _ = zb.bildirimleri_oku()
     duyurular = ab.duyurulari_oku()
     gonderilen, silinecek = 0, []
-    for (il, ilce), grup in grupla(aboneleri_getir(adres, anahtar)).items():
-        mesaj = ab.gunun_mesaji(il, ilce, bugun, tahmin_al(konumlar, il, ilce), zirai, duyurular)
+    tahminler: dict[tuple[str, str], dict | None] = {}  # her ilçe için tek hava isteği
+    for (il, ilce, urunler), grup in grupla(aboneleri_getir(adres, anahtar)).items():
+        if (il, ilce) not in tahminler:
+            tahminler[(il, ilce)] = tahmin_al(konumlar, il, ilce)
+        mesaj = ab.gunun_mesaji(il, ilce, bugun, tahminler[(il, ilce)], zirai, duyurular, list(urunler))
         if not mesaj:
             continue
         for abone in grup:
@@ -90,16 +94,17 @@ def calistir(adres: str, anahtar: str, ozel_anahtar: str, bugun: date) -> tuple[
     return gonderilen, len(silinecek)
 
 
-def deneme(il: str, ilce: str) -> None:
-    """Gönderim yapmadan bu il/ilçe için bugünkü mesajı ekrana yazar."""
+def deneme(il: str, ilce: str, urunler: list[str] | None = None) -> None:
+    """Gönderim yapmadan bu il/ilçe (ve ürünler) için bugünkü mesajı ekrana yazar."""
     zirai, _ = zb.bildirimleri_oku()
-    mesaj = ab.gunun_mesaji(il, ilce, turkiye_bugun(), tahmin_al(hava.konumlari_oku(), il, ilce), zirai, ab.duyurulari_oku())
+    mesaj = ab.gunun_mesaji(il, ilce, turkiye_bugun(), tahmin_al(hava.konumlari_oku(), il, ilce), zirai,
+                            ab.duyurulari_oku(), urunler)
     print(json.dumps(mesaj, ensure_ascii=False, indent=2) if mesaj else "Bugün bu yer için bildirim yok.")
 
 
 def main(argumanlar: list[str]) -> int:
-    if argumanlar[:1] == ["--deneme"] and len(argumanlar) == 3:
-        deneme(argumanlar[1], argumanlar[2])
+    if argumanlar[:1] == ["--deneme"] and len(argumanlar) >= 3:
+        deneme(argumanlar[1], argumanlar[2], argumanlar[3:])
         return 0
     if not ab.hizmet_acik_mi():
         print("Bildirim hizmeti henüz açılmadı (ortak/anlik_bildirim.py: ABONE_ADRESI / VAPID_ACIK_ANAHTAR boş).")

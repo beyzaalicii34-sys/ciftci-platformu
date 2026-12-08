@@ -10,6 +10,7 @@ from pywebpush import WebPushException
 
 from bulut import kur
 from ortak import anlik_bildirim as ab
+from ortak import tarim_kurallari as tk
 from ortak import bildirim_gonderici as bg
 from ortak import zirai_bildirimler as zb
 from web import uret
@@ -87,7 +88,7 @@ def test_tahmin_yoksa_yine_mesaj_gider(tmp_path):
     tablo = zirai_tablo(tmp_path, f"1,İzmir,,Elma,İçkurdu,ilaçlama,2026-12-07,2026-12-14,,{LINK},2026-12-01,yayında,hayır\n")
     mesaj = ab.gunun_mesaji("İzmir", "Bornova", BUGUN, None, tablo, [duyuru()])
     assert mesaj is not None
-    assert mesaj["metin"] == "🌿 Elma · İçkurdu — ilaçlama\n📢 Toplantı: Salı 10:00"
+    assert mesaj["metin"] == f"🌿 Elma · İçkurdu — ilaçlama {tk.ILAC_NOTU}\n📢 Toplantı: Salı 10:00"
 
 
 def test_soylenecek_yoksa_mesaj_yok(tmp_path):
@@ -105,9 +106,26 @@ class SahteCevap:
         self.status_code = durum
 
 
-def test_grupla():
-    gruplar = bg.grupla([ABONE, ABONE | {"anahtar": "b"}, ABONE | {"ilce": "Konak"}])
-    assert {k: len(v) for k, v in gruplar.items()} == {("İzmir", "Bornova"): 2, ("İzmir", "Konak"): 1}
+def test_grupla_il_ilce_ve_urune_gore():
+    gruplar = bg.grupla([ABONE, ABONE | {"anahtar": "b"}, ABONE | {"ilce": "Konak"},
+                         ABONE | {"urunler": ["Kiraz", "Elma"]}, ABONE | {"urunler": ["Elma", "Kiraz"]}])
+    assert {k: len(v) for k, v in gruplar.items()} == {
+        ("İzmir", "Bornova", ()): 2, ("İzmir", "Konak", ()): 1, ("İzmir", "Bornova", ("Elma", "Kiraz")): 2}
+
+
+def test_urun_secen_yalniz_kendi_urununun_uyarisini_alir(tmp_path):
+    tablo = zirai_tablo(tmp_path, f"1,İzmir,,Elma,İçkurdu,ilaçlama,2026-12-07,2026-12-14,,{LINK},2026-12-01,yayında,hayır\n"
+                                  f"2,İzmir,,Buğday,Pas,ilaçlama,2026-12-07,2026-12-14,,{LINK},2026-12-01,yayında,hayır\n")
+    elmaci = ab.gunun_mesaji("İzmir", "Bornova", BUGUN, None, tablo, [], ["elma"])
+    assert elmaci is not None and "Elma" in elmaci["metin"] and "Buğday" not in elmaci["metin"]
+    assert ab.gunun_mesaji("İzmir", "Bornova", BUGUN, None, tablo, [], ["Zeytin"]) is None
+    hepsi = ab.gunun_mesaji("İzmir", "Bornova", BUGUN, None, tablo, [])
+    assert hepsi is not None and "Buğday" in hepsi["metin"] and "Elma" in hepsi["metin"]
+
+
+def test_urun_listesi_tekrarsiz_ve_sirali():
+    assert len(ab.URUNLER) == len(set(ab.URUNLER))
+    assert ab.URUNLER.index("Çilek") < ab.URUNLER.index("Domates")
 
 
 @pytest.mark.parametrize("durum,beklenen", [(410, False), (404, False), (500, True), (None, True)])

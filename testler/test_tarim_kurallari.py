@@ -164,3 +164,12 @@ def test_saatlik_veri_yoksa_cokmez():
 def test_siralama_once_acil():
     sirali = tk.onerileri_sirala([{"oncelik": tk.BILGI}, {"oncelik": tk.ACIL}, {"oncelik": tk.BU_HAFTA}])
     assert [o["oncelik"] for o in sirali] == [tk.ACIL, tk.BU_HAFTA, tk.BILGI]
+
+
+def test_ilaclama_onerisinde_ilac_notu_var_gubrede_yok():
+    ilac, _ = oneri(gunluk(), saatlik())
+    assert ilac["metin"].endswith(tk.ILAC_NOTU)
+    uzak, _ = oneri(gunluk(), saatlik(), bildirim(baslangic="2027-01-20", bitis="2027-01-30"))
+    assert uzak["metin"].endswith(tk.ILAC_NOTU)  # tarihi uzak olsa da not var
+    gubre, _ = oneri(gunluk(), saatlik(), bildirim(tur="gübreleme"))
+    assert tk.ILAC_NOTU not in gubre["metin"]

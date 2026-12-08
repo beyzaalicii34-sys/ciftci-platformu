@@ -12,6 +12,7 @@ import pandas as pd
 from ortak import hava
 from ortak import tarim_kurallari as tk
 from ortak import zirai_bildirimler as zb
+from ortak.urun_adlari import anahtar
 
 # Açık (gizli olmayan) ayarlar — site ve gönderici ikisi de buradan okur. Boşsa bildirim hizmeti kapalıdır.
 SITE_ADRESI = "https://beyzaalicii34-sys.github.io/ciftci-platformu/"
@@ -23,6 +24,13 @@ DUYURU_DOSYASI = Path(__file__).resolve().parent.parent / "veri" / "duyurular.cs
 DUYURU_SUTUNLARI = ["no", "il", "ilce", "baslik", "metin", "gonderim_tarihi", "durum"]
 TUM_ILLER = "Tümü"
 EN_FAZLA_SATIR = 3  # telefon bildirimi kısa olmalı; fazlası "+N uyarı daha" olur
+EN_FAZLA_URUN = 3  # bildirim sayfasında çiftçinin seçebileceği ürün sayısı
+# Bildirim sayfasındaki ürün listesi (hesaplayıcı + bakım rehberi ürünleri). Proje sahibi kontrol edecek.
+URUNLER = sorted([
+    "Arpa", "Ayçiçeği", "Badem", "Biber", "Buğday", "Ceviz", "Çay", "Çilek", "Domates", "Elma", "Erik", "Fındık",
+    "Havuç", "Hıyar", "Kanola", "Karpuz", "Kavun", "Kayısı", "Kiraz", "Kuru fasulye", "Mercimek", "Mısır", "Nohut",
+    "Pamuk", "Patates", "Patlıcan", "Soğan", "Şeftali", "Şeker pancarı", "Üzüm", "Vişne", "Yonca", "Zeytin",
+], key=anahtar)
 
 
 def hizmet_acik_mi() -> bool:
@@ -64,6 +72,14 @@ def yeni_zirai_bildirimler(tablo: pd.DataFrame, il: str, ilce: str, bugun: date)
     return [k for k in zb.ilgili_bildirimler(tablo, il, ilce, [], bugun, 0) if _ilk_gun(k) == bugun]
 
 
+def urune_gore_suz(bildirimler: list[dict], urunler: list[str] | None) -> list[dict]:
+    """Çiftçi ürün seçtiyse yalnız o ürünlerin zirai bildirimleri; seçmediyse hepsi (eski abonelikler de böyle)."""
+    if not urunler:
+        return bildirimler
+    secili = {anahtar(u) for u in urunler}
+    return [b for b in bildirimler if anahtar(str(b.get("urun", ""))) in secili]
+
+
 def hava_satirlari(uyarilar: list[dict], bugun: date) -> list[str]:
     """Yalnız bugün ve yarın için hava uyarıları (öbür günler sonraki sabahlarda gelir)."""
     gunler = {bugun, bugun + timedelta(days=1)}
@@ -75,7 +91,8 @@ def zirai_satirlari(bildirimler: list[dict], ham_tahmin: dict | None) -> list[st
     if not bildirimler:
         return []
     if not ham_tahmin:
-        return [f"🌿 {tk.bildirim_basligi(b)}" for b in bildirimler]
+        return [f"🌿 {tk.bildirim_basligi(b)}" + (f" {tk.ILAC_NOTU}" if b["islem_turu"] == "ilaçlama" else "")
+                for b in bildirimler]
     tahmin = hava.tahmini_oku(ham_tahmin)
     simdi = hava.yerel_simdi(ham_tahmin)
     esik = tk.esikleri_oku()
@@ -97,11 +114,12 @@ def mesaj_olustur(yer: str, satirlar: list[str]) -> dict | None:
 
 
 def gunun_mesaji(il: str, ilce: str, bugun: date, ham_tahmin: dict | None,
-                 zirai_tablo: pd.DataFrame, duyurular: list[dict]) -> dict | None:
+                 zirai_tablo: pd.DataFrame, duyurular: list[dict], urunler: list[str] | None = None) -> dict | None:
     """Bir il/ilçe için bütün parçaları birleştirir. ham_tahmin None ise (tahmin alınamadı) hava kısmı atlanır."""
     satirlar = []
     if ham_tahmin:
         satirlar += hava_satirlari(hava.uyarilari_bul(hava.tahmini_oku(ham_tahmin), hava.esikleri_oku()), bugun)
-    satirlar += zirai_satirlari(yeni_zirai_bildirimler(zirai_tablo, il, ilce, bugun), ham_tahmin)
+    zirai = urune_gore_suz(yeni_zirai_bildirimler(zirai_tablo, il, ilce, bugun), urunler)
+    satirlar += zirai_satirlari(zirai, ham_tahmin)
     satirlar += gunun_duyurulari(duyurular, il, ilce, bugun)
     return mesaj_olustur(ilce or il, satirlar)

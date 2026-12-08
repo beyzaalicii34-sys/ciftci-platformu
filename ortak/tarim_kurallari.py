@@ -159,6 +159,16 @@ def gunluk_ozet(gunluk: pd.DataFrame, saatlik_d: pd.DataFrame, esik: dict) -> pd
 
 # --- Öneriler ---
 
+# Sahibin kuralı (8 Ara 2026): ilaçlamayla ilgili her öneri ve bildirimde bulunur.
+ILAC_NOTU = "⚠️ Uygulamadan önce ilaç etiketini okuyun / ziraat mühendisinize danışın."
+
+
+def _notla(sonuc: dict, tur: str) -> dict:
+    """İlaçlama önerisinin metnine ilaç notunu ekler."""
+    if tur == "ilaçlama":
+        sonuc["metin"] = f"{sonuc['metin']} {ILAC_NOTU}".strip()
+    return sonuc
+
 def bildirim_basligi(bildirim: dict) -> str:
     """'Elma · Elma içkurdu — ilaçlama'"""
     konu = bildirim.get("zararli") or bildirim.get("aciklama", "")[:40]
@@ -212,10 +222,10 @@ def bildirim_onerisi(bildirim: dict, ozet: pd.DataFrame, saatlik_d: pd.DataFrame
     if sonuc["oncelik"] == BILGI:
         sonuc["metin"] = (f"Bildirim {gun_etiketi(bas, uzun=True)} günü başlıyor. "
                           "Tarih yaklaşınca uygun gün ve saat burada gösterilecek.")
-        return sonuc
+        return _notla(sonuc, tur)
     if tur not in ("ilaçlama", "gübreleme") or p_bas >= p_bit:
         sonuc["metin"] = str(bildirim.get("aciklama", "")).strip()
-        return sonuc
+        return _notla(sonuc, tur)
 
     en_uygun, kacin, gerekce = _hava_onerisi(tur, ozet, saatlik_d, p_bas, p_bit, esik)
     sonuc.update(en_uygun=en_uygun, kacinilacak=kacin, gerekce=gerekce)
@@ -229,7 +239,7 @@ def bildirim_onerisi(bildirim: dict, ozet: pd.DataFrame, saatlik_d: pd.DataFrame
     if bit <= son_tahmin:
         parcalar.append(f"Bildirim {gun_etiketi(bit, uzun=True)} gününe kadar geçerli.")
     sonuc["metin"] = " ".join(parcalar)
-    return sonuc
+    return _notla(sonuc, tur)
 
 
 def don_onerisi(gunluk: pd.DataFrame, simdi: datetime, esik: dict) -> dict | None:

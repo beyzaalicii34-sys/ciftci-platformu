@@ -168,15 +168,26 @@ def ana_sayfa() -> str:
 
 
 
+def urun_kutulari() -> str:
+    """En fazla 3 ürün seçim kutusu. Ürün seçilmezse ilçedeki bütün zirai uyarılar gelir."""
+    secenekler = '<option value="">— seçmeyin —</option>' + "".join(
+        f'<option value="{html.escape(u)}">{html.escape(u)}</option>' for u in anlik_bildirim.URUNLER)
+    kutular = "".join(f'<label for="urun{i}">{i}. ürün</label><select id="urun{i}" class="urun">{secenekler}</select>'
+                      for i in range(1, anlik_bildirim.EN_FAZLA_URUN + 1))
+    return ('<p>Ürünlerinizi seçerseniz yalnız onların uyarıları gelir. '
+            "Seçmezseniz ilçenizdeki bütün zirai uyarılar gelir.</p>" + kutular)
+
+
 def bildirim_sayfasi() -> str:
     """İl/ilçe seçip telefona bildirim açma sayfası (düğmeler bildirim.js ile çalışır)."""
     govde = f"""<h1>Telefona uyarı alın</h1>
-<p>İlinizi ve ilçenizi seçin. Her sabah, söylenecek bir şey varsa telefonunuza kısa bir bildirim gelir:
+<p>İlinizi, ilçenizi ve ürünlerinizi seçin. Her sabah, söylenecek bir şey varsa telefonunuza kısa bir bildirim gelir:
 don ve sıcak uyarısı, tarım müdürlüğünün zirai uyarıları (ilaçlama/gübreleme için uygun zamanla), duyurular.</p>
 <div id="bildirim" data-vapid="{html.escape(anlik_bildirim.VAPID_ACIK_ANAHTAR)}" data-adres="{html.escape(anlik_bildirim.ABONE_ADRESI)}">
 <div id="secim" hidden>
 <label for="il">İl</label><select id="il"></select>
 <label for="ilce">İlçe</label><select id="ilce"></select>
+{urun_kutulari()}
 <button id="ac" type="button">Bildirimleri aç</button>
 <button id="kapat" type="button" hidden>Bildirimleri kapat</button>
 </div>
@@ -188,7 +199,7 @@ don ve sıcak uyarısı, tarım müdürlüğünün zirai uyarıları (ilaçlama/
 <li>"Ana Ekrana Ekle"yi seçin.</li><li>Ana ekrandaki simgeden siteyi açıp bu sayfaya gelin.</li></ol>
 </div>
 <h2>Hangi bilgiler saklanır?</h2>
-<p>Adınız, telefon numaranız ya da e-postanız <strong>alınmaz</strong>. Yalnızca seçtiğiniz il/ilçe ve
+<p>Adınız, telefon numaranız ya da e-postanız <strong>alınmaz</strong>. Yalnızca seçtiğiniz il/ilçe, ürünler ve
 telefonunuzun tarayıcısının bildirim için verdiği kod saklanır. "Bildirimleri kapat"a basınca bu kayıt silinir.</p>
 <p>Hava tahmini: Open-Meteo (CC BY 4.0). Uyarılar bilgilendirme amaçlıdır; ilaç etiketine ve tarım müdürlüğüne uyun.</p>
 <script src="../bildirim.js" defer></script>"""

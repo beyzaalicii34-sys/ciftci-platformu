@@ -1,4 +1,4 @@
-// Bildirim sayfası: il/ilçe seçimi, telefondan izin isteme, aboneliği kaydetme ve kapatma.
+// Bildirim sayfası: il/ilçe ve ürün seçimi, telefondan izin isteme, aboneliği kaydetme ve kapatma.
 (async () => {
   const kutu = document.getElementById("bildirim");
   const { vapid, adres } = kutu.dataset;
@@ -6,6 +6,7 @@
   const ilce = document.getElementById("ilce");
   const ac = document.getElementById("ac");
   const kapat = document.getElementById("kapat");
+  const urunKutulari = [...document.querySelectorAll("select.urun")];
   const durum = document.getElementById("durum");
   const yaz = (metin) => { durum.textContent = metin; };
 
@@ -26,13 +27,15 @@
     for (const ad of konumlar[il.value] || []) ilce.add(new Option(ad, ad));
   };
   il.addEventListener("change", ilceleriDoldur);
+  const kayitli = JSON.parse(localStorage.getItem("bildirim_urunler") || "[]");
+  urunKutulari.forEach((kutu, i) => { if (kayitli[i]) kutu.value = kayitli[i]; });
 
   const kayit = await navigator.serviceWorker.register("../sw.js");
   const gosterDurum = async () => {
     const abonelik = await kayit.pushManager.getSubscription();
     const yer = localStorage.getItem("bildirim_yer");
     kapat.hidden = !abonelik;
-    ac.textContent = abonelik ? "Yeri değiştir" : "Bildirimleri aç";
+    ac.textContent = abonelik ? "Seçimi değiştir" : "Bildirimleri aç";
     yaz(abonelik ? `Bildirimler açık${yer ? ` (${yer})` : ""}.` : "Bildirimler kapalı.");
   };
   ilceleriDoldur();
@@ -52,9 +55,11 @@
       const abonelik = (await kayit.pushManager.getSubscription()) || await kayit.pushManager.subscribe({
         userVisibleOnly: true, applicationServerKey: b64Bayt(vapid),
       });
-      const c = await gonder("/abone", { abonelik: abonelik.toJSON(), il: il.value, ilce: ilce.value });
+      const urunler = [...new Set(urunKutulari.map((k) => k.value).filter(Boolean))];
+      const c = await gonder("/abone", { abonelik: abonelik.toJSON(), il: il.value, ilce: ilce.value, urunler });
       if (!c.ok) throw new Error(String(c.status));
-      localStorage.setItem("bildirim_yer", `${ilce.value} / ${il.value}`);
+      localStorage.setItem("bildirim_yer", `${ilce.value} / ${il.value}${urunler.length ? ` · ${urunler.join(", ")}` : ""}`);
+      localStorage.setItem("bildirim_urunler", JSON.stringify(urunler));
       await gosterDurum();
     } catch {
       yaz("Kayıt yapılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.");
@@ -68,6 +73,7 @@
       await abonelik.unsubscribe();
     }
     localStorage.removeItem("bildirim_yer");
+    localStorage.removeItem("bildirim_urunler");
     await gosterDurum();
   });
 

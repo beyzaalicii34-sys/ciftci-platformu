@@ -34,3 +34,10 @@ def test_bakim_ve_site_haritasi(tmp_path):
     harita = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
     assert uret.SITE_ADRESI + "rehber/" in harita and "bakim/" in harita
     assert "Sitemap:" in (tmp_path / "robots.txt").read_text(encoding="utf-8")
+
+
+def test_bildirim_sayfasinda_uc_urun_kutusu():
+    sayfa = uret.bildirim_sayfasi()
+    assert sayfa.count('class="urun"') == 3
+    assert '<option value="Elma">Elma</option>' in sayfa
+    assert "ürünler ve" in sayfa  # saklanan bilgiler bölümü güncel
