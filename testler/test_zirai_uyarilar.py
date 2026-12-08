@@ -41,10 +41,10 @@ def test_sinav_egitim_dislanir():
 def test_kaydet_yalniz_yenileri_ekler_ilk_tarihi_korur(tmp_path):
     dosya = tmp_path / "adaylar.csv"
     ilk = pd.DataFrame([{"il": "İzmir", "baslik": "A", "link": "l1", "bulunma_tarihi": "2026-12-07"}])
-    assert zu.kaydet(ilk, dosya) == 1
+    assert len(zu.kaydet(ilk, dosya)) == 1
     ikinci = pd.DataFrame([{"il": "İzmir", "baslik": "A", "link": "l1", "bulunma_tarihi": "2026-12-08"},
                            {"il": "İzmir", "baslik": "B", "link": "l2", "bulunma_tarihi": "2026-12-08"}])
-    assert zu.kaydet(ikinci, dosya) == 1
+    assert list(zu.kaydet(ikinci, dosya)["link"]) == ["l2"]
     tablo = zu.adaylari_oku(dosya)
     assert list(tablo["link"]) == ["l2", "l1"]  # en yeni üstte
     assert tablo.loc[tablo["link"] == "l1", "bulunma_tarihi"].item() == "2026-12-07"
@@ -56,3 +56,10 @@ def test_acilmayan_site_atlanir(monkeypatch):
     tablo = zu.tara(["Manisa", "İzmir"], bugun=date(2026, 12, 8))
     assert set(tablo["il"]) == {"İzmir"}
     assert len(tablo) == 2
+
+
+def test_ozet_yaz_il_baslik_ve_link_icerir():
+    eklenen = pd.DataFrame([{"il": "Iğdır", "baslik": "Kayisi Sonbahar", "link": "https://x/1",
+                             "bulunma_tarihi": "2026-12-08"}])
+    metin = zu.ozet_yaz(eklenen)
+    assert "- **Iğdır**: [Kayisi Sonbahar](https://x/1)" in metin

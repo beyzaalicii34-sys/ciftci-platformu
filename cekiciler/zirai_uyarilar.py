@@ -90,15 +90,23 @@ def tara(il_listesi: list[str] | None = None, bugun: date | None = None) -> pd.D
     return pd.DataFrame(satirlar, columns=SUTUNLAR).drop_duplicates("link")
 
 
-def kaydet(yeni: pd.DataFrame, dosya: Path = ADAY_DOSYASI) -> int:
-    """Daha önce bulunmamış adayları dosyaya ekler (eski satırlar ve ilk bulunma tarihi korunur); eklenen sayıyı döner."""
+def kaydet(yeni: pd.DataFrame, dosya: Path = ADAY_DOSYASI) -> pd.DataFrame:
+    """Daha önce bulunmamış adayları dosyaya ekler (eski satırlar ve ilk bulunma tarihi korunur); eklenenleri döner."""
     eski = pd.read_csv(dosya, encoding="utf-8", dtype=str, keep_default_na=False) if dosya.exists() \
         else pd.DataFrame(columns=SUTUNLAR)
-    eklenecek = yeni[~yeni["link"].isin(eski["link"])]
+    eklenecek = yeni.loc[~yeni["link"].isin(eski["link"])]
     birlesik = pd.concat([eski, eklenecek], ignore_index=True)
     birlesik.loc[:, SUTUNLAR].to_csv(
         dosya, index=False, encoding="utf-8", lineterminator="\n")
-    return len(eklenecek)
+    return eklenecek
+
+
+def ozet_yaz(eklenen: pd.DataFrame) -> str:
+    """Yeni adayları GitHub'da okunacak madde listesine çevirir (gece görevi bunu 'issue' olarak açar)."""
+    satirlar = [f"- **{il}**: [{baslik}]({link})"
+                for il, baslik, link in zip(eklenen["il"], eklenen["baslik"], eklenen["link"])]
+    return ("Gece taramasında yeni zirai uyarı adayları bulundu. Linki açıp okuyun; uygunsa "
+            "Claude'a \"şu adayı ekle\" deyin.\n\n" + "\n".join(satirlar) + "\n")
 
 
 def adaylari_oku(dosya: Path = ADAY_DOSYASI) -> pd.DataFrame:
@@ -110,5 +118,9 @@ def adaylari_oku(dosya: Path = ADAY_DOSYASI) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
+    import sys
     bulunan = tara()
-    print(f"{len(bulunan)} aday bulundu, {kaydet(bulunan)} tanesi yeni → {ADAY_DOSYASI}")
+    eklenen = kaydet(bulunan)
+    print(f"{len(bulunan)} aday bulundu, {len(eklenen)} tanesi yeni → {ADAY_DOSYASI}")
+    if "--ozet" in sys.argv and len(eklenen):  # gece görevi: yeni varsa özet dosyası yaz
+        Path(sys.argv[sys.argv.index("--ozet") + 1]).write_text(ozet_yaz(eklenen), encoding="utf-8")

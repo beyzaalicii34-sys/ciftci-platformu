@@ -1,4 +1,5 @@
 # Her gece İzmir'in yeni hal fiyatlarını ve Çanakkale'nin günlük listesini çeker; veritabanını "veri" sürümüne (release) ciftci.db.gz olarak yükler.
+# Ayrıca 81 il müdürlüğünün duyurularını tarar; yeni zirai uyarı adayı varsa issue açar.
 # Site (Streamlit Cloud) açılışta bu dosyayı indirir (ortak/vt_indir.py, VT_ADRESI).
 name: Gece veri güncellemesi
 
@@ -9,6 +10,7 @@ on:
 
 permissions:
   contents: write  # yalnız sürüm dosyasını yüklemek için
+  issues: write    # yeni zirai uyarı adayı çıkınca sahibe "issue" (e-posta bildirimi) açmak için
 
 jobs:
   guncelle:
@@ -43,3 +45,29 @@ jobs:
         run: |
           gzip -9 -k veri/islenmis/ciftci.db
           gh release upload veri veri/islenmis/ciftci.db.gz --clobber
+
+  zirai_tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Önceki aday listesini indir (yoksa depodaki kullanılır)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download veri -p zirai_adaylar.csv -D veri --clobber || true
+      - name: 81 ilin duyurularını tara
+        run: python -m cekiciler.zirai_uyarilar --ozet yeni_adaylar.md
+      - name: Aday listesini yükle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload veri veri/zirai_adaylar.csv --clobber
+      - name: Yeni aday varsa issue aç
+        if: hashFiles('yeni_adaylar.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Yeni zirai uyarı adayları ($(date +%Y-%m-%d))" --body-file yeni_adaylar.md
