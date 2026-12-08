@@ -69,9 +69,18 @@ def _ilk_gun(kayit: dict) -> date:
         return baslangic
 
 
-def yeni_zirai_bildirimler(tablo: pd.DataFrame, il: str, ilce: str, bugun: date) -> list[dict]:
-    """Yayında, kaynaklı, ÖRNEK olmayan ve gönderim günü bugün olan zirai bildirimler."""
-    return [k for k in zb.ilgili_bildirimler(tablo, il, ilce, [], bugun, 0) if _ilk_gun(k) == bugun]
+def yeni_zirai_bildirimler(tablo: pd.DataFrame, il: str, ilce: str, bugun: date,
+                           gonderilenler: set[tuple[str, ...]] | None = None) -> list[dict]:
+    """Yayında, kaynaklı, ÖRNEK olmayan zirai bildirimlerden bugün gönderilecekler.
+
+    Gönderim günlüğü verildiyse: süresi içinde olup bu ilçeye henüz gitmemiş olanlar (geç onaylanan da bir kez gider).
+    Verilmediyse (deneme): yalnız gönderim günü bugün olanlar.
+    """
+    etkin = zb.ilgili_bildirimler(tablo, il, ilce, [], bugun, 0)
+    if gonderilenler is None:
+        return [k for k in etkin if _ilk_gun(k) == bugun]
+    return [k for k in etkin if _ilk_gun(k) <= bugun
+            and gg.olay_anahtari(gg.zirai_olaylari([k], il, ilce, bugun)[0]) not in gonderilenler]
 
 
 def urune_gore_suz(bildirimler: list[dict], urunler: list[str] | None) -> list[dict]:
@@ -126,10 +135,11 @@ def gunun_mesaji(il: str, ilce: str, bugun: date, ham_tahmin: dict | None,
 
 
 def gunun_paketi(il: str, ilce: str, bugun: date, ham_tahmin: dict | None, zirai_tablo: pd.DataFrame,
-                 duyurular: list[dict], urunler: list[str] | None = None) -> tuple[dict | None, list[dict]]:
+                 duyurular: list[dict], urunler: list[str] | None = None,
+                 gonderilenler: set[tuple[str, ...]] | None = None) -> tuple[dict | None, list[dict]]:
     """(mesaj, gönderim günlüğü satırları). Mesaj None ise günlüğe de bir şey yazılmaz."""
     uyarilar = yakin_uyarilar(hava.uyarilari_bul(hava.tahmini_oku(ham_tahmin), hava.esikleri_oku()), bugun)         if ham_tahmin else []
-    zirai = urune_gore_suz(yeni_zirai_bildirimler(zirai_tablo, il, ilce, bugun), urunler)
+    zirai = urune_gore_suz(yeni_zirai_bildirimler(zirai_tablo, il, ilce, bugun, gonderilenler), urunler)
     satirlar = [hava.uyari_metni(u) for u in uyarilar] + zirai_satirlari(zirai, ham_tahmin)         + gunun_duyurulari(duyurular, il, ilce, bugun)
     mesaj = mesaj_olustur(ilce or il, satirlar)
     if mesaj is None:

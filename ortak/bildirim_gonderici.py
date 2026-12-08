@@ -114,12 +114,14 @@ def calistir(adres: str, anahtar: str, ozel_anahtar: str, bugun: date) -> tuple[
     zirai, _ = zb.bildirimleri_oku()
     duyurular = ab.duyurulari_oku()
     aboneler = aboneleri_getir(adres, anahtar)
+    gonderilmis = gg.gonderilenler(gg.oku())
     gonderilen, silinecek, olaylar = 0, [], []
     tahminler: dict[tuple[str, str], dict | None] = {}  # her ilçe için tek hava isteği
     for (il, ilce, urunler), grup in grupla(aboneler).items():
         if (il, ilce) not in tahminler:
             tahminler[(il, ilce)] = tahmin_al(konumlar, il, ilce)
-        mesaj, yeni_olaylar = ab.gunun_paketi(il, ilce, bugun, tahminler[(il, ilce)], zirai, duyurular, list(urunler))
+        mesaj, yeni_olaylar = ab.gunun_paketi(il, ilce, bugun, tahminler[(il, ilce)], zirai, duyurular,
+                                              list(urunler), gonderilmis)
         if not mesaj:
             continue
         olaylar += yeni_olaylar

@@ -100,3 +100,17 @@ def test_ozette_evet_satiri_yalniz_cevap_varsa():
     evetsiz = gg.ozet_mesaji(olaylar, pd.DataFrame(), "Bornova")
     assert evetli is not None and "Uyarılarımızla 2 kez önlem aldınız (sizin cevabınız)." in evetli["metin"]
     assert evetsiz is not None and "önlem aldınız" not in evetsiz["metin"]
+
+
+def test_gec_onaylanan_zirai_bildirim_bir_kez_gider(tmp_path):
+    from ortak import anlik_bildirim as ab
+    from ortak import zirai_bildirimler as zb
+    dosya = tmp_path / "zirai.csv"
+    dosya.write_text(",".join(zb.SUTUNLAR) + "\n" + "1,Malatya,,Kayısı,Çil,ilaçlama,2026-11-11,2026-12-31,Açıklama,"
+                     "https://malatya.tarimorman.gov.tr/d,2026-12-08,yayında,\n", encoding="utf-8")
+    tablo = zb.bildirimleri_oku(dosya)[0]
+    ilk = ab.yeni_zirai_bildirimler(tablo, "Malatya", "Battalgazi", date(2026, 12, 9), gg.gonderilenler(gg.oku()))
+    assert len(ilk) == 1  # eklenme 8 Ara, onay sonrası 9 Ara'da yine gider
+    gg.ekle(gg.zirai_olaylari(ilk, "Malatya", "Battalgazi", date(2026, 12, 9)))
+    assert ab.yeni_zirai_bildirimler(tablo, "Malatya", "Battalgazi", date(2026, 12, 10), gg.gonderilenler(gg.oku())) == []
+    assert len(ab.yeni_zirai_bildirimler(tablo, "Malatya", "Yeşilyurt", date(2026, 12, 10), gg.gonderilenler(gg.oku()))) == 1

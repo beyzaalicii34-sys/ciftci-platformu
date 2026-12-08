@@ -42,15 +42,26 @@ def oku(dosya: Path | None = None) -> pd.DataFrame:
     return pd.read_csv(dosya, encoding="utf-8", dtype={"il": str, "ilce": str, "urun": str}, keep_default_na=False)
 
 
+ANAHTAR = ["il", "ilce", "tur", "konu", "urun", "hedef_tarih"]  # aynı uyarıyı tanımak için
+
+
+def olay_anahtari(olay: dict) -> tuple[str, ...]:
+    return tuple(str(olay[s]) for s in ANAHTAR)
+
+
+def gonderilenler(gunluk: pd.DataFrame) -> set[tuple[str, ...]]:
+    """Günlükteki bütün uyarıların anahtarları (zirai bildirim bir ilçeye bir kez gitsin diye)."""
+    return set(map(tuple, gunluk[ANAHTAR].astype(str).values.tolist())) if not gunluk.empty else set()
+
+
 def ekle(olaylar: list[dict], dosya: Path | None = None) -> int:
     """Yeni olayları ekler. Aynı uyarı (yer, tür, konu, ürün, hedef gün) ikinci kez yazılmaz. Eklenen sayısını döner."""
     dosya = dosya or GUNLUK_DOSYASI
     eski = oku(dosya)
-    anahtar = ["il", "ilce", "tur", "konu", "urun", "hedef_tarih"]
-    gorulen = set(map(tuple, eski[anahtar].astype(str).values.tolist()))
+    gorulen = gonderilenler(eski)
     yeni = []
     for olay in olaylar:
-        k = tuple(str(olay[s]) for s in anahtar)
+        k = olay_anahtari(olay)
         if k not in gorulen:
             gorulen.add(k)
             yeni.append(olay)
