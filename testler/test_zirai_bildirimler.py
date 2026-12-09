@@ -85,3 +85,12 @@ def test_projedeki_ornek_kayitlar_sitede_gorunmez():
     for kayit in tablo.to_dict("records"):
         if zb.ornek_mi(kayit):
             assert not zb.yayinlanabilir_mi(kayit) and "ÖRNEK" in kayit["aciklama"]
+
+
+def test_gercek_kayitlarin_yeri_konum_listesinde_var():
+    """'Elazığ' / 'Elâzığ' gibi yazım farkı duyuruyu o ildeki herkesten gizler."""
+    from ortak import hava
+    konumlar = hava.konumlari_oku()
+    yerler = set(zip(konumlar["il"], konumlar["ilce"])) | {(il, "") for il in konumlar["il"]}
+    tablo, _ = zb.bildirimleri_oku()
+    assert [k["no"] for k in tablo.to_dict("records") if (k["il"], k["ilce"]) not in yerler] == []
