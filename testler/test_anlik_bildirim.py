@@ -193,3 +193,13 @@ def test_uyarili_mesajda_evet_hayir_sorusu_yalniz_duyuruda_yok(tmp_path):
     assert uyarili["soru"] is True and uyarili["tarih"] == "2026-12-07" and uyarili["geri"] == ab.ABONE_ADRESI
     yalniz_duyuru, olaylar = ab.gunun_paketi("İzmir", "Bornova", BUGUN, None, zirai_tablo(tmp_path, ""), [duyuru()])
     assert yalniz_duyuru is not None and olaylar == [] and "soru" not in yalniz_duyuru
+
+
+def test_vapid_gonderen_kutuphanece_kabul_edilir():
+    """15-16 Ara: adresteki '/ciftci-platformu/' yolu yüzünden imza atılamıyor, bildirim gitmiyordu."""
+    from py_vapid import Vapid01
+    from ortak import bildirim_gonderici as bg
+    v = Vapid01()
+    v.generate_keys()
+    v.sign({"sub": bg.GONDEREN, "aud": "https://fcm.googleapis.com"})
+    assert bg.GONDEREN == "https://beyzaalicii34-sys.github.io"

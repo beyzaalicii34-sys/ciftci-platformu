@@ -21,6 +21,8 @@ from ortak import zirai_bildirimler as zb
 
 GECERSIZ_ABONELIK = (404, 410)  # telefon bildirimi kapatmış ya da uygulamayı silmiş: kaydı sil
 BILDIRIM_OMRU = 12 * 3600  # telefon kapalıysa en fazla 12 saat beklet; sonra eski haber olur
+# VAPID gönderen kimliği: kütüphane yalnız alan adını kabul ediyor (yol olursa "Missing 'sub'" hatası verir)
+GONDEREN = "https://" + ab.SITE_ADRESI.split("/")[2]
 
 
 def turkiye_bugun() -> date:
@@ -67,7 +69,7 @@ def gonder(abone: dict, mesaj: dict, ozel_anahtar: str) -> bool:
     """True: gönderildi ya da geçici hata. False: abonelik artık geçersiz (silinmeli)."""
     try:
         webpush(abone["abonelik"], json.dumps(mesaj, ensure_ascii=False), vapid_private_key=ozel_anahtar,
-                vapid_claims={"sub": ab.SITE_ADRESI}, ttl=BILDIRIM_OMRU, timeout=30)
+                vapid_claims={"sub": GONDEREN}, ttl=BILDIRIM_OMRU, timeout=30)
     except WebPushException as hata:
         durum = getattr(hata.response, "status_code", None)
         return durum not in GECERSIZ_ABONELIK
