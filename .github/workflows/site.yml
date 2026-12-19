@@ -30,6 +30,10 @@ jobs:
         run: pytest -q testler/test_web_uret.py
       - name: Sayfaları üret
         run: python -m web.uret
+      - name: Uygulamanın web sürümünü ekle (ciftci-uygulama/araclar/web_surumu.py ile hazırlanır)
+        run: |
+          cp -r web/uygulama web/cikti/uygulama
+          cp web/404.html web/cikti/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
