@@ -3,9 +3,9 @@
 <title>Sayfa bulunamadı</title>
 <script>
 // Uygulamanın web sürümündeki alt adresler (ör. /uygulama/rehber) doğrudan açılınca GitHub bu sayfayı verir:
-// uygulamanın girişine yönlendir. Diğer adreslerde sitenin ana sayfasına bağlantı göster.
+// adresi ?yol= ile uygulamanın girişine taşı, giriş sayfası onu geri yazıp doğru ekranı açar. Diğer adreslerde sitenin ana sayfasına bağlantı göster.
 var kok = "/ciftci-platformu/uygulama/";
-if (location.pathname.indexOf(kok) === 0) location.replace(kok);
+if (location.pathname.indexOf(kok) === 0) location.replace(kok + "?yol=" + encodeURIComponent(location.pathname.slice(kok.length) + location.search + location.hash));
 </script>
 </head><body style="font-family:system-ui,sans-serif;padding:24px">
 <h1>Sayfa bulunamadı</h1>
